@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rheum Tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --ground:#EFF1F5; --surface:#FFFFFF; --surface-2:#E7EAF1; --surface-3:#DBE0EA;
+  --ink:#141722; --ink-2:#4B5164; --ink-3:#787F93;
+  --rule:#D6DAE4; --rule-2:#B9BFCE;
+  --acc:#33478C; --acc-wash:#E7EAF6; --acc-line:#C3CAE6; --on-accent:#FFFFFF;
+  --good:#0B7045; --good-wash:#E3F1E9; --good-line:#BADBC9;
+  --warn:#8D6100; --warn-wash:#F7EEDA; --warn-line:#E4D2A8;
+  --bad:#AC2229;  --bad-wash:#FAE9E9;  --bad-line:#EBC4C5;
+  --c-s:#1F6F87; --c-d:#33478C; --c-t:#5B4A9E; --c-x:#AC2229; --c-p:#0B7045; --c-r:#9B2E6B; --c-f:#8A5712;
+  --shadow:0 1px 2px rgba(20,23,34,.07);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --ground:#0E1016; --surface:#161A24; --surface-2:#1E2331; --surface-3:#282E3E;
+    --ink:#ECEFF6; --ink-2:#A6AEC2; --ink-3:#7C8499;
+    --rule:#262C3A; --rule-2:#3A4256;
+    --acc:#8CA5E8; --acc-wash:#1A2340; --acc-line:#2E3B63; --on-accent:#0E1016;
+    --good:#45C585; --good-wash:#102C1E; --good-line:#1F4A33;
+    --warn:#E0A93C; --warn-wash:#2E2412; --warn-line:#50401B;
+    --bad:#EE7A76;  --bad-wash:#301715;  --bad-line:#522522;
+    --c-s:#58B8D2; --c-d:#8CA5E8; --c-t:#A99BE8; --c-x:#EE7A76; --c-p:#45C585; --c-r:#E68AB9; --c-f:#DCA24E;
+    --shadow:0 1px 2px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --ground:#0E1016; --surface:#161A24; --surface-2:#1E2331; --surface-3:#282E3E;
+  --ink:#ECEFF6; --ink-2:#A6AEC2; --ink-3:#7C8499;
+  --rule:#262C3A; --rule-2:#3A4256;
+  --acc:#8CA5E8; --acc-wash:#1A2340; --acc-line:#2E3B63; --on-accent:#0E1016;
+  --good:#45C585; --good-wash:#102C1E; --good-line:#1F4A33;
+  --warn:#E0A93C; --warn-wash:#2E2412; --warn-line:#50401B;
+  --bad:#EE7A76;  --bad-wash:#301715;  --bad-line:#522522;
+  --c-s:#58B8D2; --c-d:#8CA5E8; --c-t:#A99BE8; --c-x:#EE7A76; --c-p:#45C585; --c-r:#E68AB9; --c-f:#DCA24E;
+  --shadow:0 1px 2px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--surface)}
+.top h1{margin:0;font:700 19px/1.2 var(--cond);letter-spacing:.2px}
+.top .sub{color:var(--ink-3);font-size:12.5px}
+.top .sp{flex:1}
+.seg-theme{display:inline-flex;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden}
+.seg-theme button{border:0;background:transparent;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--ink-2)}
+.seg-theme button.on{background:var(--acc);color:var(--on-accent)}
+.wrap{display:grid;grid-template-columns:minmax(360px,470px) 1fr;gap:18px;padding:18px 20px 40px;max-width:1500px;margin:0 auto}
+.inputs{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr;padding:14px 16px 40px}
+  .inputs{position:static;max-height:none;overflow:visible;padding-right:0}
+}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);margin-bottom:12px}
+.card>h2{margin:0;padding:10px 14px;font:600 13px/1.3 var(--cond);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:8px}
+.card>h2 .n{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.card .bd{padding:12px 14px}
+textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);padding:8px 10px;line-height:1.45}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--acc-line);outline-offset:0;border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--rule-2);background:var(--surface);border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13px;font-weight:500}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px 10px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld>span{font-size:11.5px;color:var(--ink-3);font-weight:500}
+.fld input,.fld select{width:100%;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);padding:6px 8px;min-width:0}
+.fld .dual{display:flex;gap:4px}
+.fld .dual input{flex:1}
+.fld .dual select{width:auto;flex:0 0 auto;padding:6px 4px}
+.lbl{font-size:11.5px;color:var(--ink-3);font-weight:600;margin:12px 0 5px;letter-spacing:.3px}
+.lbl:first-child{margin-top:0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden;background:var(--surface)}
+.seg label{cursor:pointer;position:relative}
+.seg input,.fld .seg input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;opacity:0;pointer-events:none}
+.seg span{display:block;padding:5px 10px;font-size:12.5px;color:var(--ink-2);border-right:1px solid var(--rule)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:var(--acc);color:var(--on-accent)}
+.seg input:focus-visible+span{outline:2px solid var(--acc-line);outline-offset:-2px}
+.cks{display:flex;flex-wrap:wrap;gap:6px}
+.ck{cursor:pointer;user-select:none;position:relative}
+.ck input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.ck span{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--rule-2);border-radius:999px;font-size:12.5px;color:var(--ink-2);background:var(--surface);line-height:1.3}
+.ck span::before{content:"";width:9px;height:9px;border-radius:3px;border:1.5px solid var(--rule-2);flex:0 0 auto}
+.ck input:checked+span{background:var(--acc-wash);border-color:var(--acc);color:var(--ink)}
+.ck input:checked+span::before{background:var(--acc);border-color:var(--acc)}
+.ck input:focus-visible+span{outline:2px solid var(--acc-line)}
+.ck input:disabled+span{opacity:.45;cursor:not-allowed}
+.ck.danger input:checked+span{background:var(--bad-wash);border-color:var(--bad)}
+.ck.danger input:checked+span::before{background:var(--bad);border-color:var(--bad)}
+.hint{font-size:12px;color:var(--ink-3);margin-top:6px}
+.found{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
+.found .tag{font-size:11.5px;padding:2px 7px;border-radius:5px;background:var(--good-wash);border:1px solid var(--good-line);color:var(--good)}
+.found .tag.m{background:var(--surface-2);border-color:var(--rule);color:var(--ink-3)}
+
+/* plan */
+.plan-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.plan-head h2{margin:0;font:700 17px/1.2 var(--cond);flex:1;min-width:180px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;box-shadow:var(--shadow)}
+.tile .k{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.tile .v{font:600 22px/1.15 var(--mono);margin-top:3px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:13px;color:var(--ink-3);font-weight:500}
+.tile .s{font-size:12px;color:var(--ink-2);margin-top:2px}
+.tile.bad{border-color:var(--bad-line);background:var(--bad-wash)} .tile.bad .v{color:var(--bad)}
+.tile.warn{border-color:var(--warn-line);background:var(--warn-wash)} .tile.warn .v{color:var(--warn)}
+.tile.good .v{color:var(--good)}
+.alert{border:1px solid var(--bad-line);background:var(--bad-wash);border-left:4px solid var(--bad);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.alert b.h{display:block;color:var(--bad);font-family:var(--cond);font-size:14px;letter-spacing:.3px;margin-bottom:3px}
+.alert.w{border-color:var(--warn-line);background:var(--warn-wash);border-left-color:var(--warn)}
+.alert.w b.h{color:var(--warn)}
+.sec{background:var(--surface);border:1px solid var(--rule);border-radius:10px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+.sec>header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.sec>header .L{width:34px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 15px/1 var(--cond);color:#fff;flex:0 0 auto;letter-spacing:.2px}
+.sec>header .L.sm{font-size:11.5px}
+.sec>header h3{margin:0;font:600 15px/1.25 var(--cond)}
+.sec>header p{margin:0;font-size:12px;color:var(--ink-3)}
+.sec.s .L{background:var(--c-s)} .sec.d .L{background:var(--c-d)} .sec.t .L{background:var(--c-t)} .sec.x .L{background:var(--c-x)} .sec.p .L{background:var(--c-p)} .sec.r .L{background:var(--c-r)} .sec.f .L{background:var(--c-f)}
+:root[data-theme="dark"] .sec>header .L{color:#0E1016}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sec>header .L{color:#0E1016}}
+.sec .bd{padding:6px 14px 12px}
+.sec h4{margin:12px 0 4px;font:600 12.5px/1.3 var(--cond);letter-spacing:.5px;text-transform:uppercase;color:var(--ink-2)}
+.verdict{margin:10px 0 4px;padding:9px 12px;border-radius:8px;background:var(--acc-wash);border:1px solid var(--acc-line);font-weight:500}
+.verdict.none{background:var(--surface-2);border-color:var(--rule)}
+.verdict.bad{background:var(--bad-wash);border-color:var(--bad-line)}
+.verdict.good{background:var(--good-wash);border-color:var(--good-line)}
+ul.it{list-style:none;margin:0;padding:0}
+ul.it li{display:flex;gap:9px;padding:6px 0;border-bottom:1px dashed var(--rule);align-items:flex-start}
+ul.it li:last-child{border-bottom:0}
+ul.it li .tx{flex:1;min-width:0}
+ul.it li .tx small{display:block;color:var(--ink-3);font-size:12px;margin-top:1px}
+ul.it li.flag .tx{color:var(--warn)}
+.cls{flex:0 0 auto;min-width:46px;text-align:center;font:600 10.5px/1 var(--mono);padding:4px 4px;border-radius:5px;margin-top:1px;border:1px solid;letter-spacing:.3px}
+.cls.NOW{color:#fff;background:var(--bad);border-color:var(--bad)}
+:root[data-theme="dark"] .cls.NOW{color:#0E1016}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cls.NOW{color:#0E1016}}
+.cls.DO{color:var(--good);background:var(--good-wash);border-color:var(--good-line)}
+.cls.CONS{color:var(--acc);background:var(--acc-wash);border-color:var(--acc-line)}
+.cls.MON{color:var(--warn);background:var(--warn-wash);border-color:var(--warn-line)}
+.cls.AVOID{color:var(--bad);background:var(--bad-wash);border-color:var(--bad-line)}
+.cls.dot{color:var(--ink-3);background:transparent;border-color:transparent}
+table.dose{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0}
+table.dose th,table.dose td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.dose th{font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+table.dose td.d{font-family:var(--mono);font-weight:600;font-size:12.5px}
+table.dose tr.pick td{background:var(--acc-wash)}
+table.dose td b.on{font:600 10px/1 var(--mono);color:var(--acc);border:1px solid var(--acc-line);border-radius:4px;padding:2px 4px;margin-left:4px;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+.brk{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.brk span{font:500 11.5px/1 var(--mono);padding:4px 6px;border-radius:5px;border:1px solid var(--rule);color:var(--ink-3)}
+.brk span.on{border-color:var(--acc);background:var(--acc-wash);color:var(--acc)}
+.legend{font-size:12px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 14px}
+.legend .cls{margin:0}
+.foot{font-size:12px;color:var(--ink-3);margin-top:14px;line-height:1.55}
+.muted{color:var(--ink-3)}
+details.lib{background:var(--surface);border:1px solid var(--rule);border-radius:10px;margin-bottom:8px;box-shadow:var(--shadow);overflow:hidden}
+details.lib>summary{cursor:pointer;padding:9px 14px;font:600 14px/1.3 var(--cond);display:flex;gap:10px;align-items:center;list-style:none}
+details.lib>summary::-webkit-details-marker{display:none}
+details.lib>summary::after{content:"+";margin-left:auto;font:600 16px/1 var(--mono);color:var(--ink-3)}
+details.lib[open]>summary::after{content:"–"}
+details.lib>summary .L{width:34px;height:24px;border-radius:6px;display:grid;place-items:center;font:700 11px/1 var(--cond);color:var(--c-x);border:1.5px solid var(--c-x);flex:0 0 auto}
+details.lib>summary small{font:400 12px/1.3 var(--sans);color:var(--ink-3)}
+details.lib .sec{border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none;margin:0}
+details.lib .sec>header{display:none}
+.libhead{font:700 15px/1.2 var(--cond);margin:22px 0 4px}
+.libsub{font-size:12px;color:var(--ink-3);margin:0 0 10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--ground);padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1;pointer-events:auto}
+.toast button{margin-left:10px;border:0;background:transparent;color:var(--acc-line);font:600 13px/1 var(--sans);text-decoration:underline;cursor:pointer;padding:4px 2px}
+.btn.new{border-color:var(--acc);color:var(--acc);font-weight:600}
+.btn.new:hover{background:var(--acc-wash)}
+.card>h2 .btn{margin-left:auto;text-transform:none;letter-spacing:0;font-family:var(--sans)}
+
+/* mobile */
+.mtabs{display:none}
+@media (max-width:980px){
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  body[data-view="plan"] .inputs{display:none}
+  body[data-view="inputs"] #out{display:none}
+  .mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--rule);box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+  .mtabs button{flex:1;min-height:46px;border:1px solid var(--rule-2);border-radius:10px;background:var(--surface);color:var(--ink-2);font:600 14px/1.2 var(--cond);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 6px}
+  .mtabs button small{font:500 11px/1.2 var(--mono);color:inherit;opacity:.85}
+  .mtabs button.on{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media (max-width:640px){
+  .top{padding:10px 16px;gap:8px}
+  .top h1{font-size:17px}
+  .top .sub{font-size:11.5px;line-height:1.4}
+  .top .sp{display:none}
+  .wrap{padding:12px 16px 24px;gap:12px}
+  input,select,textarea{font-size:16px!important}
+  .fld input,.fld select{padding:9px 10px}
+  .card .bd{padding:12px}
+  .grid{grid-template-columns:1fr 1fr}
+  .seg{display:flex;width:100%}
+  .seg label{flex:1 1 auto}
+  .seg span{padding:10px 10px;text-align:center;font-size:13.5px;height:100%;display:flex;align-items:center;justify-content:center}
+  .ck span{padding:8px 12px;font-size:13.5px}
+  .cks{gap:7px}
+  .btn{min-height:40px;padding:8px 12px}
+  .btn.sm{min-height:36px;padding:6px 10px}
+  .plan-head h2{flex-basis:100%}
+  .plan-head .btn{flex:1}
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .tile{padding:9px 10px}
+  .tile .v{font-size:19px}
+  .legend{font-size:11.5px;gap:6px 8px}
+  .sec>header{padding:10px 12px}
+  .sec .bd{padding:4px 12px 10px}
+  ul.it li{gap:8px;padding:8px 0}
+  .cls{min-width:40px;padding:4px 2px;font-size:10px}
+  .verdict{padding:9px 10px}
+  .alert{padding:10px}
+  table.dose thead{display:none}
+  table.dose,table.dose tbody{display:block}
+  table.dose tr{display:grid;grid-template-columns:1fr;gap:2px;padding:8px 0;border-bottom:1px solid var(--rule)}
+  table.dose td{border:0;padding:0}
+  table.dose td:first-child{font-weight:600}
+  table.dose td:last-child{font-size:12.5px;color:var(--ink-2)}
+  .brk span{font-size:11px}
+}
+@media print{
+  .mtabs{display:none!important}
+  .top .seg-theme,.top .btn,.inputs,.plan-head .btn,.toast,#lib{display:none!important}
+  .wrap{display:block;padding:0}
+  body{background:#fff}
+  .sec,.tile{box-shadow:none;break-inside:avoid}
+}
+
+/* ---------- RA joint map ---------- */
+.jtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.jtools .seg span{padding:5px 9px}
+.jmap{position:relative;border:1px solid var(--rule);border-radius:9px;background:var(--surface-2);padding:6px 4px 2px}
+.jmap svg{display:block;width:100%;height:auto;max-height:620px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sil{fill:var(--surface);stroke:var(--rule-2);stroke-width:1.4}
+.bone{stroke:var(--surface-3);fill:none;stroke-linecap:round;stroke-linejoin:round}
+.inset{fill:none;stroke:var(--rule);stroke-dasharray:3 3}
+.svlbl{font:600 10px/1 var(--mono);fill:var(--ink-3);letter-spacing:.4px}
+.svlbl.big{font:700 12px/1 var(--cond);fill:var(--ink-2)}
+.j{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.4;cursor:pointer;transition:stroke .1s}
+.j:hover{stroke:var(--acc);stroke-width:2.2}
+.j:focus{outline:none}
+.j:focus-visible{stroke:var(--acc);stroke-width:2.6}
+.j.t{fill:var(--warn)}
+.j.s{stroke:var(--bad);stroke-width:3.6}
+.j.s:hover{stroke:var(--bad)}
+.j.d28{stroke-dasharray:none}
+.jmap svg.only28 .j.n28,.jmap svg.only28 .n28g{display:none}
+.jmap svg:not(.only28) .j.n28{stroke-dasharray:2.4 1.6}
+.jmap svg:not(.only28) .j.n28.s{stroke-dasharray:none}
+.jtip{position:absolute;pointer-events:none;background:var(--ink);color:var(--ground);font:500 11.5px/1.2 var(--sans);padding:4px 7px;border-radius:5px;opacity:0;transition:opacity .1s;white-space:nowrap;transform:translate(-50%,-130%)}
+.jtip.on{opacity:1}
+.jleg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink-3);margin:8px 0 2px;align-items:center}
+.jleg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1.4px solid var(--ink-3);background:var(--surface)}
+.jleg i.t{background:var(--warn);border-color:var(--ink-3)}
+.jleg i.s{border:3px solid var(--bad)}
+.jleg i.ts{background:var(--warn);border:3px solid var(--bad)}
+.jleg i.n{border-style:dashed}
+.jcount{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.jcount div{background:var(--surface);border:1px solid var(--rule);border-radius:7px;padding:5px 7px;text-align:center}
+.jcount b{display:block;font:600 18px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.jcount small{font-size:10.5px;color:var(--ink-3);letter-spacing:.3px;text-transform:uppercase;font-weight:600}
+.jcount .t b{color:var(--warn)} .jcount .s b{color:var(--bad)}
+.jlist{font-size:12px;color:var(--ink-2);margin-top:6px;line-height:1.5}
+.jlist b{color:var(--ink-3);font-weight:600}
+.rng{display:flex;align-items:center;gap:8px}
+.rng input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.rng output{font:600 13px/1 var(--mono);min-width:30px;text-align:right}
+.minimap{float:right;width:min(240px,42%);margin:4px 0 8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--surface-2);padding:4px}
+.minimap svg{display:block;width:100%;height:auto}
+.minimap .j{cursor:default;pointer-events:none}
+.minimap svg .j.n28{stroke-dasharray:none}
+.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 6px}
+.stepper div{border:1px solid var(--rule);border-radius:8px;padding:7px 9px;font-size:12px;color:var(--ink-3);background:var(--surface)}
+.stepper div b{display:block;font:600 12.5px/1.25 var(--cond);color:var(--ink-2);letter-spacing:.3px}
+.stepper div.on{border-color:var(--acc);background:var(--acc-wash);color:var(--ink)}
+.stepper div.on b{color:var(--acc)}
+.stepper div.done{opacity:.7}
+.stepper div.done b::after{content:" ✓";color:var(--good)}
+.sec.a .L{background:var(--c-d)} .sec.m .L{background:var(--c-x)} .sec.n .L{background:var(--c-t)} .sec.k .L{background:var(--c-s)} .sec.v .L{background:var(--c-p)} .sec.c .L{background:var(--c-f)} .sec.q .L{background:var(--c-r)}
+@media (max-width:640px){
+  .jtools .seg{width:auto;display:inline-flex}
+  .jtools .seg span{padding:8px 10px}
+  .jcount b{font-size:16px}
+  .minimap{float:none;width:100%;max-width:300px;margin:6px auto 10px}
+  .stepper{grid-template-columns:1fr}
+}
+@media print{ .minimap{width:200px} }
+
+/* ---------- block category colours: activity = blue, treatment/dosing = green, monitoring = orange ---------- */
+:root{--cb:#2459B8;--cb-wash:#EAF1FC;--cb-line:#B9CDEE;--cg:#0B7045;--cg-wash:#E6F3EB;--cg-line:#B3D8C2;--co:#B4520C;--co-wash:#FDF0E5;--co-line:#EFC7A6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cb:#7EA8F2;--cb-wash:#15233B;--cb-line:#2A4470;--cg:#4CC98A;--cg-wash:#11291D;--cg-line:#24503A;--co:#F29A5C;--co-wash:#33210F;--co-line:#5E3A1A}}
+:root[data-theme="dark"]{--cb:#7EA8F2;--cb-wash:#15233B;--cb-line:#2A4470;--cg:#4CC98A;--cg-wash:#11291D;--cg-line:#24503A;--co:#F29A5C;--co-wash:#33210F;--co-line:#5E3A1A}
+.sec.cat-b{border-color:var(--cb-line);border-left:4px solid var(--cb)}
+.sec.cat-b>header{background:var(--cb-wash);border-bottom-color:var(--cb-line)}
+.sec.cat-b>header h3{color:var(--cb)}
+.sec.cat-b .L{background:var(--cb)}
+.sec.cat-g{border-color:var(--cg-line);border-left:4px solid var(--cg)}
+.sec.cat-g>header{background:var(--cg-wash);border-bottom-color:var(--cg-line)}
+.sec.cat-g>header h3{color:var(--cg)}
+.sec.cat-g .L{background:var(--cg)}
+.sec.cat-o{border-color:var(--co-line);border-left:4px solid var(--co)}
+.sec.cat-o>header{background:var(--co-wash);border-bottom-color:var(--co-line)}
+.sec.cat-o>header h3{color:var(--co)}
+.sec.cat-o .L{background:var(--co)}
+@media print{.sec.cat-b>header,.sec.cat-g>header,.sec.cat-o>header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<style id="zth-style">
+.zth{width:32px;height:32px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:999px;border:1px solid var(--rule-2,#c9ced8);background:var(--surface,#fff);color:var(--ink-2,#4b5164);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;vertical-align:middle;transition:background .15s,color .15s}
+.zth:hover{background:var(--surface-2,#eef1f6);color:var(--ink,#141722)}
+.zth:focus-visible{outline:2px solid var(--acc,#33478c);outline-offset:2px}
+.zth svg{width:16px;height:16px;display:block}
+.zth-hidden{display:none!important}
+@media print{.zth{display:none!important}}
+</style>
+<style id="zcl-style">
+.zcl-ver{display:inline-block;border:1px solid var(--rule-2,#b9bfce);background:var(--surface-2,#e7eaf1);color:var(--ink-3,#787f93);font:600 11px/1 var(--mono,ui-monospace,Menlo,monospace);padding:4px 8px;border-radius:999px;cursor:pointer;margin-left:8px;vertical-align:3px;letter-spacing:0;text-transform:none;white-space:nowrap}
+.zcl-ver:hover{color:var(--acc,#33478c);border-color:var(--acc,#33478c)}
+.zcl-modal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,12,20,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
+.zcl-modal[hidden]{display:none}
+.zcl-sheet{background:var(--ground,#eff1f5);color:var(--ink,#141722);border:1px solid var(--rule,#d6dae4);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);width:100%;max-width:620px;margin:auto 0;font:14px/1.5 var(--sans,-apple-system,"Segoe UI",sans-serif);text-align:left}
+.zcl-sheet>header{position:sticky;top:0;background:var(--surface,#fff);border-bottom:1px solid var(--rule,#d6dae4);border-radius:14px 14px 0 0;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.zcl-sheet h2{margin:0;font:700 18px/1.2 var(--cond,var(--sans,sans-serif));flex:1;color:var(--ink,#141722)}
+.zcl-sheet h2 small{display:block;font:400 12px/1.4 var(--sans,sans-serif);color:var(--ink-3,#787f93);margin-top:2px}
+.zcl-x{border:1px solid var(--rule-2,#b9bfce);background:var(--surface,#fff);border-radius:8px;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer;color:var(--ink-2,#4b5164)}
+.zcl-bd{padding:14px 16px 18px}
+.zcl-item{background:var(--surface,#fff);border:1px solid var(--rule,#d6dae4);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.zcl-item h3{margin:0;font:700 15px/1.2 var(--mono,ui-monospace,monospace);display:flex;justify-content:space-between;gap:10px;color:var(--ink,#141722)}
+.zcl-item h3 span{font:500 12px/1.2 var(--sans,sans-serif);color:var(--ink-3,#787f93)}
+.zcl-item h5{margin:8px 0 2px;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-3,#787f93)}
+.zcl-item ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink,#141722)}
+@media (max-width:640px){.zcl-modal{padding:0}.zcl-sheet{border-radius:0;min-height:100%;max-width:none;border:0}.zcl-sheet>header{border-radius:0;padding:10px 12px}.zcl-bd{padding:12px}}
+@media print{.zcl-ver,.zcl-modal{display:none!important}}
+</style>
+<style id="zfold-style">
+.zf-head{cursor:pointer;position:relative;padding-right:38px!important;-webkit-tap-highlight-color:transparent;user-select:none}
+.zf-head::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;margin-top:-7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.55;transform:rotate(45deg);transition:transform .15s}
+[data-zf="closed"]>.zf-head::after,[data-zf="closed"]>.zf-keep .zf-head::after,[data-zf="closed"]>.zf-keep.zf-head::after{transform:rotate(-45deg);margin-top:-5px}
+.zf-head:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.zf-head:hover::after{opacity:1}
+@media screen{
+  [data-zf="closed"]>*:not(.zf-keep){display:none!important}
+  [data-zf="closed"]>.zf-keep{border-bottom-color:transparent!important;margin-bottom:0!important}
+  [data-zf="closed"]{align-self:start!important;height:auto!important;min-height:0!important}
+}
+.zf-all{border:1px solid currentColor;background:transparent;color:inherit;opacity:.75;border-radius:999px;padding:5px 11px;font:500 12px/1.2 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.zf-all:hover{opacity:1}
+@media print{.zf-all{display:none!important}.zf-head::after{display:none}}
+</style>
+<style id="bedside-skin">
+/* Bedside UI skin for the rheum guides — Bronchodilator Guide tokens (shared/bedside-ui/BEDSIDE-UI.md):
+   Tailwind slate neutrals, indigo-600 "on" state, soft-tint controls, Fluent two-layer shadow,
+   rounded-xl cards, indigo focus ring, press feedback. Colour-coded blocks keep blue / green / orange. */
+:root{
+  --ground:#f1f5f9; --surface:#ffffff; --surface-2:#f8fafc; --surface-3:#f1f5f9;
+  --ink:#0f172a; --ink-2:#475569; --ink-3:#64748b;
+  --rule:#e2e8f0; --rule-2:#cbd5e1;
+  --acc:#4f46e5; --acc-wash:#eef2ff; --acc-line:#c7d2fe; --on-accent:#ffffff;
+  --good:#047857; --good-wash:#ecfdf5; --good-line:#a7f3d0;
+  --warn:#b45309; --warn-wash:#fffbeb; --warn-line:#fde68a;
+  --bad:#be123c;  --bad-wash:#fff1f2;  --bad-line:#fecdd3;
+  --cb:#1d4ed8; --cb-wash:#eff6ff; --cb-line:#bfdbfe;
+  --cg:#047857; --cg-wash:#ecfdf5; --cg-line:#a7f3d0;
+  --co:#c2410c; --co-wash:#fff7ed; --co-line:#fed7aa;
+  --shadow:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0b1220; --surface:#151f32; --surface-2:#101a2b; --surface-3:#1b2840;
+    --ink:#e2e8f0; --ink-2:#cbd5e1; --ink-3:#94a3b8;
+    --rule:#263449; --rule-2:#34445e;
+    --acc:#818cf8; --acc-wash:rgba(99,102,241,.16); --acc-line:rgba(129,140,248,.45); --on-accent:#0b1220;
+    --good:#34d399; --good-wash:rgba(16,185,129,.14); --good-line:rgba(52,211,153,.35);
+    --warn:#fbbf24; --warn-wash:rgba(245,158,11,.14); --warn-line:rgba(251,191,36,.35);
+    --bad:#fb7185;  --bad-wash:rgba(244,63,94,.14);  --bad-line:rgba(251,113,133,.35);
+    --cb:#93c5fd; --cb-wash:rgba(59,130,246,.14); --cb-line:rgba(147,197,253,.35);
+    --cg:#6ee7b7; --cg-wash:rgba(16,185,129,.14); --cg-line:rgba(110,231,183,.35);
+    --co:#fdba74; --co-wash:rgba(249,115,22,.14); --co-line:rgba(253,186,116,.35);
+    --shadow:0 0 2px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0b1220; --surface:#151f32; --surface-2:#101a2b; --surface-3:#1b2840;
+  --ink:#e2e8f0; --ink-2:#cbd5e1; --ink-3:#94a3b8;
+  --rule:#263449; --rule-2:#34445e;
+  --acc:#818cf8; --acc-wash:rgba(99,102,241,.16); --acc-line:rgba(129,140,248,.45); --on-accent:#0b1220;
+  --good:#34d399; --good-wash:rgba(16,185,129,.14); --good-line:rgba(52,211,153,.35);
+  --warn:#fbbf24; --warn-wash:rgba(245,158,11,.14); --warn-line:rgba(251,191,36,.35);
+  --bad:#fb7185;  --bad-wash:rgba(244,63,94,.14);  --bad-line:rgba(251,113,133,.35);
+  --cb:#93c5fd; --cb-wash:rgba(59,130,246,.14); --cb-line:rgba(147,197,253,.35);
+  --cg:#6ee7b7; --cg-wash:rgba(16,185,129,.14); --cg-line:rgba(110,231,183,.35);
+  --co:#fdba74; --co-wash:rgba(249,115,22,.14); --co-line:rgba(253,186,116,.35);
+  --shadow:0 0 2px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.55);
+}
+/* Shape: rounded-xl cards with the Fluent shadow */
+.card,.tile,.sec:not(.cat-b):not(.cat-g):not(.cat-o),.tblwrap,.omap,.jmap,.smap,.sevbox{border-radius:12px}
+.card,.tile{box-shadow:var(--shadow)}
+@media (min-width:768px){.card{border-radius:16px}}
+.top h1{font-family:var(--sans);font-weight:800;letter-spacing:-.01em}
+/* Controls: soft tint, solid indigo only for the "on" state */
+.btn{border-radius:10px;border-color:var(--rule);box-shadow:var(--shadow);font-weight:600}
+.btn:hover{background:var(--surface-2)}
+.btn.new{background:var(--acc-wash);border-color:var(--acc-line);color:var(--acc)}
+.btn.new:hover{filter:brightness(.97)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+.seg{border-radius:10px}
+.seg input:checked+span{background:var(--acc);color:var(--on-accent);font-weight:600}
+.ck span{border-color:var(--rule)}
+.ck input:checked+span{background:var(--acc-wash);border-color:var(--acc-line);color:var(--acc);font-weight:600}
+.ck.danger input:checked+span{background:var(--bad-wash);border-color:var(--bad-line);color:var(--bad)}
+input[type=number],input[type=date],input[type=text],select,textarea{border-radius:10px}
+.mtabs button.on{background:var(--acc);color:var(--on-accent)}
+/* Keyboard focus ring and press feedback */
+:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
+:root[data-theme="dark"] :focus-visible{outline-color:#a5b4fc}
+button{transition-duration:.1s}
+button:active:not(:disabled){filter:brightness(.93)}
+</style><!--/bedside-skin-->
+<style id="tools-style">.ttabs{max-width:1400px;margin:0 auto 10px;padding:0 16px}.tool[hidden],.ttabs[hidden],.drow[hidden]{display:none!important}.drow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.drow .ck{flex:1 1 220px}.drow .dlast{flex:0 1 170px;min-height:38px;border:1px solid var(--rule-2);border-radius:8px;background:var(--surface);color:var(--ink);padding:4px 8px;font:inherit}.drow .dlast[hidden]{display:none}.sevbox{margin:8px 0;border:1px solid var(--rule);border-radius:8px;padding:6px 10px}.sevbox summary{cursor:pointer;font-weight:600;font-size:13px}.sevbox .cks{margin-top:8px}.catrow td{background:var(--surface-2);font-size:12px;letter-spacing:.02em}main .tblwrap th{text-align:left;vertical-align:top}</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1><span id="tTitle">Rheum Tools</span></h1>
+    <div class="sub" id="tSub">Surgery drug holds (ACR/AAHKS 2022) · vaccines on immunosuppression (ACR 2022) · ANA HEp-2 pattern interpreter (ICAP 2019)</div>
+  </div>
+  <div class="sp"></div>
+  <div class="seg-theme" role="group" aria-label="Theme">
+    <button data-theme-set="light">Light</button><button data-theme-set="auto" class="on">Auto</button><button data-theme-set="dark">Dark</button>
+  </div>
+</div>
+<nav class="ttabs seg" role="tablist" aria-label="Tool">
+  <label><input type="radio" name="tool" value="surg" checked><span>Surgery Periop</span></label>
+  <label><input type="radio" name="tool" value="vac"><span>Vaccines</span></label>
+  <label><input type="radio" name="tool" value="ana"><span>ANA patterns</span></label>
+  <label><input type="radio" name="tool" value="crit"><span>Criteria</span></label>
+</nav>
+
+<div class="wrap tool" data-tool="surg">
+<form class="inputs" id="fS" autocomplete="off" onsubmit="return false">
+  <section class="card">
+    <h2><span class="n">01</span> Patient &amp; surgery</h2>
+    <div class="bd">
+      <div class="lbl">Diagnosis</div>
+      <div class="seg" role="group" aria-label="Diagnosis">
+        <label><input type="radio" name="sdx" value="ra" checked><span>RA · SpA · PsA · JIA</span></label>
+        <label><input type="radio" name="sdx" value="sle"><span>SLE, not severe</span></label>
+        <label><input type="radio" name="sdx" value="sles"><span>SLE, severe</span></label>
+      </div>
+      <div class="lbl">Disease activity</div>
+      <div class="cks">
+        <label class="ck"><input type="checkbox" id="sFlare"><span>Active disease / flare now</span></label>
+        <label class="ck"><input type="checkbox" id="sFreq"><span>Frequent flares or hard-to-control disease</span></label>
+      </div>
+      <details class="sevbox" id="sSevBox"><summary>SLE: organ-threatening manifestations currently treated (defines severe SLE)</summary><div class="cks" id="sSev"></div></details>
+      <div class="grid" style="margin-top:10px">
+        <label class="fld"><span>Planned surgery date</span><input id="sDate" type="date"></label>
+      </div>
+      <div class="hint">Scope: adults having elective total hip or knee arthroplasty. Severe SLE = currently treated for organ-threatening disease (nephritis, CNS lupus, severe cytopenia, vasculitis, myocarditis, pneumonitis…).</div>
+    </div>
+  </section>
+  <section class="card">
+    <h2><span class="n">02</span> Current drugs <small class="muted">(tick, then enter last dose)</small></h2>
+    <div class="bd"><div id="sDrugs"></div></div>
+  </section>
+</form>
+<main aria-live="polite">
+  <div class="plan-head"><h2>Perioperative plan</h2><button type="button" class="btn" data-copy="sOut">Copy as text</button></div>
+  <div id="sOut"></div>
+  <div class="foot">Source: 2022 ACR/AAHKS guideline for the perioperative management of antirheumatic medication in patients with rheumatic diseases undergoing elective total hip or total knee arthroplasty (Goodman SM et al., <i>Arthritis Care Res</i> 2022;74:1399–1408), Table 2 and recommendations. "Week N" = schedule surgery in week N after the last dose. Recommendations are conditional, low-quality evidence; JAK inhibitor timing addresses infection only, not cardiac or VTE risk.</div>
+</main>
+</div>
+
+<div class="wrap tool" data-tool="vac" hidden>
+<form class="inputs" id="fV" autocomplete="off" onsubmit="return false">
+  <section class="card">
+    <h2><span class="n">01</span> Patient</h2>
+    <div class="bd">
+      <div class="grid">
+        <label class="fld"><span>Age (y)</span><input id="vAge" type="number" min="18" max="110" inputmode="numeric"></label>
+        <label class="fld"><span>Prednisone-equivalent (mg/day)</span><input id="vPred" type="number" min="0" max="200" step="0.5" inputmode="decimal"></label>
+      </div>
+      <div class="lbl">Immunosuppressive drugs</div>
+      <div class="cks">
+        <label class="ck"><input type="checkbox" id="vMtx"><span>Methotrexate</span></label>
+        <label class="ck"><input type="checkbox" id="vAza"><span>Azathioprine</span></label>
+        <label class="ck"><input type="checkbox" id="vLef"><span>Leflunomide / mycophenolate / calcineurin inhibitor / oral cyclophosphamide</span></label>
+        <label class="ck"><input type="checkbox" id="vJak"><span>JAK inhibitor</span></label>
+        <label class="ck"><input type="checkbox" id="vBio"><span>TNF / IL-17 / IL-12/23 / IL-23 / BAFF inhibitor, abatacept, anifrolumab</span></label>
+        <label class="ck"><input type="checkbox" id="vIl6"><span>IL-6 or IL-1 inhibitor</span></label>
+        <label class="ck"><input type="checkbox" id="vCyc"><span>IV cyclophosphamide</span></label>
+        <label class="ck"><input type="checkbox" id="vRtx"><span>Rituximab</span></label>
+        <label class="ck"><input type="checkbox" id="vIvig"><span>IVIG (dose below)</span></label>
+      </div>
+      <div class="grid" style="margin-top:8px">
+        <label class="fld"><span>IVIG dose</span><select id="vIvigD"><option value="">—</option><option value="8">300–400 mg/kg</option><option value="10">1 g/kg</option><option value="11">2 g/kg</option></select></label>
+        <label class="fld"><span>HPV vaccinated before?</span><select id="vHpv"><option value="">unknown</option><option value="y">yes</option><option value="n">no</option></select></label>
+      </div>
+      <div class="cks" style="margin-top:8px">
+        <label class="ck"><input type="checkbox" id="vLive"><span>A live attenuated vaccine is needed (e.g. MMR, varicella, yellow fever)</span></label>
+        <label class="ck"><input type="checkbox" id="vInfant"><span>Infant exposed in utero (2nd / 3rd trimester) to TNFi or rituximab</span></label>
+      </div>
+    </div>
+  </section>
+</form>
+<main aria-live="polite">
+  <div class="plan-head"><h2>Vaccine plan</h2><button type="button" class="btn" data-copy="vOut">Copy as text</button></div>
+  <div id="vOut"></div>
+  <div class="foot">Source: 2022 ACR guideline for vaccinations in patients with rheumatic and musculoskeletal diseases (Bass AR et al., <i>Arthritis Care Res</i> 2023;75:449–464), recommendations and Tables 3–5. COVID-19 vaccination is outside this guideline (see current CDC advice). Doses and schedules of individual vaccines follow national immunisation guidance and are not shown.</div>
+</main>
+</div>
+
+<div class="wrap tool" data-tool="ana" hidden>
+<form class="inputs" id="fA" autocomplete="off" onsubmit="return false">
+  <section class="card">
+    <h2><span class="n">01</span> HEp-2 IFA result</h2>
+    <div class="bd">
+      <label class="fld"><span>Search patterns</span><input id="aSearch" type="search" placeholder="e.g. AC-4, speckled, centromere, nucleolar" autocomplete="off"></label>
+      <div class="hint" id="aSearchHint"></div>
+      <div class="lbl">Patterns seen (tick all — mixed patterns are common) · add the titre</div>
+      <div class="cks" id="aPats"></div>
+      <div class="lbl">Clinical suspicion</div>
+      <div class="seg" role="group" aria-label="Suspicion">
+        <label><input type="radio" name="aSus" value="low" checked><span>Low (screening)</span></label>
+        <label><input type="radio" name="aSus" value="high"><span>High (strong suspicion of SARD)</span></label>
+      </div>
+    </div>
+  </section>
+  <section class="card">
+    <h2><span class="n">02</span> Specific autoantibodies <small class="muted">(tick positives · add titre / value)</small></h2>
+    <div class="bd"><label class="fld"><span>Search antibodies</span><input id="aSearchAb" type="search" placeholder="e.g. Ro, dsDNA, Jo-1, Scl-70, myositis" autocomplete="off"></label><div class="hint" id="aSearchAbHint"></div><div class="cks" id="aAbs"></div></div>
+  </section>
+</form>
+<main aria-live="polite">
+  <div class="plan-head"><h2>Interpretation</h2><button type="button" class="btn" data-copy="aOut">Copy as text</button></div>
+  <div id="aOut"></div>
+  <div class="foot">Source: Damoiseaux J et al. Clinical relevance of HEp-2 indirect immunofluorescent patterns: the International Consensus on ANA patterns (ICAP) perspective. <i>Ann Rheum Dis</i> 2019;78:879–889, Tables 1–2 (first-level follow-up tests); anapatterns.org pattern pages (AC-0, AC-1, AC-2, AC-3, AC-5). Mitotic patterns AC-24 to AC-28 were not reviewed and are not listed. HEp-2 IFA is not for monitoring disease activity.</div>
+</main>
+</div>
+<div class="wrap tool" data-tool="crit" hidden>
+<form class="inputs" id="fC" autocomplete="off" onsubmit="return false">
+  <section class="card">
+    <h2><span class="n">01</span> Classification criteria</h2>
+    <div class="bd">
+      <label class="fld"><span>Disease</span><select id="cSet"></select></label>
+      <div id="cItems" style="margin-top:10px"></div>
+    </div>
+  </section>
+</form>
+<main aria-live="polite">
+  <div class="plan-head"><h2>Score</h2><button type="button" class="btn" data-copy="cOut">Copy as text</button></div>
+  <div id="cOut"></div>
+  <div class="foot">Classification criteria are for research and trial entry, not diagnosis — a patient can have the disease without meeting them. Weights are the same as in each disease guide. Sources: RA — 2010 ACR/EULAR (Aletaha D, <i>Ann Rheum Dis</i> 2010); SLE — 2019 EULAR/ACR (Aringer M, <i>Arthritis Rheumatol</i> 2019); SSc — 2013 ACR/EULAR (van den Hoogen F, <i>Ann Rheum Dis</i> 2013); myositis — 2017 EULAR/ACR (Lundberg IE, <i>Ann Rheum Dis</i> 2017, Table 1); gout — 2015 ACR/EULAR (Neogi T, <i>Ann Rheum Dis</i> 2015); axial SpA — ASAS 2009 (Rudwaleit M); PsA — CASPAR 2006 (Taylor W); GPA, MPA, EGPA, GCA, Takayasu — 2022 ACR/EULAR; Sjögren's — 2016 ACR/EULAR (Shiboski CH, <i>Ann Rheum Dis</i> 2017). APS — 2023 ACR/EULAR (Barbhaiya M, <i>Ann Rheum Dis</i> 2023).</div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function li(cls,html,small){return `<li><span class="cls ${cls||'dot'}">${cls||'•'}</span><div class="tx">${html}${small?`<small>${small}</small>`:''}</div></li>`;}
+function sec(k,cat,L,title,sub,body){return `<section class="sec ${k} ${cat}"><header><span class="L${L.length>2?' sm':''}">${L}</span><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div></header><div class="bd">${body}</div></section>`;}
+
+/* ---------- tool switch (menu entry may preselect via iframe name) ---------- */
+const TT={surg:['Surgery Periop Management','Which antirheumatic drugs to continue or withhold before elective hip or knee replacement, earliest surgery date and restart · ACR/AAHKS 2022'],vac:['Vaccines on Immunosuppression','Which vaccines to give, steroid-dose and drug timing, and live-vaccine hold times · ACR 2022'],ana:['ANA & Autoantibodies','HEp-2 patterns plus specific autoantibodies → which diseases fit and what to test next · ICAP 2019'],crit:['Classification Criteria','Score 14 classification sets — RA, SLE, SSc, myositis, gout, axial SpA, PsA, GPA, MPA, EGPA, GCA, Takayasu, Sjögren\u2019s, APS']};
+function setTool(t){if(TT[t]){$('tTitle').textContent=TT[t][0];$('tSub').textContent=TT[t][1];document.title=TT[t][0];}document.querySelectorAll('.tool').forEach(w=>w.hidden=w.dataset.tool!==t);const r=document.querySelector(`input[name=tool][value=${t}]`);if(r)r.checked=true;}
+document.querySelectorAll('input[name=tool]').forEach(r=>r.addEventListener('change',()=>setTool(r.value)));
+const want=(window.name||'').replace('tool-','')||(location.hash||'').slice(1);
+setTool(/^(surg|vac|ana|crit)$/.test(want)?want:'surg');if(/^(surg|vac|ana|crit)$/.test(want)){document.querySelector('.ttabs').hidden=!!window.name;}
+
+/* =========== SURGERY: ACR/AAHKS 2022 Table 2 =========== */
+// [id, name, group, dosing interval, timing label, offset days from last dose to earliest surgery (null = anytime)]
+// groups: c = continue (all); s = severe-SLE drugs (continue if severe, withhold 1 wk if not severe); b = biologic withhold; j = JAKi
+const SD=[
+ ['mtx','Methotrexate','c','Weekly','Anytime',null],['ssz','Sulfasalazine','c','Once or twice daily','Anytime',null],['hcq','Hydroxychloroquine','c','Once or twice daily','Anytime',null],
+ ['lef','Leflunomide','c','Daily','Anytime',null],['dox','Doxycycline','c','Daily','Anytime',null],['apr','Apremilast','c','Twice daily','Anytime',null],
+ ['mmf','Mycophenolate','s','Twice daily','',null],['aza','Azathioprine','s','Daily or twice daily','',null],['csa','Cyclosporine','s','Twice daily','',null],['tac','Tacrolimus','s','Twice daily','',null],
+ ['rtx','Rituximab','s','2 doses 2 weeks apart every 4–6 months','',null],['belsc','Belimumab SC','s','Weekly','',null],['beliv','Belimumab IV','s','Monthly','',null],
+ ['anif','Anifrolumab','s','IV every 4 weeks','Week 4',22],['voclo','Voclosporin','s','Twice daily','Continue',null],
+ ['ifx4','Infliximab every 4 weeks','b','Every 4 weeks','Week 5',29],['ifx6','Infliximab every 6 weeks','b','Every 6 weeks','Week 7',43],['ifx8','Infliximab every 8 weeks','b','Every 8 weeks','Week 9',57],
+ ['ada','Adalimumab','b','Every 2 weeks','Week 3',15],['eta','Etanercept','b','Every week','Week 2',8],['golsc','Golimumab SC','b','Every 4 weeks','Week 5',29],['goliv','Golimumab IV','b','Every 8 weeks','Week 9',57],
+ ['abaiv','Abatacept IV','b','Monthly','Week 5',29],['abasc','Abatacept SC','b','Weekly','Week 2',8],['czp2','Certolizumab every 2 weeks','b','Every 2 weeks','Week 3',15],['czp4','Certolizumab every 4 weeks','b','Every 4 weeks','Week 5',29],
+ ['tczsc','Tocilizumab SC','b','Every week','Week 2',8],['tcziv','Tocilizumab IV','b','Every 4 weeks','Week 5',29],['ana','Anakinra','b','Daily','Day 2',1],
+ ['sec','Secukinumab','b','Every 4 weeks','Week 5',29],['ust','Ustekinumab','b','Every 12 weeks','Week 13',85],['ixe','Ixekizumab','b','Every 4 weeks','Week 5',29],['gus','Guselkumab','b','Every 8 weeks','Week 9',57],
+ ['tof','Tofacitinib','j','Daily or twice daily','Day 4',3],['bar','Baricitinib','j','Daily','Day 4',3],['upa','Upadacitinib','j','Daily','Day 4',3],
+ ['gc','Glucocorticoid (prednisone)','g','Daily','Continue usual dose',null]
+];
+const SLE_NS={mmf:['1 week after last dose',7],aza:['1 week after last dose',7],csa:['1 week after last dose',7],tac:['1 week after last dose',7],rtx:['Month 7',183],beliv:['Week 5',29],belsc:['Week 2',8],anif:null,voclo:null};
+const SLE_S={mmf:['Anytime',null],aza:['Anytime',null],csa:['Anytime',null],tac:['Anytime',null],rtx:['Month 4–6 (last month of the dosing cycle)',null],belsc:['Anytime',null],beliv:['Week 4',22],anif:['Week 4',22],voclo:['Continue',null]};
+const SCAT=[['cs','Conventional DMARDs','mtx ssz hcq lef dox'],['ts','Targeted synthetic DMARDs','apr tof bar upa'],['is','Immunosuppressants (SLE-specific in the guideline)','mmf aza csa tac voclo'],['tnf','Biologics — TNF inhibitors','ifx4 ifx6 ifx8 ada eta golsc goliv czp2 czp4'],['bc','Biologics — B-cell / interferon','rtx belsc beliv anif'],['oth','Biologics — other (T-cell, IL-6, IL-1, IL-17, IL-12/23, IL-23)','abaiv abasc tczsc tcziv ana sec ixe ust gus'],['gc','Glucocorticoid','gc']];
+const SDI=Object.fromEntries(SD.map(d=>[d[0],d]));const catOf=id=>SCAT.find(c=>c[2].split(' ').includes(id));
+if(SCAT.reduce((n,c)=>n+c[2].split(' ').length,0)!==SD.length)console.warn('SCAT count mismatch');
+$('sDrugs').innerHTML=SCAT.map(c=>'<div class="lbl">'+c[1]+'</div>'+c[2].split(' ').map(id=>SDI[id]).map(d=>`<div class="drow"><label class="ck"><input type="checkbox" data-sd="${d[0]}"><span>${d[1]}</span></label><input type="date" class="dlast" data-sl="${d[0]}" aria-label="${esc(d[1])} last dose" hidden></div>`).join('')).join('');
+const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const addD=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return d;};
+function rowFor(d,dx){
+  const [id,name,g,intv,lab0,off0]=d;let act,lab=lab0,off=off0,note='';
+  if(g==='c'){act='CONTINUE';}
+  else if(g==='g'){act='CONTINUE';note='Continue the current daily dose; no supraphysiologic "stress" dose on the day of surgery.';}
+  else if(g==='b'||g==='j'){
+    if(dx==='ra'){act='WITHHOLD';note=g==='j'?'Withhold ≥3 days before surgery (infection risk only — not cardiac / VTE).':'Withhold; plan surgery after the next dose would be due.';}
+    else{act='N/A';lab='—';off=null;note='The guideline gives this drug for RA / SpA / PsA / JIA; not addressed for SLE.';}
+  }
+  else if(g==='s'){
+    const t=(dx==='sles'?SLE_S:dx==='sle'?SLE_NS:null);
+    if(!t){act='N/A';lab='—';note='Listed for SLE in the guideline; not addressed for RA / SpA / PsA / JIA.';if(id==='rtx'){act='WITHHOLD';lab='Month 7';off=183;note='Biologic: withhold; plan surgery after the next dose would be due.';}}
+    else if(!t[id]){act='N/A';lab='—';note='Not listed for this SLE group.';}
+    else{lab=t[id][0];off=t[id][1];act=dx==='sles'?'CONTINUE':'WITHHOLD';note=dx==='sles'?'Severe SLE: continue in consultation with the treating rheumatologist.':'Not-severe SLE: withhold before surgery.';}
+  }
+  return {id,name,intv,act,lab,off,note};
+}
+const SEV=['Lupus nephritis','CNS lupus','Severe haemolytic anaemia (Hb <9.9 g/dL)','Platelets <50,000','Vasculitis other than mild cutaneous (incl. pulmonary haemorrhage)','Myocarditis','Lupus pneumonitis','Severe myositis (weakness, not just high enzymes)','Lupus enteritis (vasculitis)','Lupus pancreatitis','Cholecystitis','Lupus hepatitis','Protein-losing enteropathy','Malabsorption','Orbital inflammation / myositis','Severe keratitis','Severe posterior uveitis / retinal vasculitis','Severe scleritis','Optic neuritis','Anterior ischaemic optic neuropathy'];
+$('sSev').innerHTML=SEV.map((x,i)=>'<label class="ck"><input type="checkbox" data-sev="'+i+'"><span>'+x+'</span></label>').join('');
+$('sSev').addEventListener('change',()=>{const any=!!document.querySelector('[data-sev]:checked');const cur=document.querySelector('input[name=sdx]:checked').value;if(any)document.querySelector('input[name=sdx][value=sles]').checked=true;else if(cur==='sles')document.querySelector('input[name=sdx][value=sle]').checked=true;});
+function actBlock(dx){const sev=[...document.querySelectorAll('[data-sev]:checked')].map(c=>SEV[+c.dataset.sev]);let b='<h4>Disease activity</h4><ul class="it">';
+ if(dx!=='ra'){b+=sev.length?li('MON','Severe SLE (organ-threatening, currently treated): '+esc(sev.join(', '))+' — continue immunosuppression in consultation with the treating rheumatologist; a flare risks organ damage','ACR/AAHKS 2022 Table 1'):li('','Severe SLE = currently treated (induction or maintenance) for organ-threatening disease — tick any in the list above; none ticked = not severe','ACR/AAHKS 2022 Table 1 (from SELENA–SLEDAI flare index and BILAG 2004)');
+  if(dx==='sle'&&chk('sFreq'))b+=li('CONS','Not-severe SLE with frequent flares or hard-to-control disease: may choose to continue medications, by shared decision-making','ACR/AAHKS 2022');
+  if(dx==='sle')b+=li('','Not-severe SLE is not at risk of permanent organ damage from a flare — follow up closely after surgery and treat a flare if it occurs','ACR/AAHKS 2022');}
+ if(chk('sFlare'))b+=li('MON','Active disease now: the guideline has no direct evidence on how disease activity should change drug timing — decide surgery timing with the rheumatologist and surgeon','ACR/AAHKS 2022 (listed as a research gap)');
+ b+=li('','Flares after surgery are common (>60% of patients in reported series); patients ranked infection risk above flare risk','ACR/AAHKS 2022');
+ b+=li('','Disease activity and long-term glucocorticoid use add infection risk but are not easily modifiable; antirheumatic drug timing is','ACR/AAHKS 2022');
+ return b+'</ul>';}
+const chk=id=>$(id).checked;
+function renderS(){
+  const dx=document.querySelector('input[name=sdx]:checked').value,sDate=$('sDate').value;
+  document.querySelectorAll('[data-sd]').forEach(c=>{document.querySelector(`[data-sl="${c.dataset.sd}"]`).hidden=!c.checked;});
+  const picked=SCAT.flatMap(c=>c[2].split(' ')).map(id=>SDI[id]).filter(d=>document.querySelector(`[data-sd="${d[0]}"]`).checked);let lastCat='';
+  if(!picked.length){$('sOut').innerHTML=sec('a','cat-b','DA','Disease activity','',actBlock(dx).replace('<h4>Disease activity</h4>',''))+'<div class="hint">Tick the drugs the patient takes. Enter the last dose date to get the earliest surgery date.</div>';return;}
+  let b=`<div class="tblwrap"><table class="dose"><thead><tr><th>Drug</th><th>Action</th><th>Surgery timing after last dose</th><th>Earliest surgery</th></tr></thead><tbody>`;
+  let latest=null,blocked=[];
+  picked.map(d=>rowFor(d,dx)).forEach(r=>{const cc=catOf(r.id);if(cc[0]!==lastCat){lastCat=cc[0];b+=`<tr class="catrow"><td colspan="4"><b>${cc[1]}</b></td></tr>`;}
+    const last=document.querySelector(`[data-sl="${r.id}"]`).value;let when='—';
+    if(r.off!=null&&last){const e=addD(last,r.off);when=fmt(e);if(!latest||e>latest)latest=e;if(sDate&&new Date(sDate+'T00:00')<e)blocked.push(r.name);}
+    else if(r.off!=null)when='enter last dose';
+    else if(r.act==='CONTINUE')when='no wait';
+    const cls=r.act==='CONTINUE'?'DO':r.act==='WITHHOLD'?'AVOID':'dot';
+    b+=`<tr><td><b>${esc(r.name)}</b><small style="display:block">${esc(r.intv)}</small></td><td><span class="cls ${cls}">${r.act}</span></td><td>${esc(r.lab)}<small style="display:block">${esc(r.note)}</small></td><td class="d">${when}</td></tr>`;
+  });
+  b+='</tbody></table></div><ul class="it">';
+  if(latest)b+=li(blocked.length?'NOW':'DO',sDate?(blocked.length?`Planned date is too early for: ${esc(blocked.join(', '))} — earliest ${fmt(latest)}`:`Planned date ${fmt(new Date(sDate+'T00:00'))} fits all withheld drugs`):`Earliest surgery date for all withheld drugs: ${fmt(latest)}`,'');
+  b+=li('DO','Restart withheld drugs once the wound is healing, sutures / staples are out, no significant swelling, erythema or drainage, and no other infection — typically about 14 days after surgery'+(sDate?` (≈ ${fmt(addD(sDate,14))})`:''),'ACR/AAHKS 2022');
+  b+=li('','"Week N" means schedule surgery in week N after the last dose (week 3 = days 15–21). Earliest date shown = first day of that week.','');
+  b+='</ul>';
+  $('sOut').innerHTML=sec('a','cat-b','DA','Disease activity','',actBlock(dx).replace('<h4>Disease activity</h4>',''))+sec('n','cat-g','Rx','Hold or continue',{ra:'RA · SpA · PsA · JIA',sle:'SLE, not severe',sles:'SLE, severe'}[dx],b);
+}
+$('fS').addEventListener('input',renderS);$('fS').addEventListener('change',renderS);
+
+/* =========== VACCINES: ACR 2022 =========== */
+function renderV(){
+  const age=parseFloat($('vAge').value),pred=parseFloat($('vPred').value)||0,c=id=>$(id).checked;
+  const isRx=['vMtx','vAza','vLef','vJak','vBio','vIl6','vCyc','vRtx'].some(c)||pred>0;
+  let b='<ul class="it">';
+  // which vaccines
+  if((isFinite(age)&&age>=65)||(isRx&&(!isFinite(age)||age>18)))b+=li('DO','Influenza: high-dose or adjuvanted vaccine rather than regular dose','ACR 2022 (conditional) — for age ≥65, or 18–64 on immunosuppression');
+  else b+=li('DO','Influenza: yearly','');
+  if(isRx&&(!isFinite(age)||age<65))b+=li('DO','Pneumococcal vaccination','ACR 2022 (strong) — age <65 on immunosuppression');
+  if(isRx&&(!isFinite(age)||age>18))b+=li('DO','Recombinant zoster vaccine (RZV, not the live vaccine)','ACR 2022 (strong) — age >18 on immunosuppression');
+  if(isRx&&isFinite(age)&&age>26&&age<45&&$('vHpv').value!=='y')b+=li('CONS','HPV vaccination if not previously vaccinated','ACR 2022 (conditional) — age 27–44 on immunosuppression');
+  b+=li('DO','Several vaccines can be given on the same day','ACR 2022 (conditional)');
+  b+=li('','Give non-live vaccines regardless of disease activity','ACR 2022 (conditional)');
+  b+='</ul><h4>Glucocorticoid dose</h4><ul class="it">';
+  if(pred>=20)b+=li('MON',`Prednisone ${pred} mg/day (≥20): give influenza now; defer other non-live vaccines until tapered below 20 mg/day`,'ACR 2022 Table 4 (conditional)');
+  else if(pred>10)b+=li('DO',`Prednisone ${pred} mg/day (>10 to <20): give non-live vaccines`,'ACR 2022 Table 4 (conditional)');
+  else b+=li('DO',`Prednisone ${pred||0} mg/day (≤10): give non-live vaccines`,'ACR 2022 Table 4 (strong)');
+  b+='</ul><h4>Drugs around non-live vaccines</h4><ul class="it">';
+  if(c('vMtx'))b+=li('CONS','Methotrexate: hold for 2 weeks after the influenza vaccine if disease activity allows; continue for other non-live vaccines','ACR 2022 Table 3');
+  if(c('vRtx'))b+=li('MON','Rituximab: give influenza on schedule (then delay the next rituximab ≥2 weeks if possible); time other non-live vaccines for when the next rituximab is due, then hold rituximab ≥2 weeks after vaccination','ACR 2022 Table 3');
+  b+=li('','Other immunosuppressants: continue around non-live vaccines','ACR 2022 Table 3');
+  b+='</ul>';
+  if(c('vLive')){
+    const H=[];
+    if(pred>0)H.push(['Glucocorticoid','4 weeks','4 weeks','Below prednisone 20 mg/day (low-level) may continue if vaccination is critical and flare / adrenal risk is high']);
+    if(c('vMtx')||c('vAza'))H.push(['Methotrexate, azathioprine','4 weeks','4 weeks','May shorten if MTX ≤0.4 mg/kg/week or AZA ≤3 mg/kg/day and vaccination is critical']);
+    if(c('vLef'))H.push(['Leflunomide, mycophenolate, calcineurin inhibitor, oral cyclophosphamide','4 weeks','4 weeks','']);
+    if(c('vJak'))H.push(['JAK inhibitor','1 week','4 weeks','']);
+    if(c('vBio'))H.push(['TNF / IL-17 / IL-12/23 / IL-23 / BAFF inhibitor, abatacept, anifrolumab','1 dosing interval (longest approved)','4 weeks','e.g. adalimumab SC: hold 2 weeks']);
+    if(c('vIl6'))H.push(['IL-6 pathway or IL-1 inhibitor','1 dosing interval','4 weeks','']);
+    if(c('vCyc'))H.push(['IV cyclophosphamide','1 dosing interval','4 weeks','']);
+    if(c('vRtx'))H.push(['Rituximab','6 months','4 weeks','']);
+    if(c('vIvig'))H.push(['IVIG',$('vIvigD').value?$('vIvigD').value+' months':'8–11 months by dose','4 weeks','For vaccine efficacy, not safety; vaccinate earlier in an outbreak']);
+    let t=`<ul class="it">${li(isRx?'AVOID':'','On immunosuppression: defer live attenuated vaccines; if one is needed, hold drugs before and 4 weeks after','ACR 2022 (conditional)')}${li('','Inactivated alternatives exist for oral polio, oral typhoid and influenza','ACR 2022')}</ul>`;
+    if(H.length)t+=`<div class="tblwrap"><table class="dose"><thead><tr><th>Drug</th><th>Hold before</th><th>Hold after</th></tr></thead><tbody>${H.map(h=>`<tr><td><b>${h[0]}</b>${h[3]?`<small style="display:block">${h[3]}</small>`:''}</td><td class="d">${h[1]}</td><td class="d">${h[2]}</td></tr>`).join('')}</tbody></table></div>`;
+    b+=`<h4>Live attenuated vaccine</h4>`+t;
+  }
+  if(c('vInfant'))b+=`<h4>Infant rotavirus (live)</h4><ul class="it">${li('DO','TNFi exposure in 2nd / 3rd trimester: give rotavirus vaccine within the first 6 months','ACR 2022 (conditional)')}${li('AVOID','Rituximab exposure in 2nd / 3rd trimester: delay rotavirus vaccine until after 6 months of age','ACR 2022 (conditional)')}</ul>`;
+  $('vOut').innerHTML=sec('n','cat-g','Vx','Vaccines',isRx?'On immunosuppression':'',b);
+}
+$('fV').addEventListener('input',renderV);$('fV').addEventListener('change',renderV);
+
+/* =========== ANA: ICAP 2019 (multiple patterns + antibodies) =========== */
+// [code, name, antigens, associated, follow-up, disease tags]
+const AP=[
+ ['AC-0','Negative','—','Very low probability of a systemic autoimmune rheumatic disease (SARD). HEp-2 IFA can miss Ro52, Ro60, tRNA synthetase and ribosomal P antibodies.','If clinical suspicion stays high (e.g. Sjögren\'s, myositis), test those antigens directly.',[]],
+ ['AC-1','Nuclear homogeneous','dsDNA, nucleosomes, histones','SLE, drug-induced lupus, chronic autoimmune hepatitis, JIA','SLE suspected → anti-dsDNA (± nucleosome / chromatin). Drug-induced lupus → anti-histone. Anti-Topo I may look like AC-29 — test Topo I if SSc suspected.',['SLE','Drug-induced lupus','Autoimmune hepatitis','JIA']],
+ ['AC-2','Nuclear dense fine speckled','DFS70 / LEDGF','Common at high titre in healthy people; when anti-DFS70 is the only ANA it argues against SARD','No SARD follow-up needed; if pre-test probability is high, use antigen-specific assays.',[]],
+ ['AC-3','Centromere','CENP-A, CENP-B, CENP-C','Limited cutaneous SSc (in SSc criteria); with Raynaud\'s predicts lcSSc; rarely PBC','Confirm anti-CENP-B by solid-phase immunoassay, especially at low titre.',['SSc','PBC']],
+ ['AC-4','Nuclear fine speckled','SS-A/Ro60, SS-B/La, Mi-2, TIF1-γ, Ku','Sjögren\'s, SLE, subacute cutaneous LE, neonatal LE, congenital heart block; DM, SSc, SSc–myositis overlap','Sjögren\'s / SLE / SCLE / neonatal LE → anti-Ro60, anti-La. SSc / myositis → Mi-2, TIF1-γ, Ku (myositis profile). Ro60 and myositis antibodies can be missed by HEp-2 screening.',['Sjögren\'s','SLE','SCLE / neonatal lupus / heart block','Dermatomyositis','SSc','SSc–myositis overlap']],
+ ['AC-5','Nuclear large / coarse speckled','U1-RNP, Sm, RNA polymerase III, hnRNP','SLE, SSc, MCTD, SSc–myositis overlap, UCTD, myositis','SLE → anti-Sm, anti-U1RNP. SSc → anti-RNA pol III. MCTD / UCTD / myositis → anti-U1RNP. SSc–myositis overlap → anti-U1RNP, anti-Ku.',['SLE','SSc','MCTD','SSc–myositis overlap','UCTD','Inflammatory myositis']],
+ ['AC-6','Multiple nuclear dots','Sp100, PML; MJ/NXP-2','PBC; dermatomyositis (MJ/NXP-2, up to a third of juvenile DM)','PBC → anti-Sp100 / PML (best with AMA). DM → anti-MJ/NXP-2.',['PBC','Dermatomyositis']],
+ ['AC-7','Few nuclear dots','p80-coilin, SMN complex','Low positive predictive value for any disease','No commercial specific assay.',[]],
+ ['AC-8','Homogeneous nucleolar','Th/To, PM/Scl, B23, No55, nucleolin','SSc, SSc–myositis overlap, other SARD','lcSSc → anti-Th/To (limited assay sensitivity). SSc–myositis → anti-PM/Scl.',['SSc','SSc–myositis overlap']],
+ ['AC-9','Clumpy nucleolar','U3-RNP / fibrillarin','SSc — diffuse skin, PAH, muscle, heart and GI involvement','SSc → anti-U3RNP/fibrillarin (assays have limited sensitivity).',['SSc']],
+ ['AC-10','Punctate nucleolar','NOR-90 (hUBF), RNA polymerase I','SSc, Raynaud\'s, Sjögren\'s, cancer','Consider anti-NOR90 (SSc profile); SSc → anti-RNA pol III. RNA pol I assays not commercial.',['SSc','Sjögren\'s']],
+ ['AC-11','Smooth nuclear envelope','Lamins A/B/C, LAP-2','Autoimmune cytopenias, autoimmune liver disease, linear scleroderma, APS, SARD (small series)','No commercial specific assay.',['Autoimmune hepatitis','APS']],
+ ['AC-12','Punctate nuclear envelope','gp210, p62 nucleoporin, LBR, Tpr','PBC, other autoimmune liver disease, SARD','PBC → anti-gp210 (extended liver profile).',['PBC']],
+ ['AC-13','PCNA-like','PCNA','Formerly "SLE-specific"; also SSc, myositis, RA, HCV','SLE → anti-PCNA (in several ENA profiles).',['SLE']],
+ ['AC-14','CENP-F-like','CENP-F','Mostly cancer (breast, lung, colon, lymphoma, ovary, brain); also Crohn\'s, liver disease, Sjögren\'s, GVHD','No commercial specific assay.',['Cancer','Sjögren\'s']],
+ ['AC-29','Topo I-like','Topoisomerase I (Scl-70)','Highly specific for SSc, especially diffuse and more aggressive disease','SSc → anti-Topo I (in SSc criteria and routine ENA).',['SSc']],
+ ['AC-15','Cytoplasmic fibrillar linear','F-actin','Autoimmune hepatitis type 1, chronic HCV, coeliac (IgA); rare in SARD','AIH-1 → anti-smooth muscle antibody (IgG) on rodent tissue.',['Autoimmune hepatitis']],
+ ['AC-16','Cytoplasmic fibrillar filamentous','Cytokeratins 8/18/19, tubulin, vimentin','Various; not typical of SARD','No commercial specific assay.',[]],
+ ['AC-17','Cytoplasmic fibrillar segmental','α-actinin, vinculin','Very infrequent in routine serology','No commercial specific assay.',[]],
+ ['AC-18','Cytoplasmic discrete dots','GW / P-body (Ge-1, GW182, Su/Ago2), endosomal (EEA1, CLIP-170, GRASP-1, LBPA)','Distinct SARD and other diseases; prevalence not well studied','No commercial specific assay.',[]],
+ ['AC-19','Cytoplasmic dense fine speckled','Ribosomal P, tRNA synthetases, SRP','SLE; anti-synthetase syndrome (ILD, arthritis, Raynaud\'s, mechanic\'s hands)','SLE → anti-ribosomal P. Anti-synthetase → tRNA synthetase panel. Necrotising myopathy → anti-SRP. RibP and synthetases can be missed by HEp-2.',['SLE','Antisynthetase syndrome','Necrotising myopathy']],
+ ['AC-20','Cytoplasmic fine speckled','Jo-1 (histidyl-tRNA synthetase)','Anti-synthetase syndrome (ILD, arthritis, Raynaud\'s, mechanic\'s hands)','Anti-Jo-1 (in ENA and myositis profiles; in myositis criteria). Test the full synthetase panel.',['Antisynthetase syndrome']],
+ ['AC-21','Cytoplasmic reticular / AMA','PDH-E2 (main), E1α/β, E3BP, 2-OGDC','PBC; also SSc, PBC–SSc and PBC–Sjögren\'s overlap','PBC → AMA / anti-PDH-E2 (liver profile).',['PBC','SSc']],
+ ['AC-22','Cytoplasmic polar / Golgi-like','Giantin / macrogolgin, golgins','Small numbers, various conditions','No commercial specific assay.',[]],
+ ['AC-23','Cytoplasmic rods and rings','IMPDH2','HCV after pegylated interferon-α / ribavirin','No commercial specific assay.',[]]
+];
+// [id, label, disease tags, note]  — disease links as stated in ICAP 2019; "crit" = item in a classification set in the Criteria tab
+const AB=[
+ ['dsdna','Anti-dsDNA',['SLE'],'in SLE 2019 criteria'],['sm','Anti-Sm',['SLE'],'in SLE 2019 criteria'],['nuc','Anti-nucleosome / chromatin',['SLE'],''],
+ ['ribp','Anti-ribosomal P',['SLE'],'linked to neuropsychiatric lupus'],['pcna','Anti-PCNA',['SLE'],''],['hist','Anti-histone',['Drug-induced lupus'],''],
+ ['u1rnp','Anti-U1-RNP',['MCTD','SLE','UCTD','SSc–myositis overlap','Inflammatory myositis'],''],
+ ['ro60','Anti-SSA/Ro60',['Sjögren\'s','SLE','SCLE / neonatal lupus / heart block'],'anti-SSA is in Sjögren\'s 2016 criteria'],['la','Anti-SSB/La',['Sjögren\'s','SLE','SCLE / neonatal lupus / heart block'],''],
+ ['cenp','Anti-centromere (CENP-B)',['SSc'],'limited cutaneous; in SSc 2013 criteria'],['topo','Anti-Topo I (Scl-70)',['SSc'],'diffuse, more aggressive; in SSc 2013 criteria'],['rnap3','Anti-RNA polymerase III',['SSc'],'in SSc 2013 criteria'],
+ ['thto','Anti-Th/To',['SSc'],'limited cutaneous'],['fib','Anti-fibrillarin (U3-RNP)',['SSc'],'diffuse; PAH, muscle, heart, GI'],['nor90','Anti-NOR90',['SSc'],''],
+ ['pmscl','Anti-PM/Scl',['SSc–myositis overlap'],''],['ku','Anti-Ku',['SSc–myositis overlap'],''],
+ ['mi2','Anti-Mi-2',['Dermatomyositis'],''],['tif1','Anti-TIF1-γ',['Dermatomyositis'],''],['nxp2','Anti-NXP-2 (MJ)',['Dermatomyositis'],'up to a third of juvenile DM'],
+ ['jo1','Anti-Jo-1',['Antisynthetase syndrome'],'in myositis 2017 criteria'],['ars','Other anti-tRNA synthetase (PL-7, PL-12, EJ, OJ, KS)',['Antisynthetase syndrome'],''],['srp','Anti-SRP',['Necrotising myopathy'],''],
+ ['ama','AMA / anti-PDH-E2',['PBC'],''],['sp100','Anti-Sp100 / PML',['PBC'],''],['gp210','Anti-gp210',['PBC'],''],['sma','Anti-smooth muscle / F-actin',['Autoimmune hepatitis'],'type 1'],
+ ['dfs70','Anti-DFS70',[],'as the only ANA, argues against SARD']
+];
+const pGroup=c=>+c.slice(3)>=15&&+c.slice(3)<=23?'Cytoplasmic':'Nuclear / negative';
+const TIT=['40','80','160','320','640','1280','2560'];
+$('aPats').innerHTML=AP.map((p,i)=>`<div class="drow" data-q="${esc((p[0]+' '+p[1]+' '+p[2]+' '+p[3]).toLowerCase())}"><label class="ck"><input type="checkbox" data-ap="${i}"><span>${p[0]} · ${p[1]}</span></label>${p[0]==='AC-0'?'':`<select class="dlast" data-apt="${i}" aria-label="${p[0]} titre" hidden><option value="">titre —</option>${TIT.map(t=>`<option value="${t}">1:${t}</option>`).join('')}</select>`}</div>`).join('');
+$('aAbs').innerHTML=AB.map(a=>`<div class="drow" data-q="${esc((a[1]+' '+a[2].join(' ')+' '+a[3]).toLowerCase())}"><label class="ck"><input type="checkbox" data-ab="${a[0]}"><span>${a[1]}</span></label><input type="text" class="dlast" data-abt="${a[0]}" placeholder="titre / value (e.g. 1:320, 85 IU/mL)" aria-label="${esc(a[1])} titre or value" hidden></div>`).join('');
+// search: hide rows that do not match (ticked rows always stay visible)
+function filterList(box,sel,hint){const q=$(box).value.trim().toLowerCase();let n=0;document.querySelectorAll(sel+' .drow').forEach(r=>{const on=r.querySelector('input[type=checkbox]').checked;const m=!q||q.split(/\s+/).every(w=>r.dataset.q.includes(w));r.hidden=!(m||on);if(m)n++;});$(hint).textContent=q?(n?n+' match'+(n>1?'es':'')+' (ticked items stay shown)':'No match — try another word'):'';}
+const filterA=()=>filterList('aSearch','#aPats','aSearchHint');const filterAb=()=>filterList('aSearchAb','#aAbs','aSearchAbHint');
+$('aSearchAb').addEventListener('input',filterAb);
+$('aSearch').addEventListener('input',filterA);
+function renderA(){
+  const pats=[...document.querySelectorAll('[data-ap]:checked')].map(c=>AP[+c.dataset.ap]);
+  const abs=AB.filter(a=>document.querySelector(`[data-ab="${a[0]}"]`).checked);
+  document.querySelectorAll('[data-apt]').forEach(e=>e.hidden=!document.querySelector('[data-ap="'+e.dataset.apt+'"]').checked);
+  document.querySelectorAll('[data-abt]').forEach(e=>e.hidden=!document.querySelector('[data-ab="'+e.dataset.abt+'"]').checked);
+  const ptit=i=>{const e=document.querySelector('[data-apt="'+i+'"]');return e&&e.value?+e.value:0;};
+  const tit=Math.max(0,...[...document.querySelectorAll('[data-ap]:checked')].map(c=>ptit(c.dataset.ap))),sus=document.querySelector('input[name=aSus]:checked').value,cut=sus==='high'?80:160;
+  if(!pats.length&&!abs.length){$('aOut').innerHTML='<div class="hint">Tick one or more HEp-2 patterns and / or positive autoantibodies.</div>';return;}
+  // disease summary
+  const D={};const add=(d,k,v)=>{(D[d]=D[d]||{p:[],a:[]})[k].push(v);};
+  pats.forEach(p=>p[5].forEach(d=>add(d,'p',p[0])));abs.forEach(a=>a[2].forEach(d=>add(d,'a',a[1]+(a[3]?` (${a[3]})`:''))));
+  const rows=Object.entries(D).sort((x,y)=>(y[1].a.length*2+y[1].p.length)-(x[1].a.length*2+x[1].p.length));
+  let b='';
+  if(rows.length){
+    b+=`<div class="tblwrap"><table class="dose"><thead><tr><th>Disease</th><th>Fits because of</th><th>Support</th></tr></thead><tbody>`;
+    rows.forEach(([d,v],i)=>b+=`<tr${i===0&&v.a.length?' class="pick"':''}><td><b>${esc(d)}</b></td><td>${v.a.length?'<b>Antibody:</b> '+esc(v.a.join('; ')):''}${v.a.length&&v.p.length?'<br>':''}${v.p.length?'<b>Pattern:</b> '+esc(v.p.join(', ')):''}</td><td>${v.a.length?'antibody-supported':'pattern only — confirm with the specific test'}</td></tr>`);
+    b+=`</tbody></table></div>`;
+  }
+  b+='<ul class="it">';
+  const nonDfs=abs.filter(a=>a[0]!=='dfs70');
+  if(abs.some(a=>a[0]==='dfs70')&&!nonDfs.length&&pats.every(p=>p[0]==='AC-2'))b+=li('DO','Anti-DFS70 is the only antibody found — this argues against a systemic autoimmune rheumatic disease','ICAP 2019');
+  if(pats.some(p=>p[0]==='AC-0')&&(pats.length>1))b+=li('MON','AC-0 (negative) ticked together with other patterns — check the result','');
+  if(pats.some(p=>p[0]==='AC-0')&&nonDfs.length)b+=li('','Negative HEp-2 IFA with a positive specific antibody is possible: IFA can miss Ro52, Ro60, tRNA synthetase and ribosomal P antibodies','ICAP 2019');
+  if(tit&&!pats.every(p=>p[0]==='AC-0'))b+=li(tit>=cut?'DO':'MON',`Titre 1:${tit} — ${tit>=cut?'at or above':'below'} the 1:${cut} screening dilution suggested for ${sus==='high'?'high':'low'} pre-test probability`,'anapatterns.org (ICAP): 1:160 for screening, 1:80 when SARD is strongly suspected; labs set cut-offs locally');
+  b+=li('','A pattern or antibody fits a disease only with the matching clinical picture; classification needs the full criteria (Criteria tab)','');
+  b+='</ul>';
+  if(pats.length){b+=`<h4>Pattern detail</h4><div class="tblwrap"><table class="dose"><thead><tr><th>Pattern</th><th>Antigens</th><th>Associated with</th><th>Next tests</th></tr></thead><tbody>`;
+    pats.forEach(p=>b+=`<tr><td><b>${p[0]}</b><small style="display:block">${esc(p[1])}</small></td><td>${esc(p[2])}</td><td>${esc(p[3])}</td><td>${esc(p[4])}</td></tr>`);b+='</tbody></table></div>';}
+  const sumRows=[...document.querySelectorAll('[data-ap]:checked')].map(c=>{const p=AP[+c.dataset.ap];const t=ptit(c.dataset.ap);return ['HEp-2 pattern',p[0]+' '+p[1],p[0]==='AC-0'?'negative':(t?'1:'+t:'titre not entered')];}).concat(abs.map(a=>{const v=(document.querySelector('[data-abt="'+a[0]+'"]').value||'').trim();return ['Antibody',a[1],v||'positive (value not entered)'];}));
+  b+=`<h4>This patient's results</h4><div class="tblwrap"><table class="dose"><thead><tr><th>Test</th><th>Result</th><th>Titre / value</th></tr></thead><tbody>${sumRows.map(x=>`<tr><td>${x[0]}</td><td><b>${esc(x[1])}</b></td><td class="d">${esc(x[2])}</td></tr>`).join('')}</tbody></table></div>`;
+  $('aOut').innerHTML=sec('a','cat-b','ANA','Which diseases fit',`${pats.length} pattern${pats.length===1?'':'s'} · ${abs.length} antibod${abs.length===1?'y':'ies'}`,b);
+}
+$('fA').addEventListener('input',renderA);$('fA').addEventListener('change',renderA);
+
+/* =========== CRITERIA =========== */
+// domain: [name, [[label, pts, ptsWithBiopsy?], ...]] — 1 option = checkbox, >1 = pick highest
+const CS=[
+ {id:'ra',name:'Rheumatoid arthritis — 2010 ACR/EULAR',thr:6,entry:['≥1 joint with definite clinical synovitis, not better explained by another disease'],doms:[
+  ['Joint involvement',[['1 large joint',0],['2–10 large joints',1],['1–3 small joints (± large)',2],['4–10 small joints (± large)',3],['>10 joints, ≥1 small',5]]],
+  ['Serology (RF / ACPA)',[['both negative',0],['low positive (≤3× ULN)',2],['high positive (>3× ULN)',3]]],
+  ['Acute-phase reactants',[['CRP and ESR normal',0],['CRP or ESR abnormal',1]]],
+  ['Symptom duration',[['<6 weeks',0],['≥6 weeks',1]]]]},
+ {id:'sle',name:'SLE — 2019 EULAR/ACR',thr:10,clin:7,entry:['ANA ≥1:80 on HEp-2 cells (ever)'],doms:[
+  ['Constitutional',[['Fever >38.3 °C',2]]],
+  ['Haematologic',[['Leukopenia <4×10⁹/L',3],['Thrombocytopenia <100×10⁹/L',4],['Autoimmune haemolysis',4]]],
+  ['Neuropsychiatric',[['Delirium',2],['Psychosis',3],['Seizure',5]]],
+  ['Mucocutaneous',[['Non-scarring alopecia',2],['Oral ulcers',2],['Subacute cutaneous or discoid lupus',4],['Acute cutaneous lupus',6]]],
+  ['Serosal',[['Pleural or pericardial effusion',5],['Acute pericarditis',6]]],
+  ['Musculoskeletal',[['Joint involvement',6]]],
+  ['Renal',[['Proteinuria >0.5 g/24 h',4],['Biopsy class II or V lupus nephritis',8],['Biopsy class III or IV lupus nephritis',10]]],
+  ['Antiphospholipid antibodies',[['aCL, anti-β2GPI or lupus anticoagulant',2]]],
+  ['Complement',[['Low C3 or low C4',3],['Low C3 and low C4',4]]],
+  ['SLE-specific antibodies',[['Anti-dsDNA or anti-Sm',6]]]],
+  note:'Count each item only if not better explained; ≥1 clinical criterion required; within a domain only the highest counts.'},
+ {id:'ssc',name:'Systemic sclerosis — 2013 ACR/EULAR',thr:9,suff:0,doms:[
+  ['Skin thickening of both hands extending proximal to the MCPs (sufficient)',[['present',9]]],
+  ['Skin thickening of fingers',[['Puffy fingers',2],['Sclerodactyly (distal to MCPs, proximal to PIPs)',4]]],
+  ['Fingertip lesions',[['Digital tip ulcers',2],['Fingertip pitting scars',3]]],
+  ['Telangiectasia',[['present',2]]],['Abnormal nailfold capillaries',[['present',2]]],
+  ['Pulmonary arterial hypertension and / or ILD',[['present',2]]],['Raynaud\'s phenomenon',[['present',3]]],
+  ['SSc-related antibodies (anti-centromere, anti-Topo I, anti-RNA pol III)',[['any positive',3]]]],
+  note:'Not for patients with skin thickening sparing the fingers or a better-explaining scleroderma-like disorder.'},
+ {id:'myo',name:'Inflammatory myopathy — 2017 EULAR/ACR',myo:true,doms:[
+  ['Age at onset of first symptom',[['18–39 years',1.3,1.5],['≥40 years',2.1,2.2]]],
+  ['Objective symmetric weakness, proximal upper limbs',[['present',0.7,0.7]]],
+  ['Objective symmetric weakness, proximal lower limbs',[['present',0.8,0.5]]],
+  ['Neck flexors weaker than neck extensors',[['present',1.9,1.6]]],
+  ['Legs: proximal weaker than distal',[['present',0.9,1.2]]],
+  ['Heliotrope rash',[['present',3.1,3.2]]],['Gottron\'s papules',[['present',2.1,2.7]]],['Gottron\'s sign',[['present',3.3,3.7]]],
+  ['Dysphagia or oesophageal dysmotility',[['present',0.7,0.6]]],['Anti-Jo-1',[['positive',3.9,3.8]]],
+  ['Raised CK, LDH, AST or ALT (highest ever)',[['present',1.3,1.4]]],
+  ['Biopsy: endomysial mononuclear infiltrate around, not invading, fibres',[['present',null,1.7]]],
+  ['Biopsy: perimysial and / or perivascular mononuclear infiltrate',[['present',null,1.2]]],
+  ['Biopsy: perifascicular atrophy',[['present',null,1.9]]],['Biopsy: rimmed vacuoles',[['present',null,3.1]]]],
+  note:'Use when no better explanation exists. Probability = 1 / (1 + e^(5.33 − score)) without biopsy, e^(6.49 − score) with biopsy.'},
+ {id:'gout',name:'Gout — 2015 ACR/EULAR',thr:8,entry:['≥1 episode of swelling, pain or tenderness of a peripheral joint or bursa'],suffLabel:'MSU crystals in a symptomatic joint, bursa or tophus',doms:[
+  ['Joints involved in a symptomatic episode',[['Ankle or midfoot (not 1st MTP)',1],['1st MTP',2]]],
+  ['Episode characteristics (erythema · can\'t bear touch · great difficulty walking)',[['1 of 3',1],['2 of 3',2],['3 of 3',3]]],
+  ['Time course (≥2 of: max pain <24 h, resolution ≤14 days, complete resolution between)',[['One typical episode',1],['Recurrent typical episodes',2]]],
+  ['Tophus',[['present',4]]],
+  ['Serum urate (highest off urate-lowering therapy)',[['<4 mg/dL',-4],['4 to <6 mg/dL',0],['6 to <8 mg/dL',2],['8 to <10 mg/dL',3],['≥10 mg/dL',4]]],
+  ['Synovial fluid of a symptomatic joint',[['MSU negative',-2]]],
+  ['Imaging: urate deposition (ultrasound double contour or DECT)',[['present',4]]],
+  ['Imaging: gout-related erosion on X-ray',[['present',4]]]]},
+ {id:'asas',name:'Axial spondyloarthritis — ASAS 2009',asas:true,entry:['Back pain ≥3 months with onset before age 45'],doms:[
+  ['Sacroiliitis on imaging (active MRI or definite X-ray)',[['present',0]]],['HLA-B27',[['positive',0]]],
+  ['Inflammatory back pain',[['present',0]]],['Arthritis',[['present',0]]],['Enthesitis (heel)',[['present',0]]],['Uveitis',[['present',0]]],['Dactylitis',[['present',0]]],
+  ['Psoriasis',[['present',0]]],['Crohn\'s / ulcerative colitis',[['present',0]]],['Good response to NSAIDs',[['present',0]]],['Family history of SpA',[['present',0]]],['Elevated CRP',[['present',0]]]]},
+ {id:'caspar',name:'Psoriatic arthritis — CASPAR 2006',thr:3,entry:['Inflammatory articular disease (joint, spine or entheses)'],doms:[
+  ['Psoriasis',[['Family history only',1],['Personal history',1],['Current psoriasis',2]]],
+  ['Psoriatic nail dystrophy',[['present',1]]],['Rheumatoid factor negative',[['yes',1]]],
+  ['Dactylitis (current or recorded by a rheumatologist)',[['present',1]]],['Juxta-articular new bone formation on X-ray',[['present',1]]]]},
+ {id:'gpa',name:'GPA — 2022 ACR/EULAR',thr:5,entry:['Diagnosis of small- or medium-vessel vasculitis; mimics excluded'],doms:[
+  ['Nasal: bloody discharge, ulcers, crusting, congestion, septal defect',[['present',3]]],['Cartilaginous involvement',[['present',2]]],['Conductive or sensorineural hearing loss',[['present',1]]],
+  ['c-ANCA or anti-PR3',[['positive',5]]],['Lung nodules, mass or cavitation on imaging',[['present',2]]],['Granuloma / giant cells on biopsy',[['present',2]]],
+  ['Sinus inflammation or mastoiditis on imaging',[['present',1]]],['Pauci-immune glomerulonephritis',[['present',1]]],['p-ANCA or anti-MPO',[['positive',-1]]],['Eosinophils ≥1×10⁹/L',[['present',-4]]]]},
+ {id:'mpa',name:'MPA — 2022 ACR/EULAR',thr:5,entry:['Diagnosis of small- or medium-vessel vasculitis; mimics excluded'],doms:[
+  ['p-ANCA or anti-MPO',[['positive',6]]],['Pauci-immune glomerulonephritis',[['present',3]]],['Lung fibrosis or ILD',[['present',3]]],
+  ['Sino-nasal symptoms or signs',[['present',-3]]],['c-ANCA or anti-PR3',[['positive',-1]]],['Eosinophils ≥1×10⁹/L',[['present',-4]]]]},
+ {id:'egpa',name:'EGPA — 2022 ACR/EULAR',thr:6,entry:['Diagnosis of small- or medium-vessel vasculitis; mimics excluded'],doms:[
+  ['Obstructive airway disease',[['present',3]]],['Nasal polyps',[['present',3]]],['Mononeuritis multiplex',[['present',1]]],
+  ['Eosinophils ≥1×10⁹/L',[['present',5]]],['Extravascular eosinophil-predominant inflammation on biopsy',[['present',2]]],['c-ANCA or anti-PR3',[['positive',-3]]],['Haematuria',[['present',-1]]]]},
+ {id:'gca',name:'Giant cell arteritis — 2022 ACR/EULAR',thr:6,entry:['Age ≥50 at diagnosis','Diagnosis of medium- or large-vessel vasculitis; mimics excluded'],doms:[
+  ['Morning stiffness in shoulders / neck',[['present',2]]],['Sudden visual loss',[['present',3]]],['Jaw or tongue claudication',[['present',2]]],['New temporal headache',[['present',2]]],
+  ['Scalp tenderness',[['present',2]]],['Abnormal temporal artery on examination',[['present',2]]],['Max ESR ≥50 mm/h or CRP ≥10 mg/L',[['present',3]]],
+  ['Positive temporal artery biopsy or halo sign on ultrasound',[['present',5]]],['Bilateral axillary involvement on imaging',[['present',2]]],['FDG-PET activity throughout the aorta',[['present',2]]]]},
+ {id:'tak',name:'Takayasu arteritis — 2022 ACR/EULAR',thr:5,entry:['Age ≤60 at diagnosis','Evidence of vasculitis on imaging (aorta or branch arteries)','Diagnosis of medium- or large-vessel vasculitis; mimics excluded'],doms:[
+  ['Female sex',[['yes',1]]],['Angina or ischaemic cardiac pain',[['present',2]]],['Arm or leg claudication',[['present',2]]],['Vascular bruit',[['present',2]]],
+  ['Reduced upper-extremity pulse',[['present',2]]],['Carotid pulse reduced or carotid tenderness',[['present',2]]],['Arm systolic BP difference ≥20 mmHg',[['present',1]]],
+  ['Affected arterial territories (of 9)',[['One',1],['Two',2],['Three or more',3]]],['Symmetric involvement of paired arteries',[['present',1]]],['Abdominal aorta with renal or mesenteric involvement',[['present',3]]]]},
+ {id:'sjo',name:'Sjögren\'s — 2016 ACR/EULAR',thr:4,entry:['≥1 symptom of ocular or oral dryness, or suspected Sjögren\'s from ESSDAI','No exclusion: head–neck radiation, active HCV, AIDS, sarcoidosis, amyloidosis, GVHD, IgG4-related disease'],doms:[
+  ['Labial gland focal lymphocytic sialadenitis, focus score ≥1',[['present',3]]],['Anti-SSA/Ro',[['positive',3]]],
+  ['Ocular Staining Score ≥5 (or van Bijsterveld ≥4), ≥1 eye',[['present',1]]],['Schirmer ≤5 mm/5 min, ≥1 eye',[['present',1]]],['Unstimulated whole saliva ≤0.1 mL/min',[['present',1]]]]}
+,
+ {id:'aps',name:'Antiphospholipid syndrome — 2023 ACR/EULAR',aps:true,entry:['≥1 documented clinical criterion (domains 1–6) plus a positive aPL test (LAC, or moderate–high aCL / anti-β2GPI) within 3 years of it'],doms:[
+  ['D1 Venous thromboembolism',[['VTE with a high-risk VTE profile',1],['VTE without a high-risk VTE profile',3]]],
+  ['D2 Arterial thrombosis',[['AT with a high-risk CVD profile',2],['AT without a high-risk CVD profile',4]]],
+  ['D3 Microvascular',[['Suspected (livedo racemosa, livedoid vasculopathy lesions, aPL nephropathy, pulmonary haemorrhage)',2],['Established (pathology / BAL / imaging, incl. myocardial disease, adrenal haemorrhage)',5]]],
+  ['D4 Obstetric',[['≥3 consecutive losses <10 w and/or early fetal death 10w0d–15w6d',1],['Fetal death 16w0d–33w6d without severe PEC / placental insufficiency',1],['Severe PEC or placental insufficiency <34 w',3],['Severe PEC and placental insufficiency <34 w',4]]],
+  ['D5 Cardiac valve',[['Thickening',2],['Vegetation',4]]],
+  ['D6 Thrombocytopenia 20–130 ×10⁹/L',[['present',2]]],
+  ['D7 Lupus anticoagulant',[['Positive once',1],['Positive, persistent',5]]],
+  ['D8 aCL / anti-β2GPI (ELISA, persistent)',[['Moderate or high IgM',1],['Moderate IgG',4],['High IgG, aCL or aβ2GPI',5],['High IgG, aCL and aβ2GPI',7]]]],
+  note:'Count only the highest item per domain; do not count events with an equally or more likely cause. High-risk VTE / CVD profiles are defined in Table 2 (see the APS guide helper).'}
+];
+$('cSet').innerHTML=CS.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
+function buildC(){
+  const s=CS[+$('cSet').value];let h='';
+  if(s.myo)h+=`<label class="ck"><input type="checkbox" id="c_bx"><span>Muscle biopsy available (use the with-biopsy weights)</span></label>`;
+  (s.entry||[]).forEach((e,i)=>h+=`<label class="ck"><input type="checkbox" data-ce="${i}"><span><b>Entry:</b> ${esc(e)}</span></label>`);
+  if(s.suffLabel)h+=`<label class="ck"><input type="checkbox" id="c_suff"><span><b>Sufficient:</b> ${esc(s.suffLabel)}</span></label>`;
+  s.doms.forEach((d,i)=>{
+    const w=o=>s.asas?'':` (${o[1]==null?'biopsy':(o[1]>0?'+':'')+o[1]}${o[2]!=null&&o[2]!==o[1]&&o[1]!=null?' / bx '+o[2]:''})`;
+    if(d[1].length===1)h+=`<label class="ck"><input type="checkbox" data-cd="${i}" value="0"><span>${esc(d[0])}${w(d[1][0])}</span></label>`;
+    else h+=`<label class="fld" style="margin:6px 0"><span>${esc(d[0])}</span><select data-cd="${i}"><option value="">— none</option>${d[1].map((o,j)=>`<option value="${j}">${esc(o[0])}${w(o)}</option>`).join('')}</select></label>`;
+  });
+  $('cItems').innerHTML=h;renderC();
+}
+function renderC(){
+  const s=CS[+$('cSet').value];
+  const pick=i=>{const e=document.querySelector(`[data-cd="${i}"]`);if(!e)return null;if(e.type==='checkbox')return e.checked?0:null;return e.value===''?null:+e.value;};
+  const entryOK=(s.entry||[]).every((_,i)=>document.querySelector(`[data-ce="${i}"]`).checked);
+  const bx=s.myo&&$('c_bx').checked;
+  let score=0,clin=false;const got=[];
+  s.doms.forEach((d,i)=>{const j=pick(i);if(j==null)return;const o=d[1][j];const p=s.myo?(bx?o[2]:o[1]):o[1];if(p==null)return;score+=p;got.push([d[1].length>1?o[0]:d[0],p]);if(s.clin&&i<s.clin)clin=true;});
+  score=Math.round(score*10)/10;
+  let verdict,cls='none',b='';
+  if(s.asas){
+    const has=i=>pick(i)!=null,feat=[2,3,4,5,6,7,8,9,10,11].filter(has).length;
+    const img=has(0)&&(feat+(has(1)?1:0))>=1,cl=has(1)&&feat>=2;
+    verdict=!entryOK?'Entry criterion not met':img||cl?`Meets ASAS axial SpA (${img?'imaging arm':''}${img&&cl?' and ':''}${cl?'clinical arm':''})`:'Does not meet ASAS axial SpA';cls=entryOK&&(img||cl)?'good':'none';
+    b+=`<div class="hint">Imaging arm: sacroiliitis + ≥1 SpA feature (HLA-B27 counts). Clinical arm: HLA-B27 + ≥2 other SpA features. SpA features ticked: ${feat}.</div>`;
+  } else if(s.aps){
+    let c=0,l=0;s.doms.forEach((d,i)=>{const j=pick(i);if(j==null)return;(i<6?(x=>c+=x):(x=>l+=x))(d[1][j][1]);});
+    const met=entryOK&&c>=3&&l>=3;verdict=!entryOK?'Entry criterion not met':`Clinical <b>${c}</b>/≥3 · laboratory <b>${l}</b>/≥3 — ${met?'classifies as APS':'does not classify'}`;cls=met?'good':'none';
+  } else if(s.myo){
+    const pr=1/(1+Math.exp((bx?6.49:5.33)-score));const cat=pr>=0.9?'definite':pr>=0.55?'probable':pr>=0.5?'possible':'not IIM';
+    verdict=`Score ${score} → probability ${Math.round(pr*100)}% — <b>${cat} IIM</b>`;cls=pr>=0.55?'good':'none';
+    b+=`<div class="hint">${bx?'With biopsy: ≥6.7 probable (55%), ≥8.7 definite (90%)':'Without biopsy: ≥5.5 probable (55%), ≥7.5 definite (90%)'}. Possible IIM = 50–55%.</div>`;
+  } else {
+    const suff=(s.suffLabel&&$('c_suff').checked)||(s.suff!=null&&pick(s.suff)!=null);
+    const met=entryOK&&(suff||(score>=s.thr&&(!s.clin||clin)));
+    verdict=!entryOK?`Entry criterion not met (score ${score})`:suff?'Sufficient criterion present — classifies':`Score <b>${score}</b> / needs ≥${s.thr}${s.clin&&!clin&&score>=s.thr?' — but no clinical criterion':''} — ${met?'classifies':'does not classify'}`;cls=met?'good':'none';
+  }
+  b=`<div class="verdict ${cls}">${verdict}</div>`+b;
+  if(got.length&&!s.asas)b+=`<div class="tblwrap"><table class="dose"><tbody>${got.map(g=>`<tr><td>${esc(g[0])}</td><td class="d">${g[1]>0?'+':''}${g[1]}</td></tr>`).join('')}</tbody></table></div>`;
+  if(s.note)b+=`<div class="hint">${esc(s.note)}</div>`;
+  $('cOut').innerHTML=sec('a','cat-b','CL',esc(s.name),'Classification, not diagnosis',b);
+}
+$('cSet').addEventListener('change',buildC);$('fC').addEventListener('change',e=>{if(e.target.id!=='cSet')renderC();});
+buildC();
+
+/* copy + theme */
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600);}
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{const txt=$(b.dataset.copy).innerText;const done=()=>toast('Copied');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>toast('Copy failed'));else toast('Copy failed');}));
+const root=document.documentElement;
+function setTheme(v){if(v==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',v);
+  document.querySelectorAll('[data-theme-set]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-theme-set')===v));try{localStorage.setItem('toolscare-theme',v);}catch(e){}}
+document.querySelectorAll('[data-theme-set]').forEach(b=>b.addEventListener('click',()=>setTheme(b.getAttribute('data-theme-set'))));
+try{const v=localStorage.getItem('toolscare-theme');if(v)setTheme(v);}catch(e){}
+renderS();renderV();renderA();
+})();
+
+</script>
+<div class="zcl-modal" id="zclModal" hidden role="dialog" aria-modal="true" aria-labelledby="zclTitle"><div class="zcl-sheet"><header><h2 id="zclTitle">What's new<small>Version history</small></h2><button type="button" class="zcl-x" data-zcl-close aria-label="Close">×</button></header><div class="zcl-bd" id="zclBody"></div></div></div>
+<script>
+/* ---------- changelog (newest first; bump on every update) ---------- */
+(function(){
+const changelogData=[
+ {"version":"v1.0.0","date":"December 14, 2026","features":["First release: surgery periop management (ACR/AAHKS 2022 Table 2 with earliest-surgery and restart dates, drugs grouped by type, disease-activity block with the severe-SLE definition), vaccine planner on immunosuppression (ACR 2022, Tables 3–5) and ANA HEp-2 interpreter (ICAP 2019, AC-0 to AC-23 and AC-29) that takes several patterns and specific autoantibodies together and lists which diseases fit, and a Criteria tab scoring 14 classification sets (RA 2010, SLE 2019, SSc 2013, myositis 2017 with and without biopsy, gout 2015, ASAS axial SpA, CASPAR, GPA, MPA, EGPA, GCA and Takayasu 2022, Sjögren’s 2016, APS 2023)."],"bugs":[]}
+];
+const APP_VERSION=changelogData[0].version;
+const modal=document.getElementById('zclModal'),body=document.getElementById('zclBody');
+const btn=document.createElement('button');btn.type='button';btn.className='zcl-ver';btn.title="What's new";btn.textContent=APP_VERSION;
+function place(){if(btn.isConnected)return;const a=document.querySelector("h1");if(a)a.appendChild(btn);}
+place();setInterval(place,1500);
+let back=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function open(){back=document.activeElement;
+  body.innerHTML=changelogData.map(l=>'<div class="zcl-item"><h3>'+esc(l.version)+'<span>'+esc(l.date)+'</span></h3>'+(l.features.length?'<h5>New</h5><ul>'+l.features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+(l.bugs.length?'<h5>Fixed</h5><ul>'+l.bugs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>').join('');
+  modal.hidden=false;document.documentElement.style.overflow='hidden';try{modal.querySelector('[data-zcl-close]').focus();}catch(e){}}
+function close(){modal.hidden=true;document.documentElement.style.overflow='';try{back&&back.focus();}catch(e){}}
+btn.addEventListener('click',open);
+modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-zcl-close]'))close();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close();});
+})();
+</script>
+
+<script>
+/* ---------- sun/moon theme button (drives the app's own light/dark controls, kept hidden) ---------- */
+(function(){
+var C={"hide":".seg-theme","light":"[data-theme-set=\"light\"]","dark":"[data-theme-set=\"dark\"]"},root=document.documentElement;
+var old=document.querySelector(C.hide);if(old&&C.parent)old=old.parentElement;if(!old)return;
+var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+var btn=document.createElement('button');btn.type='button';btn.className='zth';
+old.classList.add('zth-hidden');old.insertAdjacentElement('afterend',btn);
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+function cur(){var a=root.getAttribute('data-theme');if(a==='light'||a==='dark')return a;return mq&&mq.matches?'dark':'light';}
+function thai(){return (root.getAttribute('lang')||'').slice(0,2)==='th';}
+function paint(){var d=cur()==='dark';btn.innerHTML=d?SUN:MOON;
+  var l=d?(thai()?'เปลี่ยนเป็นโหมดสว่าง':'Switch to light mode'):(thai()?'เปลี่ยนเป็นโหมดมืด':'Switch to dark mode');
+  btn.setAttribute('aria-label',l);btn.title=l;}
+btn.addEventListener('click',function(){var t=document.querySelector(cur()==='dark'?C.light:C.dark);if(t)t.click();paint();});
+new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-theme','lang']});
+if(mq){if(mq.addEventListener)mq.addEventListener('change',paint);else if(mq.addListener)mq.addListener(paint);}
+paint();
+})();
+</script>
+<script id="zfold">
+/* ---------- collapsible blocks ---------- */
+(function(){
+  var SEL='.card,.sec,.simple>div.sm-card,section.panel,div.panel,section.section';
+  var KEY='zfold2:'+(document.title||'app'),st={};
+  try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function headOf(b){
+    var h=b.querySelector(':scope>h2,:scope>header,:scope>.sm-h,:scope>.panel-head,:scope>.section-head,:scope>h3');
+    if(h)return h;
+    var x=b.querySelector('h2,h3');if(!x)return null;
+    var k=x;while(k.parentElement&&k.parentElement!==b)k=k.parentElement;
+    if(k.parentElement!==b)return null;
+    return (k===x||k.children.length<=2)?k:null;   /* heading buried in a content wrapper: leave the block alone */
+  }
+  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
+  function setState(b,closed){
+    if(closed)b.setAttribute('data-zf','closed');else b.removeAttribute('data-zf');
+    var h=b.querySelector('.zf-head');if(h)h.setAttribute('aria-expanded',String(!closed));
+  }
+  /* everything starts folded except the main block(s) */
+  function defOpen(b){
+    if(/^(history|consult note|current meds|setting & situation|picbox|dose calculator|new weekly schedule|active joints|skin — modified|muscle strength — mmt|joints — flare|patient & surgery|current drugs|hep-2 ifa result|hold or continue|vaccines|ac-[0-9]|which diseases|disease activity|classification criteria|specific autoantibodies|20[0-2][0-9])/i.test(b.dataset.zfn))return true;
+    return document.querySelector('[data-zfn]')===b;
+  }
+  function prep(){
+    document.querySelectorAll(SEL).forEach(function(b){
+      if(b.tagName==='DETAILS'||b.closest('details,[role=dialog],dialog,.modal,.zcl-back,.zcl-modal,.sheet,.sheet-doc'))return;
+      var h=headOf(b);if(!h)return;
+      if(!h.classList.contains('zf-head')){
+        h.classList.add('zf-head','zf-keep');h.setAttribute('role','button');h.setAttribute('tabindex','0');
+        var p=h.previousElementSibling;while(p){p.classList.add('zf-keep');p=p.previousElementSibling;}
+        b.dataset.zfn=name(b,h);
+        var s0=st[b.dataset.zfn];setState(b,s0?s0==='c':!defOpen(b));
+      }
+    });
+    paintAll();
+  }
+  function toggle(b,force){
+    var closed=force!=null?force:b.getAttribute('data-zf')!=='closed';
+    setState(b,closed);
+    st[b.dataset.zfn]=closed?'c':'o';
+    save();paintAll();
+    if(!closed)setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},30);
+  }
+  function blocks(){return [].filter.call(document.querySelectorAll(SEL),function(b){return b.dataset.zfn!=null&&b.offsetParent!==null;});}
+  var allBtn=null;
+  function anyOpen(){return blocks().some(function(b){return b.getAttribute('data-zf')!=='closed';});}
+  function paintAll(){if(allBtn)allBtn.textContent=anyOpen()?'Collapse all':'Expand all';}
+  function addAll(){
+    var host=document.querySelector('.top,header.mast,header.masthead,.masthead');if(!host||allBtn)return;
+    allBtn=document.createElement('button');allBtn.type='button';allBtn.className='zf-all btn';
+    allBtn.addEventListener('click',function(){var c=anyOpen();blocks().forEach(function(b){toggle(b,c);});});
+    var anchor=host.querySelector('.zth,[data-new]');
+    if(anchor&&anchor.parentElement)anchor.parentElement.insertBefore(allBtn,anchor);else host.appendChild(allBtn);
+    paintAll();
+  }
+  function act(e){
+    var h=e.target.closest&&e.target.closest('.zf-head');if(!h)return;
+    if(e.target.closest('button,a,input,select,textarea,label,summary')&&e.target.closest('button,a,input,select,textarea,label,summary')!==h)return;
+    var b=h.closest('[data-zfn]');if(!b)return;
+    if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;if(e.target!==h)return;e.preventDefault();}
+    toggle(b);
+  }
+  document.addEventListener('click',act);document.addEventListener('keydown',act);
+  /* Copy / Print read the page text, so unfold everything for a moment */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button');if(!b||b.classList.contains('zf-all'))return;
+    if(!/copy|print|คัดลอก|พิมพ์/i.test((b.textContent||'')+' '+(b.id||'')))return;
+    var c=[].slice.call(document.querySelectorAll('[data-zf="closed"]'));if(!c.length)return;
+    c.forEach(function(x){x.removeAttribute('data-zf');});
+    setTimeout(function(){c.forEach(function(x){if(x.isConnected)x.setAttribute('data-zf','closed');});},1200);
+  },true);
+  window.addEventListener('beforeprint',function(){});
+  var q=0;function later(){if(q)return;q=1;setTimeout(function(){q=0;prep();},0);}
+  function start(){prep();addAll();new MutationObserver(later).observe(document.body,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+</body>
+</html>

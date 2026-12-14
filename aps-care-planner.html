@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APS Care Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --ground:#EFF1F5; --surface:#FFFFFF; --surface-2:#E7EAF1; --surface-3:#DBE0EA;
+  --ink:#141722; --ink-2:#4B5164; --ink-3:#787F93;
+  --rule:#D6DAE4; --rule-2:#B9BFCE;
+  --acc:#33478C; --acc-wash:#E7EAF6; --acc-line:#C3CAE6; --on-accent:#FFFFFF;
+  --good:#0B7045; --good-wash:#E3F1E9; --good-line:#BADBC9;
+  --warn:#8D6100; --warn-wash:#F7EEDA; --warn-line:#E4D2A8;
+  --bad:#AC2229;  --bad-wash:#FAE9E9;  --bad-line:#EBC4C5;
+  --c-s:#1F6F87; --c-d:#33478C; --c-t:#5B4A9E; --c-x:#AC2229; --c-p:#0B7045; --c-r:#9B2E6B; --c-f:#8A5712;
+  --shadow:0 1px 2px rgba(20,23,34,.07);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --ground:#0E1016; --surface:#161A24; --surface-2:#1E2331; --surface-3:#282E3E;
+    --ink:#ECEFF6; --ink-2:#A6AEC2; --ink-3:#7C8499;
+    --rule:#262C3A; --rule-2:#3A4256;
+    --acc:#8CA5E8; --acc-wash:#1A2340; --acc-line:#2E3B63; --on-accent:#0E1016;
+    --good:#45C585; --good-wash:#102C1E; --good-line:#1F4A33;
+    --warn:#E0A93C; --warn-wash:#2E2412; --warn-line:#50401B;
+    --bad:#EE7A76;  --bad-wash:#301715;  --bad-line:#522522;
+    --c-s:#58B8D2; --c-d:#8CA5E8; --c-t:#A99BE8; --c-x:#EE7A76; --c-p:#45C585; --c-r:#E68AB9; --c-f:#DCA24E;
+    --shadow:0 1px 2px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --ground:#0E1016; --surface:#161A24; --surface-2:#1E2331; --surface-3:#282E3E;
+  --ink:#ECEFF6; --ink-2:#A6AEC2; --ink-3:#7C8499;
+  --rule:#262C3A; --rule-2:#3A4256;
+  --acc:#8CA5E8; --acc-wash:#1A2340; --acc-line:#2E3B63; --on-accent:#0E1016;
+  --good:#45C585; --good-wash:#102C1E; --good-line:#1F4A33;
+  --warn:#E0A93C; --warn-wash:#2E2412; --warn-line:#50401B;
+  --bad:#EE7A76;  --bad-wash:#301715;  --bad-line:#522522;
+  --c-s:#58B8D2; --c-d:#8CA5E8; --c-t:#A99BE8; --c-x:#EE7A76; --c-p:#45C585; --c-r:#E68AB9; --c-f:#DCA24E;
+  --shadow:0 1px 2px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--surface)}
+.top h1{margin:0;font:700 19px/1.2 var(--cond);letter-spacing:.2px}
+.top .sub{color:var(--ink-3);font-size:12.5px}
+.top .sp{flex:1}
+.seg-theme{display:inline-flex;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden}
+.seg-theme button{border:0;background:transparent;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--ink-2)}
+.seg-theme button.on{background:var(--acc);color:var(--on-accent)}
+.wrap{display:grid;grid-template-columns:minmax(360px,470px) 1fr;gap:18px;padding:18px 20px 40px;max-width:1500px;margin:0 auto}
+.inputs{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr;padding:14px 16px 40px}
+  .inputs{position:static;max-height:none;overflow:visible;padding-right:0}
+}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);margin-bottom:12px}
+.card>h2{margin:0;padding:10px 14px;font:600 13px/1.3 var(--cond);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:8px}
+.card>h2 .n{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.card .bd{padding:12px 14px}
+textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);padding:8px 10px;line-height:1.45}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--acc-line);outline-offset:0;border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--rule-2);background:var(--surface);border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13px;font-weight:500}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px 10px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld>span{font-size:11.5px;color:var(--ink-3);font-weight:500}
+.fld input,.fld select{width:100%;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);padding:6px 8px;min-width:0}
+.fld .dual{display:flex;gap:4px}
+.fld .dual input{flex:1}
+.fld .dual select{width:auto;flex:0 0 auto;padding:6px 4px}
+.lbl{font-size:11.5px;color:var(--ink-3);font-weight:600;margin:12px 0 5px;letter-spacing:.3px}
+.lbl:first-child{margin-top:0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden;background:var(--surface)}
+.seg label{cursor:pointer;position:relative}
+.seg input,.fld .seg input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;opacity:0;pointer-events:none}
+.seg span{display:block;padding:5px 10px;font-size:12.5px;color:var(--ink-2);border-right:1px solid var(--rule)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:var(--acc);color:var(--on-accent)}
+.seg input:focus-visible+span{outline:2px solid var(--acc-line);outline-offset:-2px}
+.cks{display:flex;flex-wrap:wrap;gap:6px}
+.ck{cursor:pointer;user-select:none;position:relative}
+.ck input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.ck span{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--rule-2);border-radius:999px;font-size:12.5px;color:var(--ink-2);background:var(--surface);line-height:1.3}
+.ck span::before{content:"";width:9px;height:9px;border-radius:3px;border:1.5px solid var(--rule-2);flex:0 0 auto}
+.ck input:checked+span{background:var(--acc-wash);border-color:var(--acc);color:var(--ink)}
+.ck input:checked+span::before{background:var(--acc);border-color:var(--acc)}
+.ck input:focus-visible+span{outline:2px solid var(--acc-line)}
+.ck input:disabled+span{opacity:.45;cursor:not-allowed}
+.ck.danger input:checked+span{background:var(--bad-wash);border-color:var(--bad)}
+.ck.danger input:checked+span::before{background:var(--bad);border-color:var(--bad)}
+.hint{font-size:12px;color:var(--ink-3);margin-top:6px}
+.found{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
+.found .tag{font-size:11.5px;padding:2px 7px;border-radius:5px;background:var(--good-wash);border:1px solid var(--good-line);color:var(--good)}
+.found .tag.m{background:var(--surface-2);border-color:var(--rule);color:var(--ink-3)}
+
+/* plan */
+.plan-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.plan-head h2{margin:0;font:700 17px/1.2 var(--cond);flex:1;min-width:180px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;box-shadow:var(--shadow)}
+.tile .k{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.tile .v{font:600 22px/1.15 var(--mono);margin-top:3px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:13px;color:var(--ink-3);font-weight:500}
+.tile .s{font-size:12px;color:var(--ink-2);margin-top:2px}
+.tile.bad{border-color:var(--bad-line);background:var(--bad-wash)} .tile.bad .v{color:var(--bad)}
+.tile.warn{border-color:var(--warn-line);background:var(--warn-wash)} .tile.warn .v{color:var(--warn)}
+.tile.good .v{color:var(--good)}
+.alert{border:1px solid var(--bad-line);background:var(--bad-wash);border-left:4px solid var(--bad);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.alert b.h{display:block;color:var(--bad);font-family:var(--cond);font-size:14px;letter-spacing:.3px;margin-bottom:3px}
+.alert.w{border-color:var(--warn-line);background:var(--warn-wash);border-left-color:var(--warn)}
+.alert.w b.h{color:var(--warn)}
+.sec{background:var(--surface);border:1px solid var(--rule);border-radius:10px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+.sec>header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.sec>header .L{width:34px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 15px/1 var(--cond);color:#fff;flex:0 0 auto;letter-spacing:.2px}
+.sec>header .L.sm{font-size:11.5px}
+.sec>header h3{margin:0;font:600 15px/1.25 var(--cond)}
+.sec>header p{margin:0;font-size:12px;color:var(--ink-3)}
+.sec.s .L{background:var(--c-s)} .sec.d .L{background:var(--c-d)} .sec.t .L{background:var(--c-t)} .sec.x .L{background:var(--c-x)} .sec.p .L{background:var(--c-p)} .sec.r .L{background:var(--c-r)} .sec.f .L{background:var(--c-f)}
+:root[data-theme="dark"] .sec>header .L{color:#0E1016}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sec>header .L{color:#0E1016}}
+.sec .bd{padding:6px 14px 12px}
+.sec h4{margin:12px 0 4px;font:600 12.5px/1.3 var(--cond);letter-spacing:.5px;text-transform:uppercase;color:var(--ink-2)}
+.verdict{margin:10px 0 4px;padding:9px 12px;border-radius:8px;background:var(--acc-wash);border:1px solid var(--acc-line);font-weight:500}
+.verdict.none{background:var(--surface-2);border-color:var(--rule)}
+.verdict.bad{background:var(--bad-wash);border-color:var(--bad-line)}
+.verdict.good{background:var(--good-wash);border-color:var(--good-line)}
+ul.it{list-style:none;margin:0;padding:0}
+ul.it li{display:flex;gap:9px;padding:6px 0;border-bottom:1px dashed var(--rule);align-items:flex-start}
+ul.it li:last-child{border-bottom:0}
+ul.it li .tx{flex:1;min-width:0}
+ul.it li .tx small{display:block;color:var(--ink-3);font-size:12px;margin-top:1px}
+ul.it li.flag .tx{color:var(--warn)}
+.cls{flex:0 0 auto;min-width:46px;text-align:center;font:600 10.5px/1 var(--mono);padding:4px 4px;border-radius:5px;margin-top:1px;border:1px solid;letter-spacing:.3px}
+.cls.NOW{color:#fff;background:var(--bad);border-color:var(--bad)}
+:root[data-theme="dark"] .cls.NOW{color:#0E1016}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cls.NOW{color:#0E1016}}
+.cls.DO{color:var(--good);background:var(--good-wash);border-color:var(--good-line)}
+.cls.CONS{color:var(--acc);background:var(--acc-wash);border-color:var(--acc-line)}
+.cls.MON{color:var(--warn);background:var(--warn-wash);border-color:var(--warn-line)}
+.cls.AVOID{color:var(--bad);background:var(--bad-wash);border-color:var(--bad-line)}
+.cls.dot{color:var(--ink-3);background:transparent;border-color:transparent}
+table.dose{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0}
+table.dose th,table.dose td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.dose th{font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+table.dose td.d{font-family:var(--mono);font-weight:600;font-size:12.5px}
+table.dose tr.pick td{background:var(--acc-wash)}
+table.dose td b.on{font:600 10px/1 var(--mono);color:var(--acc);border:1px solid var(--acc-line);border-radius:4px;padding:2px 4px;margin-left:4px;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+.brk{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.brk span{font:500 11.5px/1 var(--mono);padding:4px 6px;border-radius:5px;border:1px solid var(--rule);color:var(--ink-3)}
+.brk span.on{border-color:var(--acc);background:var(--acc-wash);color:var(--acc)}
+.legend{font-size:12px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 14px}
+.legend .cls{margin:0}
+.foot{font-size:12px;color:var(--ink-3);margin-top:14px;line-height:1.55}
+.muted{color:var(--ink-3)}
+details.lib{background:var(--surface);border:1px solid var(--rule);border-radius:10px;margin-bottom:8px;box-shadow:var(--shadow);overflow:hidden}
+details.lib>summary{cursor:pointer;padding:9px 14px;font:600 14px/1.3 var(--cond);display:flex;gap:10px;align-items:center;list-style:none}
+details.lib>summary::-webkit-details-marker{display:none}
+details.lib>summary::after{content:"+";margin-left:auto;font:600 16px/1 var(--mono);color:var(--ink-3)}
+details.lib[open]>summary::after{content:"–"}
+details.lib>summary .L{width:34px;height:24px;border-radius:6px;display:grid;place-items:center;font:700 11px/1 var(--cond);color:var(--c-x);border:1.5px solid var(--c-x);flex:0 0 auto}
+details.lib>summary small{font:400 12px/1.3 var(--sans);color:var(--ink-3)}
+details.lib .sec{border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none;margin:0}
+details.lib .sec>header{display:none}
+.libhead{font:700 15px/1.2 var(--cond);margin:22px 0 4px}
+.libsub{font-size:12px;color:var(--ink-3);margin:0 0 10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--ground);padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1;pointer-events:auto}
+.toast button{margin-left:10px;border:0;background:transparent;color:var(--acc-line);font:600 13px/1 var(--sans);text-decoration:underline;cursor:pointer;padding:4px 2px}
+.btn.new{border-color:var(--acc);color:var(--acc);font-weight:600}
+.btn.new:hover{background:var(--acc-wash)}
+.card>h2 .btn{margin-left:auto;text-transform:none;letter-spacing:0;font-family:var(--sans)}
+
+/* mobile */
+.mtabs{display:none}
+@media (max-width:980px){
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  body[data-view="plan"] .inputs{display:none}
+  body[data-view="inputs"] #out{display:none}
+  .mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--rule);box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+  .mtabs button{flex:1;min-height:46px;border:1px solid var(--rule-2);border-radius:10px;background:var(--surface);color:var(--ink-2);font:600 14px/1.2 var(--cond);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 6px}
+  .mtabs button small{font:500 11px/1.2 var(--mono);color:inherit;opacity:.85}
+  .mtabs button.on{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media (max-width:640px){
+  .top{padding:10px 16px;gap:8px}
+  .top h1{font-size:17px}
+  .top .sub{font-size:11.5px;line-height:1.4}
+  .top .sp{display:none}
+  .wrap{padding:12px 16px 24px;gap:12px}
+  input,select,textarea{font-size:16px!important}
+  .fld input,.fld select{padding:9px 10px}
+  .card .bd{padding:12px}
+  .grid{grid-template-columns:1fr 1fr}
+  .seg{display:flex;width:100%}
+  .seg label{flex:1 1 auto}
+  .seg span{padding:10px 10px;text-align:center;font-size:13.5px;height:100%;display:flex;align-items:center;justify-content:center}
+  .ck span{padding:8px 12px;font-size:13.5px}
+  .cks{gap:7px}
+  .btn{min-height:40px;padding:8px 12px}
+  .btn.sm{min-height:36px;padding:6px 10px}
+  .plan-head h2{flex-basis:100%}
+  .plan-head .btn{flex:1}
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .tile{padding:9px 10px}
+  .tile .v{font-size:19px}
+  .legend{font-size:11.5px;gap:6px 8px}
+  .sec>header{padding:10px 12px}
+  .sec .bd{padding:4px 12px 10px}
+  ul.it li{gap:8px;padding:8px 0}
+  .cls{min-width:40px;padding:4px 2px;font-size:10px}
+  .verdict{padding:9px 10px}
+  .alert{padding:10px}
+  table.dose thead{display:none}
+  table.dose,table.dose tbody{display:block}
+  table.dose tr{display:grid;grid-template-columns:1fr;gap:2px;padding:8px 0;border-bottom:1px solid var(--rule)}
+  table.dose td{border:0;padding:0}
+  table.dose td:first-child{font-weight:600}
+  table.dose td:last-child{font-size:12.5px;color:var(--ink-2)}
+  .brk span{font-size:11px}
+}
+@media print{
+  .mtabs{display:none!important}
+  .top .seg-theme,.top .btn,.inputs,.plan-head .btn,.toast,#lib{display:none!important}
+  .wrap{display:block;padding:0}
+  body{background:#fff}
+  .sec,.tile{box-shadow:none;break-inside:avoid}
+}
+
+/* ---------- RA joint map ---------- */
+.jtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.jtools .seg span{padding:5px 9px}
+.jmap{position:relative;border:1px solid var(--rule);border-radius:9px;background:var(--surface-2);padding:6px 4px 2px}
+.jmap svg{display:block;width:100%;height:auto;max-height:620px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sil{fill:var(--surface);stroke:var(--rule-2);stroke-width:1.4}
+.bone{stroke:var(--surface-3);fill:none;stroke-linecap:round;stroke-linejoin:round}
+.inset{fill:none;stroke:var(--rule);stroke-dasharray:3 3}
+.svlbl{font:600 10px/1 var(--mono);fill:var(--ink-3);letter-spacing:.4px}
+.svlbl.big{font:700 12px/1 var(--cond);fill:var(--ink-2)}
+.j{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.4;cursor:pointer;transition:stroke .1s}
+.j:hover{stroke:var(--acc);stroke-width:2.2}
+.j:focus{outline:none}
+.j:focus-visible{stroke:var(--acc);stroke-width:2.6}
+.j.t{fill:var(--warn)}
+.j.s{stroke:var(--bad);stroke-width:3.6}
+.j.s:hover{stroke:var(--bad)}
+.j.d28{stroke-dasharray:none}
+.jmap svg.only28 .j.n28,.jmap svg.only28 .n28g{display:none}
+.jmap svg:not(.only28) .j.n28{stroke-dasharray:2.4 1.6}
+.jmap svg:not(.only28) .j.n28.s{stroke-dasharray:none}
+.jtip{position:absolute;pointer-events:none;background:var(--ink);color:var(--ground);font:500 11.5px/1.2 var(--sans);padding:4px 7px;border-radius:5px;opacity:0;transition:opacity .1s;white-space:nowrap;transform:translate(-50%,-130%)}
+.jtip.on{opacity:1}
+.jleg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink-3);margin:8px 0 2px;align-items:center}
+.jleg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1.4px solid var(--ink-3);background:var(--surface)}
+.jleg i.t{background:var(--warn);border-color:var(--ink-3)}
+.jleg i.s{border:3px solid var(--bad)}
+.jleg i.ts{background:var(--warn);border:3px solid var(--bad)}
+.jleg i.n{border-style:dashed}
+.jcount{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.jcount div{background:var(--surface);border:1px solid var(--rule);border-radius:7px;padding:5px 7px;text-align:center}
+.jcount b{display:block;font:600 18px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.jcount small{font-size:10.5px;color:var(--ink-3);letter-spacing:.3px;text-transform:uppercase;font-weight:600}
+.jcount .t b{color:var(--warn)} .jcount .s b{color:var(--bad)}
+.jlist{font-size:12px;color:var(--ink-2);margin-top:6px;line-height:1.5}
+.jlist b{color:var(--ink-3);font-weight:600}
+.rng{display:flex;align-items:center;gap:8px}
+.rng input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.rng output{font:600 13px/1 var(--mono);min-width:30px;text-align:right}
+.minimap{float:right;width:min(240px,42%);margin:4px 0 8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--surface-2);padding:4px}
+.minimap svg{display:block;width:100%;height:auto}
+.minimap .j{cursor:default;pointer-events:none}
+.minimap svg .j.n28{stroke-dasharray:none}
+.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 6px}
+.stepper div{border:1px solid var(--rule);border-radius:8px;padding:7px 9px;font-size:12px;color:var(--ink-3);background:var(--surface)}
+.stepper div b{display:block;font:600 12.5px/1.25 var(--cond);color:var(--ink-2);letter-spacing:.3px}
+.stepper div.on{border-color:var(--acc);background:var(--acc-wash);color:var(--ink)}
+.stepper div.on b{color:var(--acc)}
+.stepper div.done{opacity:.7}
+.stepper div.done b::after{content:" ✓";color:var(--good)}
+.sec.a .L{background:var(--c-d)} .sec.m .L{background:var(--c-x)} .sec.n .L{background:var(--c-t)} .sec.k .L{background:var(--c-s)} .sec.v .L{background:var(--c-p)} .sec.c .L{background:var(--c-f)} .sec.q .L{background:var(--c-r)}
+@media (max-width:640px){
+  .jtools .seg{width:auto;display:inline-flex}
+  .jtools .seg span{padding:8px 10px}
+  .jcount b{font-size:16px}
+  .minimap{float:none;width:100%;max-width:300px;margin:6px auto 10px}
+  .stepper{grid-template-columns:1fr}
+}
+@media print{ .minimap{width:200px} }
+
+/* ---------- block category colours: activity = blue, treatment/dosing = green, monitoring = orange ---------- */
+:root{--cb:#2459B8;--cb-wash:#EAF1FC;--cb-line:#B9CDEE;--cg:#0B7045;--cg-wash:#E6F3EB;--cg-line:#B3D8C2;--co:#B4520C;--co-wash:#FDF0E5;--co-line:#EFC7A6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cb:#7EA8F2;--cb-wash:#15233B;--cb-line:#2A4470;--cg:#4CC98A;--cg-wash:#11291D;--cg-line:#24503A;--co:#F29A5C;--co-wash:#33210F;--co-line:#5E3A1A}}
+:root[data-theme="dark"]{--cb:#7EA8F2;--cb-wash:#15233B;--cb-line:#2A4470;--cg:#4CC98A;--cg-wash:#11291D;--cg-line:#24503A;--co:#F29A5C;--co-wash:#33210F;--co-line:#5E3A1A}
+.sec.cat-b{border-color:var(--cb-line);border-left:4px solid var(--cb)}
+.sec.cat-b>header{background:var(--cb-wash);border-bottom-color:var(--cb-line)}
+.sec.cat-b>header h3{color:var(--cb)}
+.sec.cat-b .L{background:var(--cb)}
+.sec.cat-g{border-color:var(--cg-line);border-left:4px solid var(--cg)}
+.sec.cat-g>header{background:var(--cg-wash);border-bottom-color:var(--cg-line)}
+.sec.cat-g>header h3{color:var(--cg)}
+.sec.cat-g .L{background:var(--cg)}
+.sec.cat-o{border-color:var(--co-line);border-left:4px solid var(--co)}
+.sec.cat-o>header{background:var(--co-wash);border-bottom-color:var(--co-line)}
+.sec.cat-o>header h3{color:var(--co)}
+.sec.cat-o .L{background:var(--co)}
+@media print{.sec.cat-b>header,.sec.cat-g>header,.sec.cat-o>header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<style id="zth-style">
+.zth{width:32px;height:32px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:999px;border:1px solid var(--rule-2,#c9ced8);background:var(--surface,#fff);color:var(--ink-2,#4b5164);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;vertical-align:middle;transition:background .15s,color .15s}
+.zth:hover{background:var(--surface-2,#eef1f6);color:var(--ink,#141722)}
+.zth:focus-visible{outline:2px solid var(--acc,#33478c);outline-offset:2px}
+.zth svg{width:16px;height:16px;display:block}
+.zth-hidden{display:none!important}
+@media print{.zth{display:none!important}}
+</style>
+<style id="zcl-style">
+.zcl-ver{display:inline-block;border:1px solid var(--rule-2,#b9bfce);background:var(--surface-2,#e7eaf1);color:var(--ink-3,#787f93);font:600 11px/1 var(--mono,ui-monospace,Menlo,monospace);padding:4px 8px;border-radius:999px;cursor:pointer;margin-left:8px;vertical-align:3px;letter-spacing:0;text-transform:none;white-space:nowrap}
+.zcl-ver:hover{color:var(--acc,#33478c);border-color:var(--acc,#33478c)}
+.zcl-modal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,12,20,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
+.zcl-modal[hidden]{display:none}
+.zcl-sheet{background:var(--ground,#eff1f5);color:var(--ink,#141722);border:1px solid var(--rule,#d6dae4);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);width:100%;max-width:620px;margin:auto 0;font:14px/1.5 var(--sans,-apple-system,"Segoe UI",sans-serif);text-align:left}
+.zcl-sheet>header{position:sticky;top:0;background:var(--surface,#fff);border-bottom:1px solid var(--rule,#d6dae4);border-radius:14px 14px 0 0;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.zcl-sheet h2{margin:0;font:700 18px/1.2 var(--cond,var(--sans,sans-serif));flex:1;color:var(--ink,#141722)}
+.zcl-sheet h2 small{display:block;font:400 12px/1.4 var(--sans,sans-serif);color:var(--ink-3,#787f93);margin-top:2px}
+.zcl-x{border:1px solid var(--rule-2,#b9bfce);background:var(--surface,#fff);border-radius:8px;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer;color:var(--ink-2,#4b5164)}
+.zcl-bd{padding:14px 16px 18px}
+.zcl-item{background:var(--surface,#fff);border:1px solid var(--rule,#d6dae4);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.zcl-item h3{margin:0;font:700 15px/1.2 var(--mono,ui-monospace,monospace);display:flex;justify-content:space-between;gap:10px;color:var(--ink,#141722)}
+.zcl-item h3 span{font:500 12px/1.2 var(--sans,sans-serif);color:var(--ink-3,#787f93)}
+.zcl-item h5{margin:8px 0 2px;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-3,#787f93)}
+.zcl-item ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink,#141722)}
+@media (max-width:640px){.zcl-modal{padding:0}.zcl-sheet{border-radius:0;min-height:100%;max-width:none;border:0}.zcl-sheet>header{border-radius:0;padding:10px 12px}.zcl-bd{padding:12px}}
+@media print{.zcl-ver,.zcl-modal{display:none!important}}
+</style>
+<style id="zfold-style">
+.zf-head{cursor:pointer;position:relative;padding-right:38px!important;-webkit-tap-highlight-color:transparent;user-select:none}
+.zf-head::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;margin-top:-7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.55;transform:rotate(45deg);transition:transform .15s}
+[data-zf="closed"]>.zf-head::after,[data-zf="closed"]>.zf-keep .zf-head::after,[data-zf="closed"]>.zf-keep.zf-head::after{transform:rotate(-45deg);margin-top:-5px}
+.zf-head:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.zf-head:hover::after{opacity:1}
+@media screen{
+  [data-zf="closed"]>*:not(.zf-keep){display:none!important}
+  [data-zf="closed"]>.zf-keep{border-bottom-color:transparent!important;margin-bottom:0!important}
+  [data-zf="closed"]{align-self:start!important;height:auto!important;min-height:0!important}
+}
+.zf-all{border:1px solid currentColor;background:transparent;color:inherit;opacity:.75;border-radius:999px;padding:5px 11px;font:500 12px/1.2 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.zf-all:hover{opacity:1}
+@media print{.zf-all{display:none!important}.zf-head::after{display:none}}
+</style>
+<style id="aps-style">.sevbox{margin:8px 0;border:1px solid var(--rule);border-radius:8px;padding:6px 10px}.sevbox summary{cursor:pointer;font-weight:600;font-size:13px}.sevbox .cks{margin-top:6px}.catrow td{border-top:2px solid var(--rule-2)}select{max-width:100%}</style>
+<style id="bedside-skin">
+/* Bedside UI skin for the rheum guides — Bronchodilator Guide tokens (shared/bedside-ui/BEDSIDE-UI.md):
+   Tailwind slate neutrals, indigo-600 "on" state, soft-tint controls, Fluent two-layer shadow,
+   rounded-xl cards, indigo focus ring, press feedback. Colour-coded blocks keep blue / green / orange. */
+:root{
+  --ground:#f1f5f9; --surface:#ffffff; --surface-2:#f8fafc; --surface-3:#f1f5f9;
+  --ink:#0f172a; --ink-2:#475569; --ink-3:#64748b;
+  --rule:#e2e8f0; --rule-2:#cbd5e1;
+  --acc:#4f46e5; --acc-wash:#eef2ff; --acc-line:#c7d2fe; --on-accent:#ffffff;
+  --good:#047857; --good-wash:#ecfdf5; --good-line:#a7f3d0;
+  --warn:#b45309; --warn-wash:#fffbeb; --warn-line:#fde68a;
+  --bad:#be123c;  --bad-wash:#fff1f2;  --bad-line:#fecdd3;
+  --cb:#1d4ed8; --cb-wash:#eff6ff; --cb-line:#bfdbfe;
+  --cg:#047857; --cg-wash:#ecfdf5; --cg-line:#a7f3d0;
+  --co:#c2410c; --co-wash:#fff7ed; --co-line:#fed7aa;
+  --shadow:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0b1220; --surface:#151f32; --surface-2:#101a2b; --surface-3:#1b2840;
+    --ink:#e2e8f0; --ink-2:#cbd5e1; --ink-3:#94a3b8;
+    --rule:#263449; --rule-2:#34445e;
+    --acc:#818cf8; --acc-wash:rgba(99,102,241,.16); --acc-line:rgba(129,140,248,.45); --on-accent:#0b1220;
+    --good:#34d399; --good-wash:rgba(16,185,129,.14); --good-line:rgba(52,211,153,.35);
+    --warn:#fbbf24; --warn-wash:rgba(245,158,11,.14); --warn-line:rgba(251,191,36,.35);
+    --bad:#fb7185;  --bad-wash:rgba(244,63,94,.14);  --bad-line:rgba(251,113,133,.35);
+    --cb:#93c5fd; --cb-wash:rgba(59,130,246,.14); --cb-line:rgba(147,197,253,.35);
+    --cg:#6ee7b7; --cg-wash:rgba(16,185,129,.14); --cg-line:rgba(110,231,183,.35);
+    --co:#fdba74; --co-wash:rgba(249,115,22,.14); --co-line:rgba(253,186,116,.35);
+    --shadow:0 0 2px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0b1220; --surface:#151f32; --surface-2:#101a2b; --surface-3:#1b2840;
+  --ink:#e2e8f0; --ink-2:#cbd5e1; --ink-3:#94a3b8;
+  --rule:#263449; --rule-2:#34445e;
+  --acc:#818cf8; --acc-wash:rgba(99,102,241,.16); --acc-line:rgba(129,140,248,.45); --on-accent:#0b1220;
+  --good:#34d399; --good-wash:rgba(16,185,129,.14); --good-line:rgba(52,211,153,.35);
+  --warn:#fbbf24; --warn-wash:rgba(245,158,11,.14); --warn-line:rgba(251,191,36,.35);
+  --bad:#fb7185;  --bad-wash:rgba(244,63,94,.14);  --bad-line:rgba(251,113,133,.35);
+  --cb:#93c5fd; --cb-wash:rgba(59,130,246,.14); --cb-line:rgba(147,197,253,.35);
+  --cg:#6ee7b7; --cg-wash:rgba(16,185,129,.14); --cg-line:rgba(110,231,183,.35);
+  --co:#fdba74; --co-wash:rgba(249,115,22,.14); --co-line:rgba(253,186,116,.35);
+  --shadow:0 0 2px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.55);
+}
+/* Shape: rounded-xl cards with the Fluent shadow */
+.card,.tile,.sec:not(.cat-b):not(.cat-g):not(.cat-o),.tblwrap,.omap,.jmap,.smap,.sevbox{border-radius:12px}
+.card,.tile{box-shadow:var(--shadow)}
+@media (min-width:768px){.card{border-radius:16px}}
+.top h1{font-family:var(--sans);font-weight:800;letter-spacing:-.01em}
+/* Controls: soft tint, solid indigo only for the "on" state */
+.btn{border-radius:10px;border-color:var(--rule);box-shadow:var(--shadow);font-weight:600}
+.btn:hover{background:var(--surface-2)}
+.btn.new{background:var(--acc-wash);border-color:var(--acc-line);color:var(--acc)}
+.btn.new:hover{filter:brightness(.97)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+.seg{border-radius:10px}
+.seg input:checked+span{background:var(--acc);color:var(--on-accent);font-weight:600}
+.ck span{border-color:var(--rule)}
+.ck input:checked+span{background:var(--acc-wash);border-color:var(--acc-line);color:var(--acc);font-weight:600}
+.ck.danger input:checked+span{background:var(--bad-wash);border-color:var(--bad-line);color:var(--bad)}
+input[type=number],input[type=date],input[type=text],select,textarea{border-radius:10px}
+.mtabs button.on{background:var(--acc);color:var(--on-accent)}
+/* Keyboard focus ring and press feedback */
+:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
+:root[data-theme="dark"] :focus-visible{outline-color:#a5b4fc}
+button{transition-duration:.1s}
+button:active:not(:disabled){filter:brightness(.93)}
+</style><!--/bedside-skin-->
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>APS Care Planner</h1>
+    <div class="sub">Antiphospholipid syndrome — aPL risk profile, 2023 ACR/EULAR classification (clinical + laboratory points), thrombosis, obstetric and CAPS management · EULAR 2019 recommendations</div>
+  </div>
+  <div class="sp"></div>
+  <button type="button" class="btn new" data-new>+ New case</button>
+  <div class="seg-theme" role="group" aria-label="Theme">
+    <button data-theme-set="light">Light</button><button data-theme-set="auto" class="on">Auto</button><button data-theme-set="dark">Dark</button>
+  </div>
+</div>
+
+<div class="wrap">
+<form class="inputs" id="f" autocomplete="off" onsubmit="return false">
+
+  <section class="card">
+    <h2><span class="n">01</span> Antiphospholipid antibodies <button type="button" class="btn sm new" data-new>Clear · new case</button></h2>
+    <div class="bd">
+      <label class="fld"><span>Lupus anticoagulant (ISTH 3-step)</span><select id="lac"><option value="0">negative / not done</option><option value="1">positive once</option><option value="5">positive, persistent (≥12 weeks apart)</option></select></label>
+      <label class="fld" style="margin-top:8px"><span>aCL / anti-β2GPI by ELISA (persistent, highest)</span><select id="sp"><option value="0">negative / low</option><option value="1">moderate or high IgM (aCL and/or aβ2GPI)</option><option value="4">moderate IgG (40–79 units)</option><option value="5">high IgG (≥80 units), aCL or aβ2GPI</option><option value="7">high IgG, aCL and aβ2GPI</option></select></label>
+      <div class="cks" style="margin-top:8px">
+        <label class="ck"><input type="checkbox" id="triple"><span>Triple positive (LAC + aCL + anti-β2GPI)</span></label>
+        <label class="ck"><input type="checkbox" id="within3"><span>A positive aPL test within 3 years of the clinical event</span></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <span class="muted" style="font-size:12px">Examples:</span>
+        <button type="button" class="btn sm" data-ex="0">Unprovoked DVT · triple +</button>
+        <button type="button" class="btn sm" data-ex="1">Stroke · LAC</button>
+        <button type="button" class="btn sm" data-ex="2">Obstetric APS · pregnant</button>
+        <button type="button" class="btn sm" data-ex="3">SLE · aPL carrier</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">02</span> Clinical events</h2>
+    <div class="bd">
+      <label class="fld"><span>Venous thromboembolism</span><select id="vte"><option value="">none</option><option value="3">VTE without a high-risk VTE profile</option><option value="1">VTE with a high-risk VTE profile</option></select></label>
+      <label class="fld" style="margin-top:8px"><span>Arterial thrombosis</span><select id="at"><option value="">none</option><option value="4">AT without a high-risk CVD profile</option><option value="2">AT with a high-risk CVD profile</option></select></label>
+      <div class="cks" style="margin-top:8px">
+        <label class="ck"><input type="checkbox" id="provoked"><span>The VTE was provoked</span></label>
+        <label class="ck"><input type="checkbox" id="recur"><span>Recurrent thrombosis on VKA</span></label>
+        <label class="ck"><input type="checkbox" id="inrOk"><span>INR was in target (2–3) at recurrence</span></label>
+        <label class="ck"><input type="checkbox" id="vkaFail"><span>Cannot reach target INR / VKA contraindicated</span></label>
+      </div>
+      <details class="sevbox"><summary>Is there a high-risk VTE or CVD profile? (Table 2)</summary>
+        <div class="lbl">Major VTE risk factors (any one)</div>
+        <div class="cks" id="vMaj"></div>
+        <div class="lbl">Minor VTE risk factors (≥2)</div>
+        <div class="cks" id="vMin"></div>
+        <div class="lbl">High CVD risk factors (any one)</div>
+        <div class="cks" id="cHi"></div>
+        <div class="lbl">Moderate CVD risk factors (≥3)</div>
+        <div class="cks" id="cMod"></div>
+        <div class="hint" id="profHint"></div>
+      </details>
+      <label class="fld" style="margin-top:8px"><span>Microvascular</span><select id="micro"><option value="">none</option><option value="2">suspected — livedo racemosa, livedoid vasculopathy lesions, aPL nephropathy (clinical / lab), pulmonary haemorrhage (symptoms + imaging)</option><option value="5">established — by pathology / BAL / imaging, myocardial disease (MINOCA + CMR), adrenal haemorrhage</option></select></label>
+      <label class="fld" style="margin-top:8px"><span>Obstetric</span><select id="obs"><option value="">none</option><option value="1">≥3 consecutive losses &lt;10 weeks and/or early fetal death (10w0d–15w6d)</option><option value="1b">fetal death 16w0d–33w6d without severe pre-eclampsia or placental insufficiency</option><option value="3">severe pre-eclampsia OR placental insufficiency &lt;34w0d</option><option value="4">severe pre-eclampsia AND placental insufficiency &lt;34w0d</option></select></label>
+      <div class="cks" style="margin-top:8px">
+        <label class="ck"><input type="checkbox" id="nonCrit"><span>"Non-criteria" obstetric: 2 losses &lt;10 weeks, or delivery ≥34 weeks for severe pre-eclampsia</span></label>
+      </div>
+      <label class="fld" style="margin-top:8px"><span>Cardiac valve</span><select id="valve"><option value="">none</option><option value="2">thickening</option><option value="4">vegetation</option></select></label>
+      <div class="cks" style="margin-top:8px">
+        <label class="ck"><input type="checkbox" id="plt"><span>Thrombocytopenia, lowest 20–130 ×10⁹/L (unexplained)</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">03</span> Context</h2>
+    <div class="bd">
+      <div class="cks">
+        <label class="ck"><input type="checkbox" id="sle"><span>SLE or other systemic autoimmune disease</span></label>
+        <label class="ck"><input type="checkbox" id="preg"><span>Pregnant or planning pregnancy</span></label>
+        <label class="ck"><input type="checkbox" id="obsFail"><span>Pregnancy complications despite aspirin + prophylactic heparin</span></label>
+        <label class="ck danger"><input type="checkbox" id="caps"><span>Suspected CAPS (multi-organ thrombosis over days)</span></label>
+        <label class="ck"><input type="checkbox" id="capsRef"><span>CAPS refractory to first-line therapy</span></label>
+      </div>
+    </div>
+  </section>
+</form>
+
+<main id="out" aria-live="polite">
+  <div class="plan-head">
+    <h2>APS plan</h2>
+    <button type="button" class="btn new" data-new>+ New case</button>
+    <button type="button" class="btn" id="copyBtn">Copy plan as text</button>
+    <button type="button" class="btn" onclick="window.print()">Print</button>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="legend">Action:
+    <span class="cls NOW">NOW</span>urgent / today
+    <span class="cls DO">DO</span>recommended
+    <span class="cls CONS">CONS</span>consider
+    <span class="cls MON">MON</span>monitor
+    <span class="cls AVOID">AVOID</span>avoid / stop
+  </div>
+  <div id="plan"></div>
+  <div class="foot">
+    Sources: 2023 ACR/EULAR antiphospholipid syndrome classification criteria (Barbhaiya M et al., <i>Ann Rheum Dis</i> 2023;82:1258–70), Figure 1 weights and Tables 1–2; EULAR recommendations for the management of antiphospholipid syndrome in adults (Tektonidou MG et al., <i>Ann Rheum Dis</i> 2019;78:1296–304), overarching principles and recommendations 1–12. Heparin and hydroxychloroquine doses are not given in these sources and are not shown. No Thai APS guideline was found.
+    <br>Teaching and decision-support aid. Check the patient, local formulary and specialist advice before prescribing.
+  </div>
+</main>
+</div>
+<nav class="mtabs" aria-label="View">
+  <button type="button" data-view="inputs">Inputs<small id="mJ">aPL</small></button>
+  <button type="button" data-view="plan">Plan<small id="mSum">—</small></button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chk=id=>$(id).checked;
+function li(cls,html,small){return `<li><span class="cls ${cls||'dot'}">${cls||'•'}</span><div class="tx">${html}${small?`<small>${small}</small>`:''}</div></li>`;}
+const SEC_CAT=t=>/monitor|general/i.test(t)?'cat-o':/classification|risk profile/i.test(t)?'cat-b':/thrombo|obstetric|caps|treatment/i.test(t)?'cat-g':'';
+function sec(k,L,title,sub,body){return `<section class="sec ${k} ${SEC_CAT(title)}"><header><span class="L${L.length>2?' sm':''}">${L}</span><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div></header><div class="bd">${body}</div></section>`;}
+function tile(k,v,s,cls){return `<div class="tile ${cls||''}"><div class="k">${k}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;}
+
+/* 2023 criteria Table 2: risk factors at the time of the event */
+const VMAJ=['Active malignancy (untreated, on treatment incl. hormonal, or progressing)','Hospital admission confined to bed ≥3 days within 3 months','Major trauma with fracture or spinal cord injury within 1 month','Surgery under general / spinal / epidural anaesthesia >30 min within 3 months'];
+const VMIN=['Active systemic autoimmune disease or active IBD','Acute severe infection (e.g. sepsis, pneumonia, SARS-CoV-2)','Central venous catheter in the same vascular bed','HRT, oestrogen-containing contraceptive or ongoing IVF','Long-distance travel ≥8 h','Obesity (BMI ≥30)','Pregnancy or ≤6 weeks postpartum','Other prolonged immobilisation (e.g. leg injury, bed-bound ≥3 days out of hospital)','Surgery under anaesthesia <30 min within 3 months'];
+const CHI=['Hypertension with BP ≥180/110','CKD with eGFR ≤60 for >3 months','Diabetes with organ damage or long duration (type 1 ≥20 y, type 2 ≥10 y)','Severe hyperlipidaemia: TC ≥310 mg/dL (8 mmol/L) or LDL >190 mg/dL (4.9 mmol/L)'];
+const CMOD=['Hypertension on treatment or BP ≥140/90','Current smoking','Diabetes without organ damage, short duration','Moderate hyperlipidaemia (on treatment or above normal)','Obesity (BMI ≥30)'];
+const box=(id,arr)=>$(id).innerHTML=arr.map((x,i)=>`<label class="ck"><input type="checkbox" data-rf="${id}" value="${i}"><span>${x}</span></label>`).join('');
+box('vMaj',VMAJ);box('vMin',VMIN);box('cHi',CHI);box('cMod',CMOD);
+const nRF=id=>document.querySelectorAll(`[data-rf="${id}"]:checked`).length;
+function profiles(){return {vteHi:nRF('vMaj')>=1||nRF('vMin')>=2,cvdHi:nRF('cHi')>=1||nRF('cMod')>=3,any:document.querySelector('[data-rf]:checked')!=null};}
+document.querySelectorAll('[data-rf]').forEach(c=>c.addEventListener('change',()=>{const p=profiles();
+  if($('vte').value)$('vte').value=p.vteHi?'1':'3';if($('at').value)$('at').value=p.cvdHi?'2':'4';}));
+
+function calc(){
+  const S={};
+  S.lac=+$('lac').value;S.sp=+$('sp').value;S.triple=chk('triple');
+  S.lab=S.lac+S.sp;
+  const v=id=>{const x=$(id).value;return x===''?0:x==='1b'?1:+x;};
+  S.dom={vte:v('vte'),at:v('at'),micro:v('micro'),obs:v('obs'),valve:v('valve'),plt:chk('plt')?2:0};
+  S.clin=Object.values(S.dom).reduce((a,b)=>a+b,0);
+  S.anyClin=S.clin>0;
+  S.entry=S.anyClin&&chk('within3')&&(S.lac>0||S.sp>0);
+  S.classifies=S.entry&&S.clin>=3&&S.lab>=3;
+  S.apl=S.lac>0||S.sp>0||S.triple;
+  // EULAR 2019 overarching 1: multiple aPL, LAC, or persistently high titres
+  S.highRisk=S.triple||S.lac>0||S.sp>=5||(S.lac>0&&S.sp>0);
+  S.vte=S.dom.vte>0;S.art=S.dom.at>0;S.thromb=S.vte||S.art;S.obsAps=S.dom.obs>0;
+  S.p=profiles();
+  return S;
+}
+
+function secClass(S){
+  const R=[['D1 Venous thromboembolism',S.dom.vte],['D2 Arterial thrombosis',S.dom.at],['D3 Microvascular',S.dom.micro],['D4 Obstetric',S.dom.obs],['D5 Cardiac valve',S.dom.valve],['D6 Thrombocytopenia',S.dom.plt],['D7 Lupus anticoagulant',S.lac],['D8 aCL / anti-β2GPI (ELISA)',S.sp]];
+  let b=`<div class="verdict ${S.classifies?'good':'none'}">${!S.entry?'Entry not met — needs ≥1 clinical criterion and a positive aPL test within 3 years of it':S.classifies?'<b>Classifies as APS</b>':'Does not classify'} · clinical <b>${S.clin}</b>/≥3 · laboratory <b>${S.lab}</b>/≥3</div>`;
+  b+=`<div class="tblwrap"><table class="dose"><thead><tr><th>Domain</th><th>Points</th></tr></thead><tbody>${R.map((r,i)=>`<tr${i===6?' class="catrow"':''}><td>${r[0]}</td><td class="d">${r[1]||'—'}</td></tr>`).join('')}</tbody></table></div>`;
+  b+=`<div class="hint">Only the highest item counts within each domain; do not count an event with an equally or more likely cause. A high-risk VTE or CVD profile lowers the thrombosis weight (VTE 3 → 1, arterial 4 → 2). For research classification — treat patients on clinical judgement.</div>`;
+  if(S.p.any)b+=`<div class="hint">Risk-factor helper: high-risk VTE profile <b>${S.p.vteHi?'yes':'no'}</b> · high-risk CVD profile <b>${S.p.cvdHi?'yes':'no'}</b> (Table 2).</div>`;
+  return sec('k','CL','Classification','2023 ACR/EULAR',b);
+}
+function secRisk(S){
+  let b=`<div class="verdict ${S.highRisk?'bad':''}">${S.apl?(S.highRisk?'<b>High-risk aPL profile</b>':'Low-risk aPL profile'):'No aPL entered'}</div><ul class="it">`;
+  b+=li('','High-risk profile = multiple aPL positivity, lupus anticoagulant, or persistently high titres','EULAR 2019 overarching principle 1');
+  if(chk('sle'))b+=li('MON','Coexisting SLE / systemic autoimmune disease adds to risk','EULAR 2019 principle 1');
+  b+='</ul>';
+  return sec('a','RP','aPL risk profile','EULAR 2019',b);
+}
+function secThromb(S){
+  let b='<ul class="it">';
+  if(!S.thromb){
+    if(S.apl&&!S.obsAps){
+      if(chk('sle'))b+=li(S.highRisk?'DO':'CONS',`SLE without thrombosis or pregnancy complications: low-dose aspirin 75–100 mg daily ${S.highRisk?'recommended (high-risk profile)':'may be considered (low-risk profile)'}`,'EULAR 2019 R2');
+      else if(S.highRisk)b+=li('DO','Asymptomatic aPL carrier with a high-risk profile: low-dose aspirin 75–100 mg daily','EULAR 2019 R1');
+      else b+=li('','Asymptomatic carrier, low-risk profile: no primary prophylaxis recommendation','EULAR 2019 R1 covers high-risk carriers only');
+    }
+    if(S.obsAps&&!chk('preg'))b+=li('DO','Obstetric APS only, not pregnant: low-dose aspirin after risk / benefit review','EULAR 2019 R3');
+  }
+  if(S.vte&&!chk('recur')){
+    b+=li('DO','First venous thrombosis: warfarin (VKA), target INR 2–3','EULAR 2019 R4A');
+    b+=li(chk('provoked')?'CONS':'DO',chk('provoked')?'Provoked VTE: usual (non-APS) duration; consider longer with a high-risk aPL profile or other recurrence risks':'Unprovoked VTE: continue anticoagulation long term','EULAR 2019 R4C–D');
+    if(S.triple)b+=li('AVOID','Rivaroxaban: do not use with triple positivity (high recurrence)','EULAR 2019 R4B');
+    else if(chk('vkaFail'))b+=li('CONS','A DOAC could be considered — cannot reach target INR despite adherence, or VKA contraindicated','EULAR 2019 R4B');
+  }
+  if(S.vte&&chk('recur'))b+=li('DO','Recurrent VTE on VKA: check adherence, test INR more often'+(chk('inrOk')?'; INR was in target → add low-dose aspirin, raise INR target to 3–4, or switch to LMWH':''),'EULAR 2019 R5');
+  if(S.art&&!chk('recur')){
+    b+=li('DO','First arterial thrombosis: VKA rather than aspirin alone — INR 2–3 or 3–4 by bleeding / recurrence risk; INR 2–3 plus low-dose aspirin is an option','EULAR 2019 R6A–B');
+    b+=li('AVOID','DOACs not recommended after arterial events (rivaroxaban specifically not with triple positivity)','EULAR 2019 R6C');
+  }
+  if(S.art&&chk('recur'))b+=li('DO','Recurrent arterial thrombosis on adequate VKA (other causes excluded): INR target 3–4, add low-dose aspirin, or switch to LMWH','EULAR 2019 R7');
+  b+='</ul>';
+  return b==='<ul class="it"></ul>'?'':sec('n','Tx','Thromboprophylaxis &amp; anticoagulation','EULAR 2019 R1–7',b);
+}
+function secObs(S){
+  if(!chk('preg')&&!S.obsAps&&!chk('nonCrit'))return '';
+  let b='<ul class="it">';
+  if(chk('preg')){
+    if(S.thromb)b+=li('DO','Thrombotic APS in pregnancy: low-dose aspirin + therapeutic-dose heparin','EULAR 2019 R11');
+    else if(S.dom.obs===1&&$('obs').value==='1')b+=li('DO','≥3 early losses (<10 weeks) or fetal loss: low-dose aspirin + prophylactic-dose heparin through pregnancy','EULAR 2019 R9A');
+    else if($('obs').value==='1b')b+=li('DO','Previous fetal death (≥10 weeks): low-dose aspirin + prophylactic-dose heparin through pregnancy','EULAR 2019 R9A');
+    else if(S.dom.obs>=3)b+=li('DO','Previous delivery <34 weeks for severe pre-eclampsia or placental insufficiency: low-dose aspirin, or aspirin + prophylactic heparin by individual risk','EULAR 2019 R9B');
+    else if(chk('nonCrit'))b+=li('CONS','"Non-criteria" obstetric APS: low-dose aspirin alone or with heparin by individual risk','EULAR 2019 R9C');
+    else if(S.highRisk)b+=li('CONS','High-risk aPL, no previous thrombosis or pregnancy complication: low-dose aspirin 75–100 mg during pregnancy','EULAR 2019 R8');
+    if(S.obsAps&&!S.thromb)b+=li('CONS','If on prophylactic heparin in pregnancy: continue prophylactic heparin 6 weeks after delivery','EULAR 2019 R9D');
+    if(chk('obsFail'))b+=li('CONS','Recurrent complications despite aspirin + prophylactic heparin: therapeutic-dose heparin, or add hydroxychloroquine, or low-dose prednisolone in the first trimester; IVIG in highly selected cases','EULAR 2019 R10');
+  } else b+=li('','Plan pregnancy ahead: management depends on the obstetric and thrombotic history','EULAR 2019 R8–11');
+  b+='</ul>';
+  return sec('n','OB','Obstetric APS','EULAR 2019 R8–11',b);
+}
+function secCaps(S){
+  let b='<ul class="it">';
+  if(chk('caps')){
+    b+=li('NOW','CAPS: glucocorticoid + heparin + plasma exchange or IVIG (combination, not single agents); treat the trigger (infection, gangrene, malignancy)','EULAR 2019 R12B');
+    if(chk('capsRef'))b+=li('CONS','Refractory CAPS: B-cell depletion (rituximab) or complement inhibition (eculizumab)','EULAR 2019 R12');
+  }
+  b+=li(chk('caps')?'':'MON','Prevent CAPS: treat infections early; avoid interruptions in anticoagulation or low INR in thrombotic APS','EULAR 2019 R12A');
+  b+='</ul>';
+  return sec('n','CP','CAPS','EULAR 2019 R12',b);
+}
+function secMon(S){
+  let b='<ul class="it">';
+  b+=li('DO','Control cardiovascular risk: stop smoking, treat hypertension, lipids and diabetes, regular exercise','EULAR 2019 principle 2');
+  b+=li('DO','LMWH in high-risk situations: surgery, admission, prolonged immobilisation, puerperium','EULAR 2019 principle 2');
+  b+=li('MON','Educate: VKA adherence and INR checks, LMWH bridging around procedures, contraception, pregnancy and postmenopausal hormones','EULAR 2019 principle 3');
+  b+='</ul>';
+  return sec('c','MON','General measures &amp; monitoring','',b);
+}
+function render(){
+  const S=calc();
+  $('tiles').innerHTML=tile('2023 criteria',S.classifies?'APS':'—',`clinical ${S.clin} · lab ${S.lab}`,S.classifies?'good':'')
+    +tile('aPL profile',S.apl?(S.highRisk?'High risk':'Low risk'):'—',S.triple?'triple positive':'',S.highRisk?'bad':'')
+    +tile('Phenotype',S.thromb&&S.obsAps?'Thrombotic + obstetric':S.thromb?'Thrombotic':S.obsAps?'Obstetric':S.apl?'aPL carrier':'—',chk('caps')?'CAPS suspected':'',chk('caps')?'bad':'');
+  $('mSum').textContent=S.classifies?'APS':S.apl?(S.highRisk?'High-risk aPL':'aPL+'):'—';$('mJ').textContent='lab '+S.lab+' · clin '+S.clin;
+  $('plan').innerHTML=secRisk(S)+secClass(S)+secThromb(S)+secObs(S)+secCaps(S)+secMon(S);
+}
+const EX=[
+  {s:{lac:'5',sp:'7',vte:'3'},c:['triple','within3']},
+  {s:{lac:'5',sp:'0',at:'4'},c:['within3']},
+  {s:{lac:'5',sp:'4',obs:'3'},c:['within3','preg']},
+  {s:{lac:'0',sp:'5'},c:['sle']}
+];
+function clearAll(){$('f').reset();}
+function loadEx(i){const e=EX[i];clearAll();Object.entries(e.s).forEach(([k,v])=>$(k).value=v);e.c.forEach(id=>$(id).checked=true);render();setView('plan');}
+const mobile=()=>window.matchMedia('(max-width:980px)').matches;
+function setView(v,noScroll){document.body.dataset.view=v;document.querySelectorAll('.mtabs [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(!noScroll&&mobile())window.scrollTo(0,0);}
+document.querySelectorAll('.mtabs [data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+setView('inputs',true);
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600);}
+$('f').addEventListener('input',render);$('f').addEventListener('change',render);
+document.querySelectorAll('[data-new]').forEach(b=>b.addEventListener('click',()=>{clearAll();render();setView('inputs');window.scrollTo(0,0);toast('Ready for a new case');}));
+document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>loadEx(+b.dataset.ex)));
+function planText(){
+  const L=['APS PLAN (2023 ACR/EULAR · EULAR 2019)'];
+  L.push('Summary: '+[...document.querySelectorAll('#tiles .tile')].map(t=>t.querySelector('.k').textContent+' '+t.querySelector('.v').textContent).join(' · '));
+  document.querySelectorAll('#plan > .sec').forEach(el=>{L.push('','== '+el.querySelector('h3').textContent.toUpperCase()+' ==');
+    el.querySelectorAll('.bd > *').forEach(ch=>{if(ch.classList.contains('verdict'))L.push('> '+ch.innerText.replace(/\s+/g,' ').trim());
+      else if(ch.tagName==='UL')ch.querySelectorAll('li').forEach(x=>{const c=x.querySelector('.cls').textContent;L.push('  - '+(c!=='•'?'['+c+'] ':'')+x.querySelector('.tx').innerText.replace(/\s*\n+\s*/g,' — '));});
+      else if(ch.classList.contains('tblwrap'))ch.querySelectorAll('tbody tr').forEach(tr=>L.push('  - '+[...tr.cells].map(td=>td.innerText.trim()).join(' | ')));
+      else if(ch.innerText.trim())L.push(ch.innerText.trim());});});
+  return L.join('\n');
+}
+$('copyBtn').addEventListener('click',()=>{const txt=planText();const done=()=>toast('Plan copied');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>toast('Copy failed'));else toast('Copy failed');});
+const root=document.documentElement;
+function setTheme(v){if(v==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',v);
+  document.querySelectorAll('[data-theme-set]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-theme-set')===v));try{localStorage.setItem('apscare-theme',v);}catch(e){}}
+document.querySelectorAll('[data-theme-set]').forEach(b=>b.addEventListener('click',()=>setTheme(b.getAttribute('data-theme-set'))));
+try{const v=localStorage.getItem('apscare-theme');if(v)setTheme(v);}catch(e){}
+render();
+})();
+
+</script>
+<div class="zcl-modal" id="zclModal" hidden role="dialog" aria-modal="true" aria-labelledby="zclTitle"><div class="zcl-sheet"><header><h2 id="zclTitle">What's new<small>Version history</small></h2><button type="button" class="zcl-x" data-zcl-close aria-label="Close">×</button></header><div class="zcl-bd" id="zclBody"></div></div></div>
+<script>
+/* ---------- changelog (newest first; bump on every update) ---------- */
+(function(){
+const changelogData=[
+ {"version":"v1.0.0","date":"December 14, 2026","features":["First release: antiphospholipid syndrome planner. aPL risk profile (EULAR 2019), 2023 ACR/EULAR classification with clinical and laboratory points and a Table 2 risk-factor helper that sets the VTE / arterial weight, thrombosis, obstetric and CAPS management from EULAR 2019 recommendations 1–12."],"bugs":[]}
+];
+const APP_VERSION=changelogData[0].version;
+const modal=document.getElementById('zclModal'),body=document.getElementById('zclBody');
+const btn=document.createElement('button');btn.type='button';btn.className='zcl-ver';btn.title="What's new";btn.textContent=APP_VERSION;
+function place(){if(btn.isConnected)return;const a=document.querySelector("h1");if(a)a.appendChild(btn);}
+place();setInterval(place,1500);
+let back=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function open(){back=document.activeElement;
+  body.innerHTML=changelogData.map(l=>'<div class="zcl-item"><h3>'+esc(l.version)+'<span>'+esc(l.date)+'</span></h3>'+(l.features.length?'<h5>New</h5><ul>'+l.features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+(l.bugs.length?'<h5>Fixed</h5><ul>'+l.bugs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>').join('');
+  modal.hidden=false;document.documentElement.style.overflow='hidden';try{modal.querySelector('[data-zcl-close]').focus();}catch(e){}}
+function close(){modal.hidden=true;document.documentElement.style.overflow='';try{back&&back.focus();}catch(e){}}
+btn.addEventListener('click',open);
+modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-zcl-close]'))close();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close();});
+})();
+</script>
+
+<script>
+/* ---------- sun/moon theme button (drives the app's own light/dark controls, kept hidden) ---------- */
+(function(){
+var C={"hide":".seg-theme","light":"[data-theme-set=\"light\"]","dark":"[data-theme-set=\"dark\"]"},root=document.documentElement;
+var old=document.querySelector(C.hide);if(old&&C.parent)old=old.parentElement;if(!old)return;
+var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+var btn=document.createElement('button');btn.type='button';btn.className='zth';
+old.classList.add('zth-hidden');old.insertAdjacentElement('afterend',btn);
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+function cur(){var a=root.getAttribute('data-theme');if(a==='light'||a==='dark')return a;return mq&&mq.matches?'dark':'light';}
+function thai(){return (root.getAttribute('lang')||'').slice(0,2)==='th';}
+function paint(){var d=cur()==='dark';btn.innerHTML=d?SUN:MOON;
+  var l=d?(thai()?'เปลี่ยนเป็นโหมดสว่าง':'Switch to light mode'):(thai()?'เปลี่ยนเป็นโหมดมืด':'Switch to dark mode');
+  btn.setAttribute('aria-label',l);btn.title=l;}
+btn.addEventListener('click',function(){var t=document.querySelector(cur()==='dark'?C.light:C.dark);if(t)t.click();paint();});
+new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-theme','lang']});
+if(mq){if(mq.addEventListener)mq.addEventListener('change',paint);else if(mq.addListener)mq.addListener(paint);}
+paint();
+})();
+</script>
+<script id="zfold">
+/* ---------- collapsible blocks ---------- */
+(function(){
+  var SEL='.card,.sec,.simple>div.sm-card,section.panel,div.panel,section.section';
+  var KEY='zfold2:'+(document.title||'app'),st={};
+  try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function headOf(b){
+    var h=b.querySelector(':scope>h2,:scope>header,:scope>.sm-h,:scope>.panel-head,:scope>.section-head,:scope>h3');
+    if(h)return h;
+    var x=b.querySelector('h2,h3');if(!x)return null;
+    var k=x;while(k.parentElement&&k.parentElement!==b)k=k.parentElement;
+    if(k.parentElement!==b)return null;
+    return (k===x||k.children.length<=2)?k:null;   /* heading buried in a content wrapper: leave the block alone */
+  }
+  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
+  function setState(b,closed){
+    if(closed)b.setAttribute('data-zf','closed');else b.removeAttribute('data-zf');
+    var h=b.querySelector('.zf-head');if(h)h.setAttribute('aria-expanded',String(!closed));
+  }
+  /* everything starts folded except the main block(s) */
+  function defOpen(b){
+    if(/^(history|consult note|current meds|setting & situation|picbox|dose calculator|new weekly schedule|active joints|skin — modified|muscle strength — mmt|joints — flare|antiphospholipid antibodies|aps risk profile|classification)/i.test(b.dataset.zfn))return true;
+    return document.querySelector('[data-zfn]')===b;
+  }
+  function prep(){
+    document.querySelectorAll(SEL).forEach(function(b){
+      if(b.tagName==='DETAILS'||b.closest('details,[role=dialog],dialog,.modal,.zcl-back,.zcl-modal,.sheet,.sheet-doc'))return;
+      var h=headOf(b);if(!h)return;
+      if(!h.classList.contains('zf-head')){
+        h.classList.add('zf-head','zf-keep');h.setAttribute('role','button');h.setAttribute('tabindex','0');
+        var p=h.previousElementSibling;while(p){p.classList.add('zf-keep');p=p.previousElementSibling;}
+        b.dataset.zfn=name(b,h);
+        var s0=st[b.dataset.zfn];setState(b,s0?s0==='c':!defOpen(b));
+      }
+    });
+    paintAll();
+  }
+  function toggle(b,force){
+    var closed=force!=null?force:b.getAttribute('data-zf')!=='closed';
+    setState(b,closed);
+    st[b.dataset.zfn]=closed?'c':'o';
+    save();paintAll();
+    if(!closed)setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},30);
+  }
+  function blocks(){return [].filter.call(document.querySelectorAll(SEL),function(b){return b.dataset.zfn!=null&&b.offsetParent!==null;});}
+  var allBtn=null;
+  function anyOpen(){return blocks().some(function(b){return b.getAttribute('data-zf')!=='closed';});}
+  function paintAll(){if(allBtn)allBtn.textContent=anyOpen()?'Collapse all':'Expand all';}
+  function addAll(){
+    var host=document.querySelector('.top,header.mast,header.masthead,.masthead');if(!host||allBtn)return;
+    allBtn=document.createElement('button');allBtn.type='button';allBtn.className='zf-all btn';
+    allBtn.addEventListener('click',function(){var c=anyOpen();blocks().forEach(function(b){toggle(b,c);});});
+    var anchor=host.querySelector('.zth,[data-new]');
+    if(anchor&&anchor.parentElement)anchor.parentElement.insertBefore(allBtn,anchor);else host.appendChild(allBtn);
+    paintAll();
+  }
+  function act(e){
+    var h=e.target.closest&&e.target.closest('.zf-head');if(!h)return;
+    if(e.target.closest('button,a,input,select,textarea,label,summary')&&e.target.closest('button,a,input,select,textarea,label,summary')!==h)return;
+    var b=h.closest('[data-zfn]');if(!b)return;
+    if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;if(e.target!==h)return;e.preventDefault();}
+    toggle(b);
+  }
+  document.addEventListener('click',act);document.addEventListener('keydown',act);
+  /* Copy / Print read the page text, so unfold everything for a moment */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button');if(!b||b.classList.contains('zf-all'))return;
+    if(!/copy|print|คัดลอก|พิมพ์/i.test((b.textContent||'')+' '+(b.id||'')))return;
+    var c=[].slice.call(document.querySelectorAll('[data-zf="closed"]'));if(!c.length)return;
+    c.forEach(function(x){x.removeAttribute('data-zf');});
+    setTimeout(function(){c.forEach(function(x){if(x.isConnected)x.setAttribute('data-zf','closed');});},1200);
+  },true);
+  window.addEventListener('beforeprint',function(){});
+  var q=0;function later(){if(q)return;q=1;setTimeout(function(){q=0;prep();},0);}
+  function start(){prep();addAll();new MutationObserver(later).observe(document.body,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+</body>
+</html>

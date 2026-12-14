@@ -354,6 +354,75 @@ details.lib .sec>header{display:none}
 .zf-all:hover{opacity:1}
 @media print{.zf-all{display:none!important}.zf-head::after{display:none}}
 </style>
+<style id="bedside-skin">
+/* Bedside UI skin for the rheum guides — Bronchodilator Guide tokens (shared/bedside-ui/BEDSIDE-UI.md):
+   Tailwind slate neutrals, indigo-600 "on" state, soft-tint controls, Fluent two-layer shadow,
+   rounded-xl cards, indigo focus ring, press feedback. Colour-coded blocks keep blue / green / orange. */
+:root{
+  --ground:#f1f5f9; --surface:#ffffff; --surface-2:#f8fafc; --surface-3:#f1f5f9;
+  --ink:#0f172a; --ink-2:#475569; --ink-3:#64748b;
+  --rule:#e2e8f0; --rule-2:#cbd5e1;
+  --acc:#4f46e5; --acc-wash:#eef2ff; --acc-line:#c7d2fe; --on-accent:#ffffff;
+  --good:#047857; --good-wash:#ecfdf5; --good-line:#a7f3d0;
+  --warn:#b45309; --warn-wash:#fffbeb; --warn-line:#fde68a;
+  --bad:#be123c;  --bad-wash:#fff1f2;  --bad-line:#fecdd3;
+  --cb:#1d4ed8; --cb-wash:#eff6ff; --cb-line:#bfdbfe;
+  --cg:#047857; --cg-wash:#ecfdf5; --cg-line:#a7f3d0;
+  --co:#c2410c; --co-wash:#fff7ed; --co-line:#fed7aa;
+  --shadow:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0b1220; --surface:#151f32; --surface-2:#101a2b; --surface-3:#1b2840;
+    --ink:#e2e8f0; --ink-2:#cbd5e1; --ink-3:#94a3b8;
+    --rule:#263449; --rule-2:#34445e;
+    --acc:#818cf8; --acc-wash:rgba(99,102,241,.16); --acc-line:rgba(129,140,248,.45); --on-accent:#0b1220;
+    --good:#34d399; --good-wash:rgba(16,185,129,.14); --good-line:rgba(52,211,153,.35);
+    --warn:#fbbf24; --warn-wash:rgba(245,158,11,.14); --warn-line:rgba(251,191,36,.35);
+    --bad:#fb7185;  --bad-wash:rgba(244,63,94,.14);  --bad-line:rgba(251,113,133,.35);
+    --cb:#93c5fd; --cb-wash:rgba(59,130,246,.14); --cb-line:rgba(147,197,253,.35);
+    --cg:#6ee7b7; --cg-wash:rgba(16,185,129,.14); --cg-line:rgba(110,231,183,.35);
+    --co:#fdba74; --co-wash:rgba(249,115,22,.14); --co-line:rgba(253,186,116,.35);
+    --shadow:0 0 2px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0b1220; --surface:#151f32; --surface-2:#101a2b; --surface-3:#1b2840;
+  --ink:#e2e8f0; --ink-2:#cbd5e1; --ink-3:#94a3b8;
+  --rule:#263449; --rule-2:#34445e;
+  --acc:#818cf8; --acc-wash:rgba(99,102,241,.16); --acc-line:rgba(129,140,248,.45); --on-accent:#0b1220;
+  --good:#34d399; --good-wash:rgba(16,185,129,.14); --good-line:rgba(52,211,153,.35);
+  --warn:#fbbf24; --warn-wash:rgba(245,158,11,.14); --warn-line:rgba(251,191,36,.35);
+  --bad:#fb7185;  --bad-wash:rgba(244,63,94,.14);  --bad-line:rgba(251,113,133,.35);
+  --cb:#93c5fd; --cb-wash:rgba(59,130,246,.14); --cb-line:rgba(147,197,253,.35);
+  --cg:#6ee7b7; --cg-wash:rgba(16,185,129,.14); --cg-line:rgba(110,231,183,.35);
+  --co:#fdba74; --co-wash:rgba(249,115,22,.14); --co-line:rgba(253,186,116,.35);
+  --shadow:0 0 2px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.55);
+}
+/* Shape: rounded-xl cards with the Fluent shadow */
+.card,.tile,.sec:not(.cat-b):not(.cat-g):not(.cat-o),.tblwrap,.omap,.jmap,.smap,.sevbox{border-radius:12px}
+.card,.tile{box-shadow:var(--shadow)}
+@media (min-width:768px){.card{border-radius:16px}}
+.top h1{font-family:var(--sans);font-weight:800;letter-spacing:-.01em}
+/* Controls: soft tint, solid indigo only for the "on" state */
+.btn{border-radius:10px;border-color:var(--rule);box-shadow:var(--shadow);font-weight:600}
+.btn:hover{background:var(--surface-2)}
+.btn.new{background:var(--acc-wash);border-color:var(--acc-line);color:var(--acc)}
+.btn.new:hover{filter:brightness(.97)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+.seg{border-radius:10px}
+.seg input:checked+span{background:var(--acc);color:var(--on-accent);font-weight:600}
+.ck span{border-color:var(--rule)}
+.ck input:checked+span{background:var(--acc-wash);border-color:var(--acc-line);color:var(--acc);font-weight:600}
+.ck.danger input:checked+span{background:var(--bad-wash);border-color:var(--bad-line);color:var(--bad)}
+input[type=number],input[type=date],input[type=text],select,textarea{border-radius:10px}
+.mtabs button.on{background:var(--acc);color:var(--on-accent)}
+/* Keyboard focus ring and press feedback */
+:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
+:root[data-theme="dark"] :focus-visible{outline-color:#a5b4fc}
+button{transition-duration:.1s}
+button:active:not(:disabled){filter:brightness(.93)}
+</style><!--/bedside-skin-->
 </head>
 <body>
 <div class="top">
@@ -728,11 +797,10 @@ function calc(){
   S.skin=chk('helio')||chk('gpap')||chk('gsign');
   S.enz=(has(S.ckx)&&S.ckx>1)||(has(S.ldh)&&S.ldh>250)||(has(S.ast)&&S.ast>40)||(has(S.alt)&&S.alt>40);
   // EULAR/ACR 2017
-  const it=[];let sc=0;const A=(c,w,l)=>{if(c){sc+=w;it.push([l,w]);}};
-  if(has(S.age)){A(S.age>=18&&S.age<40,1.3,'onset age 18–39');A(S.age>=40,2.1,'onset age ≥40');}
-  A(S.proxUE,0.7,'proximal upper-limb weakness');A(S.proxLE,0.8,'proximal lower-limb weakness');A(S.neckFw,1.9,'neck flexors < extensors');A(S.proxLE&&S.proxLegWeaker,0.9,'proximal legs weaker than distal');
-  A(chk('helio'),3.1,'heliotrope');A(chk('gpap'),2.1,'Gottron papules');A(chk('gsign'),3.3,'Gottron sign');A(chk('dysph'),0.7,'dysphagia');A(chk('jo1'),3.9,'anti-Jo-1');A(S.enz,1.3,'raised CK/LDH/AST/ALT');
-  S.bx=chk('bxEndo')||chk('bxPeri')||chk('bxPfa')||chk('bxRv');
+  const it=[];let sc=0;S.bx=chk('bxEndo')||chk('bxPeri')||chk('bxPfa')||chk('bxRv');const A=(c,w,l,wb)=>{if(c){const x=S.bx&&wb!=null?wb:w;sc+=x;it.push([l,x]);}};
+  if(has(S.age)){A(S.age>=18&&S.age<40,1.3,'onset age 18–39',1.5);A(S.age>=40,2.1,'onset age ≥40',2.2);}
+  A(S.proxUE,0.7,'proximal upper-limb weakness',0.7);A(S.proxLE,0.8,'proximal lower-limb weakness',0.5);A(S.neckFw,1.9,'neck flexors < extensors',1.6);A(S.proxLE&&S.proxLegWeaker,0.9,'proximal legs weaker than distal',1.2);
+  A(chk('helio'),3.1,'heliotrope',3.2);A(chk('gpap'),2.1,'Gottron papules',2.7);A(chk('gsign'),3.3,'Gottron sign',3.7);A(chk('dysph'),0.7,'dysphagia',0.6);A(chk('jo1'),3.9,'anti-Jo-1',3.8);A(S.enz,1.3,'raised CK/LDH/AST/ALT',1.4);
   A(chk('bxEndo'),1.7,'endomysial infiltrate');A(chk('bxPeri'),1.2,'perimysial/perivascular');A(chk('bxPfa'),1.9,'perifascicular atrophy');A(chk('bxRv'),3.1,'rimmed vacuoles');
   S.cls=sc;S.clsItems=it;
   S.prob=1/(1+Math.exp((S.bx?6.49:5.33)-sc));
@@ -752,12 +820,12 @@ function calc(){
   const pct=(b,c,up)=>!has(b)||!has(c)?NaN:b===0?(c===0?0:-100):(up?(c-b)/b:(b-c)/b)*100;
   const pts=(p,t)=>{if(!has(p))return NaN;for(let i=t.length-1;i>=0;i--)if(p>t[i][0])return t[i][1];return 0;};
   S.tis=[
-    ['Physician global',pct(S.bPhga,S.phga),[[15,7.5],[40,15],[85,20]],20],
-    ['Patient global',pct(S.bPtga,S.ptga),[[5,2.5],[25,5],[40,10]],10],
-    ['MMT-8',pct(S.bMmt,S.mmtR,true),[[2,10],[10,20],[20,30]],30],
-    ['HAQ',pct(S.bHaq,S.haq),[[5,5],[15,7.5],[25,10]],10],
-    ['Muscle enzyme (CK)',pct(S.bCk,S.ck),[[5,2.5],[15,5],[25,7.5],[40,10]],10],
-    ['Extramuscular global',pct(S.bEmga,S.emga),[[5,7.5],[15,15],[25,20]],20]
+    ['Physician global',pct(S.bPhga,S.phga),[[5,7.5],[15,15],[25,17.5],[40,20]],20],
+    ['Patient global',pct(S.bPtga,S.ptga),[[5,2.5],[15,5],[25,7.5],[40,10]],10],
+    ['MMT-8',pct(S.bMmt,S.mmtR,true),[[2,10],[10,20],[20,27.5],[30,32.5]],32.5],
+    ['HAQ',pct(S.bHaq,S.haq),[[5,5],[15,7.5],[25,7.5],[40,10]],10],
+    ['Muscle enzyme (CK)',pct(S.bCk,S.ck),[[5,2.5],[15,5],[25,7.5],[40,7.5]],7.5],
+    ['Extramuscular global',pct(S.bEmga,S.emga),[[5,7.5],[15,12.5],[25,15],[40,20]],20]
   ].map(([l,p,t,mx])=>({l,p,pt:pts(p,t),mx}));
   S.tisN=S.tis.filter(x=>has(x.pt)).length;
   S.tisSum=S.tis.reduce((a,x)=>a+(has(x.pt)?x.pt:0),0);
@@ -813,13 +881,13 @@ function doseRows(S){
     add('Prednisolone','not on','DO',`${half?'0.5 mg/kg':'1 mg/kg'} = ${half?Math.round(tgt/2/5)*5:tgt} mg/day for 4 weeks, then taper`+(S.severe?'; preceded by IV methylprednisolone 500–1000 mg × 3 days':''),S.severe?'severe disease':'induction');
   }
   /* MTX */
-  const mtxMax=has(S.egfr)?(S.egfr<30?0:S.egfr<45?10:S.egfr<60?15:25):25;
+  const mtxMax=25; // renal dose steps removed 2026-12-14: not in the sources used
   if(S.mtx>0){
     const now=S.mtx+' mg/wk';
     if(PREG(S)) add('Methotrexate',now,S.preg==='preg'?'NOW':'AVOID','Stop (≥1–3 months before conception); switch to azathioprine','teratogenic');
     else if(infect||cytoSev(S)) add('Methotrexate',now,'NOW','Hold','infection / severe cytopenia');
     else if(ildLike) add('Methotrexate',now,'CONS','Prefer MMF or tacrolimus with ILD; if continuing, monitor for pneumonitis','IIM-ILD');
-    else if(!mtxMax) add('Methotrexate',now,'AVOID','Stop','eGFR <30');
+    else if(has(S.egfr)&&S.egfr<90) add('Methotrexate',now,'MON','Renal impairment: elimination falls and toxicity rises — monitor closely; dose steps by eGFR: Unknown (not in the sources used)','eGFR '+fmt(S.egfr,0)+' · US methotrexate labels: monitor closely at CrCl <90');
     else if(liverFlag(S)) add('Methotrexate',now,'MON','Check GGT / bilirubin — rising ALT with falling CK suggests hepatotoxicity','ALT/AST also come from muscle');
     else if(S.mtx>mtxMax) add('Methotrexate',now,'DO',`Reduce to ≤${mtxMax} mg/wk`,`eGFR ${fmt(S.egfr,0)}`);
     else if(S.active&&S.mtx<mtxMax) add('Methotrexate',now,'DO',`Increase +5 mg every 2–4 wk to ${mtxMax} mg/wk (SC ≥15 mg); folic acid 5 mg weekly`,'not at target dose');
@@ -1205,7 +1273,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
- {"version":"v1.1.0","date":"December 14, 2026","features":["Every block can be folded: tap its header to open or close it, or use Collapse all / Expand all at the top. Blocks start folded except the first one, and the app remembers what you opened."],"bugs":[]},
+ {"version":"v1.1.0","date":"December 14, 2026","features":["Every block can be folded: tap its header to open or close it, or use Collapse all / Expand all at the top. Blocks start folded except the first one, and the app remembers what you opened."],"bugs":["EULAR/ACR 2017 classification: when a muscle biopsy is entered, every item now uses the with-biopsy weight from Table 1 (e.g. Gottron sign 3.7, neck flexor weakness 1.6). Before, the no-biopsy weights were used, which could shift the probability.","Total Improvement Score: every measure now uses the 2016 ACR/EULAR level scores (Aggarwal 2017, Table 3) — e.g. MMT up to 32.5 points, muscle enzymes up to 7.5, physician global 17.5 at >25–40% improvement. The earlier bands did not match the paper and could change the minimal / moderate / major category.","Methotrexate renal dose steps by eGFR were removed — not in the cited sources; renal steps now show Unknown with a close-monitoring note (US labels)."]},
  {"version":"v1.0.3","date":"October 7, 2026","features":["Plan blocks are colour-coded: disease activity and assessment in blue, treatment-step and drug-dosing blocks in green, monitoring in orange."],"bugs":[]},
  {"version":"v1.0.2","date":"October 6, 2026","features":["Theme switch is now a single sun/moon button, as in the Bronchodilator Guide: it follows your device setting until you tap it, then remembers your choice."],"bugs":[]},
  {

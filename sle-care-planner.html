@@ -305,6 +305,75 @@ details.lib .sec>header{display:none}
 .zf-all:hover{opacity:1}
 @media print{.zf-all{display:none!important}.zf-head::after{display:none}}
 </style>
+<style id="bedside-skin">
+/* Bedside UI skin for the rheum guides — Bronchodilator Guide tokens (shared/bedside-ui/BEDSIDE-UI.md):
+   Tailwind slate neutrals, indigo-600 "on" state, soft-tint controls, Fluent two-layer shadow,
+   rounded-xl cards, indigo focus ring, press feedback. Colour-coded blocks keep blue / green / orange. */
+:root{
+  --ground:#f1f5f9; --surface:#ffffff; --surface-2:#f8fafc; --surface-3:#f1f5f9;
+  --ink:#0f172a; --ink-2:#475569; --ink-3:#64748b;
+  --rule:#e2e8f0; --rule-2:#cbd5e1;
+  --acc:#4f46e5; --acc-wash:#eef2ff; --acc-line:#c7d2fe; --on-accent:#ffffff;
+  --good:#047857; --good-wash:#ecfdf5; --good-line:#a7f3d0;
+  --warn:#b45309; --warn-wash:#fffbeb; --warn-line:#fde68a;
+  --bad:#be123c;  --bad-wash:#fff1f2;  --bad-line:#fecdd3;
+  --cb:#1d4ed8; --cb-wash:#eff6ff; --cb-line:#bfdbfe;
+  --cg:#047857; --cg-wash:#ecfdf5; --cg-line:#a7f3d0;
+  --co:#c2410c; --co-wash:#fff7ed; --co-line:#fed7aa;
+  --shadow:0 0 2px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.14);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0b1220; --surface:#151f32; --surface-2:#101a2b; --surface-3:#1b2840;
+    --ink:#e2e8f0; --ink-2:#cbd5e1; --ink-3:#94a3b8;
+    --rule:#263449; --rule-2:#34445e;
+    --acc:#818cf8; --acc-wash:rgba(99,102,241,.16); --acc-line:rgba(129,140,248,.45); --on-accent:#0b1220;
+    --good:#34d399; --good-wash:rgba(16,185,129,.14); --good-line:rgba(52,211,153,.35);
+    --warn:#fbbf24; --warn-wash:rgba(245,158,11,.14); --warn-line:rgba(251,191,36,.35);
+    --bad:#fb7185;  --bad-wash:rgba(244,63,94,.14);  --bad-line:rgba(251,113,133,.35);
+    --cb:#93c5fd; --cb-wash:rgba(59,130,246,.14); --cb-line:rgba(147,197,253,.35);
+    --cg:#6ee7b7; --cg-wash:rgba(16,185,129,.14); --cg-line:rgba(110,231,183,.35);
+    --co:#fdba74; --co-wash:rgba(249,115,22,.14); --co-line:rgba(253,186,116,.35);
+    --shadow:0 0 2px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0b1220; --surface:#151f32; --surface-2:#101a2b; --surface-3:#1b2840;
+  --ink:#e2e8f0; --ink-2:#cbd5e1; --ink-3:#94a3b8;
+  --rule:#263449; --rule-2:#34445e;
+  --acc:#818cf8; --acc-wash:rgba(99,102,241,.16); --acc-line:rgba(129,140,248,.45); --on-accent:#0b1220;
+  --good:#34d399; --good-wash:rgba(16,185,129,.14); --good-line:rgba(52,211,153,.35);
+  --warn:#fbbf24; --warn-wash:rgba(245,158,11,.14); --warn-line:rgba(251,191,36,.35);
+  --bad:#fb7185;  --bad-wash:rgba(244,63,94,.14);  --bad-line:rgba(251,113,133,.35);
+  --cb:#93c5fd; --cb-wash:rgba(59,130,246,.14); --cb-line:rgba(147,197,253,.35);
+  --cg:#6ee7b7; --cg-wash:rgba(16,185,129,.14); --cg-line:rgba(110,231,183,.35);
+  --co:#fdba74; --co-wash:rgba(249,115,22,.14); --co-line:rgba(253,186,116,.35);
+  --shadow:0 0 2px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.55);
+}
+/* Shape: rounded-xl cards with the Fluent shadow */
+.card,.tile,.sec:not(.cat-b):not(.cat-g):not(.cat-o),.tblwrap,.omap,.jmap,.smap,.sevbox{border-radius:12px}
+.card,.tile{box-shadow:var(--shadow)}
+@media (min-width:768px){.card{border-radius:16px}}
+.top h1{font-family:var(--sans);font-weight:800;letter-spacing:-.01em}
+/* Controls: soft tint, solid indigo only for the "on" state */
+.btn{border-radius:10px;border-color:var(--rule);box-shadow:var(--shadow);font-weight:600}
+.btn:hover{background:var(--surface-2)}
+.btn.new{background:var(--acc-wash);border-color:var(--acc-line);color:var(--acc)}
+.btn.new:hover{filter:brightness(.97)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+.seg{border-radius:10px}
+.seg input:checked+span{background:var(--acc);color:var(--on-accent);font-weight:600}
+.ck span{border-color:var(--rule)}
+.ck input:checked+span{background:var(--acc-wash);border-color:var(--acc-line);color:var(--acc);font-weight:600}
+.ck.danger input:checked+span{background:var(--bad-wash);border-color:var(--bad-line);color:var(--bad)}
+input[type=number],input[type=date],input[type=text],select,textarea{border-radius:10px}
+.mtabs button.on{background:var(--acc);color:var(--on-accent)}
+/* Keyboard focus ring and press feedback */
+:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
+:root[data-theme="dark"] :focus-visible{outline-color:#a5b4fc}
+button{transition-duration:.1s}
+button:active:not(:disabled){filter:brightness(.93)}
+</style><!--/bedside-skin-->
 </head>
 <body>
 <div class="top">
@@ -727,7 +796,7 @@ function secTreat(s,V){
   else{
     hcqItems.push(li(`${s.hcq?'Continue':'Start'} hydroxychloroquine — ≤5 mg/kg actual body weight/day${maxH?` <b>(≈ ≤${maxH} mg/day)</b>`:''}, max 400 mg`,s.hcq?'DO':'NOW','For every patient unless contraindicated: reduces flares, damage, thrombosis and mortality. Effect takes 2–3 months'));
     if(s.hcqDose&&s.wt){const mk=s.hcqDose/s.wt;hcqItems.push(li(`Current ${s.hcqDose} mg/day = ${r1(mk)} mg/kg/day`,mk>5?'MON':'dot',mk>5?'Above 5 mg/kg — reduce to lower retinopathy risk':'Within the 5 mg/kg limit',mk>5?'flag':''));}
-    if(s.renal30) hcqItems.push(li('eGFR &lt;30: reduce HCQ dose (~25–50%) and screen eyes annually from the start','MON'));
+    if(s.renal30) hcqItems.push(li('eGFR &lt;30: reduce HCQ dose by ≥25% (KDIGO 2024 lupus nephritis) and screen eyes annually from the start (renal disease is a retinal risk factor, AAO 2016)','MON'));
     if(s.smoke) hcqItems.push(li('Smoking lowers HCQ efficacy (especially for skin) — cessation support','DO'));
   }
   b+=h4('Antimalarial')+ul(hcqItems);
@@ -1313,7 +1382,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
- {"version":"v1.1.0","date":"December 14, 2026","features":["Every block can be folded: tap its header to open or close it, or use Collapse all / Expand all at the top. Blocks start folded except the first one, and the app remembers what you opened."],"bugs":[]},
+ {"version":"v1.1.0","date":"December 14, 2026","features":["Every block can be folded: tap its header to open or close it, or use Collapse all / Expand all at the top. Blocks start folded except the first one, and the app remembers what you opened."],"bugs":["Hydroxychloroquine at eGFR <30: reduce by at least 25% (KDIGO 2024 lupus nephritis) — was \"~25–50%\"."]},
  {"version":"v1.0.3","date":"October 7, 2026","features":["Plan blocks are colour-coded: disease activity and assessment in blue, treatment-step and drug-dosing blocks in green, monitoring in orange."],"bugs":[]},
  {"version":"v1.0.2","date":"October 6, 2026","features":["Theme switch is now a single sun/moon button, as in the Bronchodilator Guide: it follows your device setting until you tap it, then remembers your choice."],"bugs":[]},
  {
