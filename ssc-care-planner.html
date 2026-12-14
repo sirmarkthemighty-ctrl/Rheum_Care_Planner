@@ -1,0 +1,1454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSc Care Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --ground:#EFF1F5; --surface:#FFFFFF; --surface-2:#E7EAF1; --surface-3:#DBE0EA;
+  --ink:#141722; --ink-2:#4B5164; --ink-3:#787F93;
+  --rule:#D6DAE4; --rule-2:#B9BFCE;
+  --acc:#33478C; --acc-wash:#E7EAF6; --acc-line:#C3CAE6; --on-accent:#FFFFFF;
+  --good:#0B7045; --good-wash:#E3F1E9; --good-line:#BADBC9;
+  --warn:#8D6100; --warn-wash:#F7EEDA; --warn-line:#E4D2A8;
+  --bad:#AC2229;  --bad-wash:#FAE9E9;  --bad-line:#EBC4C5;
+  --c-s:#1F6F87; --c-d:#33478C; --c-t:#5B4A9E; --c-x:#AC2229; --c-p:#0B7045; --c-r:#9B2E6B; --c-f:#8A5712;
+  --shadow:0 1px 2px rgba(20,23,34,.07);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --ground:#0E1016; --surface:#161A24; --surface-2:#1E2331; --surface-3:#282E3E;
+    --ink:#ECEFF6; --ink-2:#A6AEC2; --ink-3:#7C8499;
+    --rule:#262C3A; --rule-2:#3A4256;
+    --acc:#8CA5E8; --acc-wash:#1A2340; --acc-line:#2E3B63; --on-accent:#0E1016;
+    --good:#45C585; --good-wash:#102C1E; --good-line:#1F4A33;
+    --warn:#E0A93C; --warn-wash:#2E2412; --warn-line:#50401B;
+    --bad:#EE7A76;  --bad-wash:#301715;  --bad-line:#522522;
+    --c-s:#58B8D2; --c-d:#8CA5E8; --c-t:#A99BE8; --c-x:#EE7A76; --c-p:#45C585; --c-r:#E68AB9; --c-f:#DCA24E;
+    --shadow:0 1px 2px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --ground:#0E1016; --surface:#161A24; --surface-2:#1E2331; --surface-3:#282E3E;
+  --ink:#ECEFF6; --ink-2:#A6AEC2; --ink-3:#7C8499;
+  --rule:#262C3A; --rule-2:#3A4256;
+  --acc:#8CA5E8; --acc-wash:#1A2340; --acc-line:#2E3B63; --on-accent:#0E1016;
+  --good:#45C585; --good-wash:#102C1E; --good-line:#1F4A33;
+  --warn:#E0A93C; --warn-wash:#2E2412; --warn-line:#50401B;
+  --bad:#EE7A76;  --bad-wash:#301715;  --bad-line:#522522;
+  --c-s:#58B8D2; --c-d:#8CA5E8; --c-t:#A99BE8; --c-x:#EE7A76; --c-p:#45C585; --c-r:#E68AB9; --c-f:#DCA24E;
+  --shadow:0 1px 2px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--surface)}
+.top h1{margin:0;font:700 19px/1.2 var(--cond);letter-spacing:.2px}
+.top .sub{color:var(--ink-3);font-size:12.5px}
+.top .sp{flex:1}
+.seg-theme{display:inline-flex;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden}
+.seg-theme button{border:0;background:transparent;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--ink-2)}
+.seg-theme button.on{background:var(--acc);color:var(--on-accent)}
+.wrap{display:grid;grid-template-columns:minmax(360px,470px) 1fr;gap:18px;padding:18px 20px 40px;max-width:1500px;margin:0 auto}
+.inputs{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr;padding:14px 16px 40px}
+  .inputs{position:static;max-height:none;overflow:visible;padding-right:0}
+}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);margin-bottom:12px}
+.card>h2{margin:0;padding:10px 14px;font:600 13px/1.3 var(--cond);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:8px}
+.card>h2 .n{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.card .bd{padding:12px 14px}
+textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);padding:8px 10px;line-height:1.45}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--acc-line);outline-offset:0;border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--rule-2);background:var(--surface);border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13px;font-weight:500}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px 10px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld>span{font-size:11.5px;color:var(--ink-3);font-weight:500}
+.fld input,.fld select{width:100%;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);padding:6px 8px;min-width:0}
+.fld .dual{display:flex;gap:4px}
+.fld .dual input{flex:1}
+.fld .dual select{width:auto;flex:0 0 auto;padding:6px 4px}
+.lbl{font-size:11.5px;color:var(--ink-3);font-weight:600;margin:12px 0 5px;letter-spacing:.3px}
+.lbl:first-child{margin-top:0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden;background:var(--surface)}
+.seg label{cursor:pointer;position:relative}
+.seg input,.fld .seg input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;opacity:0;pointer-events:none}
+.seg span{display:block;padding:5px 10px;font-size:12.5px;color:var(--ink-2);border-right:1px solid var(--rule)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:var(--acc);color:var(--on-accent)}
+.seg input:focus-visible+span{outline:2px solid var(--acc-line);outline-offset:-2px}
+.cks{display:flex;flex-wrap:wrap;gap:6px}
+.ck{cursor:pointer;user-select:none;position:relative}
+.ck input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.ck span{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--rule-2);border-radius:999px;font-size:12.5px;color:var(--ink-2);background:var(--surface);line-height:1.3}
+.ck span::before{content:"";width:9px;height:9px;border-radius:3px;border:1.5px solid var(--rule-2);flex:0 0 auto}
+.ck input:checked+span{background:var(--acc-wash);border-color:var(--acc);color:var(--ink)}
+.ck input:checked+span::before{background:var(--acc);border-color:var(--acc)}
+.ck input:focus-visible+span{outline:2px solid var(--acc-line)}
+.ck input:disabled+span{opacity:.45;cursor:not-allowed}
+.ck.danger input:checked+span{background:var(--bad-wash);border-color:var(--bad)}
+.ck.danger input:checked+span::before{background:var(--bad);border-color:var(--bad)}
+.hint{font-size:12px;color:var(--ink-3);margin-top:6px}
+.found{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
+.found .tag{font-size:11.5px;padding:2px 7px;border-radius:5px;background:var(--good-wash);border:1px solid var(--good-line);color:var(--good)}
+.found .tag.m{background:var(--surface-2);border-color:var(--rule);color:var(--ink-3)}
+
+/* plan */
+.plan-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.plan-head h2{margin:0;font:700 17px/1.2 var(--cond);flex:1;min-width:180px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;box-shadow:var(--shadow)}
+.tile .k{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.tile .v{font:600 22px/1.15 var(--mono);margin-top:3px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:13px;color:var(--ink-3);font-weight:500}
+.tile .s{font-size:12px;color:var(--ink-2);margin-top:2px}
+.tile.bad{border-color:var(--bad-line);background:var(--bad-wash)} .tile.bad .v{color:var(--bad)}
+.tile.warn{border-color:var(--warn-line);background:var(--warn-wash)} .tile.warn .v{color:var(--warn)}
+.tile.good .v{color:var(--good)}
+.alert{border:1px solid var(--bad-line);background:var(--bad-wash);border-left:4px solid var(--bad);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.alert b.h{display:block;color:var(--bad);font-family:var(--cond);font-size:14px;letter-spacing:.3px;margin-bottom:3px}
+.alert.w{border-color:var(--warn-line);background:var(--warn-wash);border-left-color:var(--warn)}
+.alert.w b.h{color:var(--warn)}
+.sec{background:var(--surface);border:1px solid var(--rule);border-radius:10px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+.sec>header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.sec>header .L{width:34px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 15px/1 var(--cond);color:#fff;flex:0 0 auto;letter-spacing:.2px}
+.sec>header .L.sm{font-size:11.5px}
+.sec>header h3{margin:0;font:600 15px/1.25 var(--cond)}
+.sec>header p{margin:0;font-size:12px;color:var(--ink-3)}
+.sec.s .L{background:var(--c-s)} .sec.d .L{background:var(--c-d)} .sec.t .L{background:var(--c-t)} .sec.x .L{background:var(--c-x)} .sec.p .L{background:var(--c-p)} .sec.r .L{background:var(--c-r)} .sec.f .L{background:var(--c-f)}
+:root[data-theme="dark"] .sec>header .L{color:#0E1016}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sec>header .L{color:#0E1016}}
+.sec .bd{padding:6px 14px 12px}
+.sec h4{margin:12px 0 4px;font:600 12.5px/1.3 var(--cond);letter-spacing:.5px;text-transform:uppercase;color:var(--ink-2)}
+.verdict{margin:10px 0 4px;padding:9px 12px;border-radius:8px;background:var(--acc-wash);border:1px solid var(--acc-line);font-weight:500}
+.verdict.none{background:var(--surface-2);border-color:var(--rule)}
+.verdict.bad{background:var(--bad-wash);border-color:var(--bad-line)}
+.verdict.good{background:var(--good-wash);border-color:var(--good-line)}
+ul.it{list-style:none;margin:0;padding:0}
+ul.it li{display:flex;gap:9px;padding:6px 0;border-bottom:1px dashed var(--rule);align-items:flex-start}
+ul.it li:last-child{border-bottom:0}
+ul.it li .tx{flex:1;min-width:0}
+ul.it li .tx small{display:block;color:var(--ink-3);font-size:12px;margin-top:1px}
+ul.it li.flag .tx{color:var(--warn)}
+.cls{flex:0 0 auto;min-width:46px;text-align:center;font:600 10.5px/1 var(--mono);padding:4px 4px;border-radius:5px;margin-top:1px;border:1px solid;letter-spacing:.3px}
+.cls.NOW{color:#fff;background:var(--bad);border-color:var(--bad)}
+:root[data-theme="dark"] .cls.NOW{color:#0E1016}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cls.NOW{color:#0E1016}}
+.cls.DO{color:var(--good);background:var(--good-wash);border-color:var(--good-line)}
+.cls.CONS{color:var(--acc);background:var(--acc-wash);border-color:var(--acc-line)}
+.cls.MON{color:var(--warn);background:var(--warn-wash);border-color:var(--warn-line)}
+.cls.AVOID{color:var(--bad);background:var(--bad-wash);border-color:var(--bad-line)}
+.cls.dot{color:var(--ink-3);background:transparent;border-color:transparent}
+table.dose{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0}
+table.dose th,table.dose td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.dose th{font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+table.dose td.d{font-family:var(--mono);font-weight:600;font-size:12.5px}
+table.dose tr.pick td{background:var(--acc-wash)}
+table.dose td b.on{font:600 10px/1 var(--mono);color:var(--acc);border:1px solid var(--acc-line);border-radius:4px;padding:2px 4px;margin-left:4px;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+.brk{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.brk span{font:500 11.5px/1 var(--mono);padding:4px 6px;border-radius:5px;border:1px solid var(--rule);color:var(--ink-3)}
+.brk span.on{border-color:var(--acc);background:var(--acc-wash);color:var(--acc)}
+.legend{font-size:12px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 14px}
+.legend .cls{margin:0}
+.foot{font-size:12px;color:var(--ink-3);margin-top:14px;line-height:1.55}
+.muted{color:var(--ink-3)}
+details.lib{background:var(--surface);border:1px solid var(--rule);border-radius:10px;margin-bottom:8px;box-shadow:var(--shadow);overflow:hidden}
+details.lib>summary{cursor:pointer;padding:9px 14px;font:600 14px/1.3 var(--cond);display:flex;gap:10px;align-items:center;list-style:none}
+details.lib>summary::-webkit-details-marker{display:none}
+details.lib>summary::after{content:"+";margin-left:auto;font:600 16px/1 var(--mono);color:var(--ink-3)}
+details.lib[open]>summary::after{content:"–"}
+details.lib>summary .L{width:34px;height:24px;border-radius:6px;display:grid;place-items:center;font:700 11px/1 var(--cond);color:var(--c-x);border:1.5px solid var(--c-x);flex:0 0 auto}
+details.lib>summary small{font:400 12px/1.3 var(--sans);color:var(--ink-3)}
+details.lib .sec{border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none;margin:0}
+details.lib .sec>header{display:none}
+.libhead{font:700 15px/1.2 var(--cond);margin:22px 0 4px}
+.libsub{font-size:12px;color:var(--ink-3);margin:0 0 10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--ground);padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1;pointer-events:auto}
+.toast button{margin-left:10px;border:0;background:transparent;color:var(--acc-line);font:600 13px/1 var(--sans);text-decoration:underline;cursor:pointer;padding:4px 2px}
+.btn.new{border-color:var(--acc);color:var(--acc);font-weight:600}
+.btn.new:hover{background:var(--acc-wash)}
+.card>h2 .btn{margin-left:auto;text-transform:none;letter-spacing:0;font-family:var(--sans)}
+
+/* mobile */
+.mtabs{display:none}
+@media (max-width:980px){
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  body[data-view="plan"] .inputs{display:none}
+  body[data-view="inputs"] #out{display:none}
+  .mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--rule);box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+  .mtabs button{flex:1;min-height:46px;border:1px solid var(--rule-2);border-radius:10px;background:var(--surface);color:var(--ink-2);font:600 14px/1.2 var(--cond);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 6px}
+  .mtabs button small{font:500 11px/1.2 var(--mono);color:inherit;opacity:.85}
+  .mtabs button.on{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media (max-width:640px){
+  .top{padding:10px 16px;gap:8px}
+  .top h1{font-size:17px}
+  .top .sub{font-size:11.5px;line-height:1.4}
+  .top .sp{display:none}
+  .wrap{padding:12px 16px 24px;gap:12px}
+  input,select,textarea{font-size:16px!important}
+  .fld input,.fld select{padding:9px 10px}
+  .card .bd{padding:12px}
+  .grid{grid-template-columns:1fr 1fr}
+  .seg{display:flex;width:100%}
+  .seg label{flex:1 1 auto}
+  .seg span{padding:10px 10px;text-align:center;font-size:13.5px;height:100%;display:flex;align-items:center;justify-content:center}
+  .ck span{padding:8px 12px;font-size:13.5px}
+  .cks{gap:7px}
+  .btn{min-height:40px;padding:8px 12px}
+  .btn.sm{min-height:36px;padding:6px 10px}
+  .plan-head h2{flex-basis:100%}
+  .plan-head .btn{flex:1}
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .tile{padding:9px 10px}
+  .tile .v{font-size:19px}
+  .legend{font-size:11.5px;gap:6px 8px}
+  .sec>header{padding:10px 12px}
+  .sec .bd{padding:4px 12px 10px}
+  ul.it li{gap:8px;padding:8px 0}
+  .cls{min-width:40px;padding:4px 2px;font-size:10px}
+  .verdict{padding:9px 10px}
+  .alert{padding:10px}
+  table.dose thead{display:none}
+  table.dose,table.dose tbody{display:block}
+  table.dose tr{display:grid;grid-template-columns:1fr;gap:2px;padding:8px 0;border-bottom:1px solid var(--rule)}
+  table.dose td{border:0;padding:0}
+  table.dose td:first-child{font-weight:600}
+  table.dose td:last-child{font-size:12.5px;color:var(--ink-2)}
+  .brk span{font-size:11px}
+}
+@media print{
+  .mtabs{display:none!important}
+  .top .seg-theme,.top .btn,.inputs,.plan-head .btn,.toast,#lib{display:none!important}
+  .wrap{display:block;padding:0}
+  body{background:#fff}
+  .sec,.tile{box-shadow:none;break-inside:avoid}
+}
+
+/* ---------- SSc skin map ---------- */
+.jtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.jtools .seg span{padding:5px 10px}
+.smap{position:relative;border:1px solid var(--rule);border-radius:9px;background:var(--surface-2);padding:6px 4px 2px}
+.smap svg{display:block;width:100%;height:auto;max-height:600px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sil{fill:var(--surface);stroke:var(--rule-2);stroke-width:1.4}
+.rg{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.2;cursor:pointer;transition:fill .12s}
+.rg:hover{stroke:var(--acc);stroke-width:2.2}
+.rg:focus{outline:none}
+.rg:focus-visible{stroke:var(--acc);stroke-width:2.8}
+.rg.s1{fill:var(--warn-wash);stroke:var(--warn)}
+.rg.s2{fill:var(--warn);stroke:var(--warn)}
+.rg.s3{fill:var(--bad);stroke:var(--bad)}
+.rl{font:600 13px/1 var(--mono);fill:var(--ink-3);pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.rl.s1{fill:var(--warn)}
+.rl.s2,.rl.s3{fill:#fff}
+:root[data-theme="dark"] .rl.s2,:root[data-theme="dark"] .rl.s3{fill:#0E1016}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rl.s2,:root:not([data-theme="light"]) .rl.s3{fill:#0E1016}}
+.fl{stroke:var(--ink-3);stroke-width:.9;opacity:.45;pointer-events:none}
+.svlbl{font:700 12px/1 var(--cond);fill:var(--ink-2);text-anchor:middle}
+.svlbl.sm{font:600 10px/1 var(--mono);fill:var(--ink-3)}
+.prox{stroke-dasharray:3 2}
+.jtip{position:absolute;pointer-events:none;background:var(--ink);color:var(--ground);font:500 11.5px/1.2 var(--sans);padding:4px 7px;border-radius:5px;opacity:0;transition:opacity .1s;white-space:nowrap;transform:translate(-50%,-130%)}
+.jtip.on{opacity:1}
+.jleg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--ink-3);margin:8px 0 2px;align-items:center}
+.jleg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-3px;margin-right:5px;border:1.4px solid var(--ink-3);background:var(--surface)}
+.jleg i.s1{background:var(--warn-wash);border-color:var(--warn)} .jleg i.s2{background:var(--warn);border-color:var(--warn)} .jleg i.s3{background:var(--bad);border-color:var(--bad)}
+.jleg i.px{border-style:dashed}
+.jcount{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.jcount div{background:var(--surface);border:1px solid var(--rule);border-radius:7px;padding:5px 7px;text-align:center}
+.jcount b{display:block;font:600 18px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.jcount small{font-size:10.5px;color:var(--ink-3);letter-spacing:.3px;text-transform:uppercase;font-weight:600}
+.jlist{font-size:12px;color:var(--ink-2);margin-top:6px;line-height:1.5}
+.jlist b{color:var(--ink-3);font-weight:600}
+.minimap{float:right;width:min(200px,38%);margin:4px 0 8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--surface-2);padding:4px}
+.minimap svg{display:block;width:100%;height:auto}
+.minimap .rg{cursor:default;pointer-events:none}
+.sec.a .L{background:var(--c-d)} .sec.m .L{background:var(--c-x)} .sec.n .L{background:var(--c-t)} .sec.k .L{background:var(--c-s)} .sec.v .L{background:var(--c-p)} .sec.c .L{background:var(--c-f)} .sec.q .L{background:var(--c-r)}
+@media (max-width:640px){
+  .jtools .seg{width:auto;display:inline-flex}
+  .jtools .seg span{padding:8px 11px}
+  .minimap{float:none;width:100%;max-width:240px;margin:6px auto 10px}
+}
+@media print{ .minimap{width:170px} }
+
+/* ---------- block category colours: activity = blue, treatment/dosing = green, monitoring = orange ---------- */
+:root{--cb:#2459B8;--cb-wash:#EAF1FC;--cb-line:#B9CDEE;--cg:#0B7045;--cg-wash:#E6F3EB;--cg-line:#B3D8C2;--co:#B4520C;--co-wash:#FDF0E5;--co-line:#EFC7A6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cb:#7EA8F2;--cb-wash:#15233B;--cb-line:#2A4470;--cg:#4CC98A;--cg-wash:#11291D;--cg-line:#24503A;--co:#F29A5C;--co-wash:#33210F;--co-line:#5E3A1A}}
+:root[data-theme="dark"]{--cb:#7EA8F2;--cb-wash:#15233B;--cb-line:#2A4470;--cg:#4CC98A;--cg-wash:#11291D;--cg-line:#24503A;--co:#F29A5C;--co-wash:#33210F;--co-line:#5E3A1A}
+.sec.cat-b{border-color:var(--cb-line);border-left:4px solid var(--cb)}
+.sec.cat-b>header{background:var(--cb-wash);border-bottom-color:var(--cb-line)}
+.sec.cat-b>header h3{color:var(--cb)}
+.sec.cat-b .L{background:var(--cb)}
+.sec.cat-g{border-color:var(--cg-line);border-left:4px solid var(--cg)}
+.sec.cat-g>header{background:var(--cg-wash);border-bottom-color:var(--cg-line)}
+.sec.cat-g>header h3{color:var(--cg)}
+.sec.cat-g .L{background:var(--cg)}
+.sec.cat-o{border-color:var(--co-line);border-left:4px solid var(--co)}
+.sec.cat-o>header{background:var(--co-wash);border-bottom-color:var(--co-line)}
+.sec.cat-o>header h3{color:var(--co)}
+.sec.cat-o .L{background:var(--co)}
+@media print{.sec.cat-b>header,.sec.cat-g>header,.sec.cat-o>header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<style id="zth-style">
+.zth{width:32px;height:32px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:999px;border:1px solid var(--rule-2,#c9ced8);background:var(--surface,#fff);color:var(--ink-2,#4b5164);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;vertical-align:middle;transition:background .15s,color .15s}
+.zth:hover{background:var(--surface-2,#eef1f6);color:var(--ink,#141722)}
+.zth:focus-visible{outline:2px solid var(--acc,#33478c);outline-offset:2px}
+.zth svg{width:16px;height:16px;display:block}
+.zth-hidden{display:none!important}
+@media print{.zth{display:none!important}}
+</style>
+<style id="zcl-style">
+.zcl-ver{display:inline-block;border:1px solid var(--rule-2,#b9bfce);background:var(--surface-2,#e7eaf1);color:var(--ink-3,#787f93);font:600 11px/1 var(--mono,ui-monospace,Menlo,monospace);padding:4px 8px;border-radius:999px;cursor:pointer;margin-left:8px;vertical-align:3px;letter-spacing:0;text-transform:none;white-space:nowrap}
+.zcl-ver:hover{color:var(--acc,#33478c);border-color:var(--acc,#33478c)}
+.zcl-modal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,12,20,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
+.zcl-modal[hidden]{display:none}
+.zcl-sheet{background:var(--ground,#eff1f5);color:var(--ink,#141722);border:1px solid var(--rule,#d6dae4);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);width:100%;max-width:620px;margin:auto 0;font:14px/1.5 var(--sans,-apple-system,"Segoe UI",sans-serif);text-align:left}
+.zcl-sheet>header{position:sticky;top:0;background:var(--surface,#fff);border-bottom:1px solid var(--rule,#d6dae4);border-radius:14px 14px 0 0;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.zcl-sheet h2{margin:0;font:700 18px/1.2 var(--cond,var(--sans,sans-serif));flex:1;color:var(--ink,#141722)}
+.zcl-sheet h2 small{display:block;font:400 12px/1.4 var(--sans,sans-serif);color:var(--ink-3,#787f93);margin-top:2px}
+.zcl-x{border:1px solid var(--rule-2,#b9bfce);background:var(--surface,#fff);border-radius:8px;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer;color:var(--ink-2,#4b5164)}
+.zcl-bd{padding:14px 16px 18px}
+.zcl-item{background:var(--surface,#fff);border:1px solid var(--rule,#d6dae4);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.zcl-item h3{margin:0;font:700 15px/1.2 var(--mono,ui-monospace,monospace);display:flex;justify-content:space-between;gap:10px;color:var(--ink,#141722)}
+.zcl-item h3 span{font:500 12px/1.2 var(--sans,sans-serif);color:var(--ink-3,#787f93)}
+.zcl-item h5{margin:8px 0 2px;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-3,#787f93)}
+.zcl-item ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink,#141722)}
+@media (max-width:640px){.zcl-modal{padding:0}.zcl-sheet{border-radius:0;min-height:100%;max-width:none;border:0}.zcl-sheet>header{border-radius:0;padding:10px 12px}.zcl-bd{padding:12px}}
+@media print{.zcl-ver,.zcl-modal{display:none!important}}
+</style>
+<style id="zfold-style">
+.zf-head{cursor:pointer;position:relative;padding-right:38px!important;-webkit-tap-highlight-color:transparent;user-select:none}
+.zf-head::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;margin-top:-7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.55;transform:rotate(45deg);transition:transform .15s}
+[data-zf="closed"]>.zf-head::after,[data-zf="closed"]>.zf-keep .zf-head::after,[data-zf="closed"]>.zf-keep.zf-head::after{transform:rotate(-45deg);margin-top:-5px}
+.zf-head:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.zf-head:hover::after{opacity:1}
+@media screen{
+  [data-zf="closed"]>*:not(.zf-keep){display:none!important}
+  [data-zf="closed"]>.zf-keep{border-bottom-color:transparent!important;margin-bottom:0!important}
+  [data-zf="closed"]{align-self:start!important;height:auto!important;min-height:0!important}
+}
+.zf-all{border:1px solid currentColor;background:transparent;color:inherit;opacity:.75;border-radius:999px;padding:5px 11px;font:500 12px/1.2 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.zf-all:hover{opacity:1}
+@media print{.zf-all{display:none!important}.zf-head::after{display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>SSc Care Planner</h1>
+    <div class="sub">Tap skin areas for the modified Rodnan skin score → subset, ACR/EULAR 2013 classification, EUSTAR activity, organ screen (ILD · PAH · renal crisis · digital ulcers · GI) and immunosuppressant / vasodilator dose adjustment · EULAR 2023 · ACR 2023 SARD-ILD · ESC/ERS 2022 PH</div>
+  </div>
+  <div class="sp"></div>
+  <button type="button" class="btn new" data-new>+ New case</button>
+  <div class="seg-theme" role="group" aria-label="Theme">
+    <button data-theme-set="light">Light</button><button data-theme-set="auto" class="on">Auto</button><button data-theme-set="dark">Dark</button>
+  </div>
+</div>
+
+<div class="wrap">
+<form class="inputs" id="f" autocomplete="off" onsubmit="return false">
+
+  <section class="card">
+    <h2><span class="n">01</span> History <button type="button" class="btn sm new" data-new>Clear · new case</button></h2>
+    <div class="bd">
+      <textarea id="hx" placeholder="Paste or type the history, e.g. &quot;42F diffuse SSc, first non-Raynaud symptom 14 months ago. Skin: fingers 3, hands 2, forearms 2, upper arms 2, chest 1. Anti-Scl-70 positive. HRCT NSIP 15%. FVC 76%, DLCO 58%. CRP 14. BP 118/72. Cr 0.6. Wt 55 kg, ht 160 cm.&quot;"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn pri" id="parseBtn">Auto-fill from history</button>
+        <span class="muted" style="font-size:12px">Examples:</span>
+        <button type="button" class="btn sm" data-ex="0">Early dcSSc + ILD</button>
+        <button type="button" class="btn sm" data-ex="1">lcSSc · PAH?</button>
+        <button type="button" class="btn sm" data-ex="2">Renal crisis</button>
+        <button type="button" class="btn sm" data-ex="3">Digital ischaemia</button>
+        <button type="button" class="btn sm" data-ex="4">ILD progressing on MMF</button>
+        <button type="button" class="btn sm" data-ex="5">GI + malnutrition</button>
+      </div>
+      <div class="found" id="found"></div>
+      <div class="hint">Auto-fill reads labs, antibodies, drugs and skin scores written like “fingers 3, hands 2, R forearm 1”. Check the skin map and boxes below — they drive the plan.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">02</span> Skin — modified Rodnan score <button type="button" class="btn sm" id="sClear">Clear skin</button></h2>
+    <div class="bd">
+      <div class="jtools">
+        <div class="seg" role="group" aria-label="Tap action">
+          <label><input type="radio" name="smode" value="cycle" checked><span>Tap: cycle</span></label>
+          <label><input type="radio" name="smode" value="0"><span>0</span></label>
+          <label><input type="radio" name="smode" value="1"><span>1</span></label>
+          <label><input type="radio" name="smode" value="2"><span>2</span></label>
+          <label><input type="radio" name="smode" value="3"><span>3</span></label>
+        </div>
+      </div>
+      <div class="smap" id="smap"><div class="jtip" id="jtip"></div></div>
+      <div class="jleg">
+        <span><i></i>0 normal</span><span><i class="s1"></i>1 mild</span><span><i class="s2"></i>2 moderate</span><span><i class="s3"></i>3 severe (can't pinch)</span><span><i class="px"></i>proximal / trunk → diffuse</span>
+      </div>
+      <div class="hint" style="margin-top:2px">17 areas, each 0–3 by skin pinch (max 51). Cycle: 0 → 1 → 2 → 3 → 0, or pick a score and paint. Patient's right on your left.</div>
+      <div class="jcount" id="scount"></div>
+      <div class="jlist" id="slist"></div>
+      <div class="grid" style="margin-top:10px">
+        <label class="fld"><span>Previous mRSS</span><input id="prevM" type="number" min="0" max="51" inputmode="numeric"></label>
+        <label class="fld"><span>…how many months ago</span><input id="prevMo" type="number" min="1" max="120" inputmode="numeric"></label>
+        <label class="fld"><span>Disease duration (y, 1st non-Raynaud sx)</span><input id="durY" type="number" min="0" max="60" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>Subset</span><select id="subset"><option value="auto">Auto from skin map</option><option value="lc">Limited cutaneous</option><option value="dc">Diffuse cutaneous</option><option value="sine">SSc sine scleroderma</option></select></label>
+      </div>
+      <div class="lbl">Skin, fingers &amp; vascular</div>
+      <div class="cks">
+        <label class="ck"><input type="checkbox" id="raynaud"><span>Raynaud</span></label>
+        <label class="ck"><input type="checkbox" id="puffy"><span>Puffy fingers</span></label>
+        <label class="ck"><input type="checkbox" id="sclerodact"><span>Sclerodactyly</span></label>
+        <label class="ck"><input type="checkbox" id="proxMCP"><span>Finger skin thickening proximal to MCPs (both hands)</span></label>
+        <label class="ck"><input type="checkbox" id="telang"><span>Telangiectasia</span></label>
+        <label class="ck"><input type="checkbox" id="nfc"><span>Abnormal nailfold capillaries</span></label>
+        <label class="ck"><input type="checkbox" id="pits"><span>Pitting scars</span></label>
+        <label class="ck"><input type="checkbox" id="dskin"><span>Patient-reported skin worsening (last month)</span></label>
+        <label class="ck"><input type="checkbox" id="itch"><span>Pruritus</span></label>
+        <label class="ck danger"><input type="checkbox" id="tfr"><span>Tendon friction rubs</span></label>
+        <label class="ck"><input type="checkbox" id="calc"><span>Calcinosis</span></label>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <label class="fld"><span>Active digital ulcers (n)</span><input id="du" type="number" min="0" max="20" inputmode="numeric"></label>
+        <label class="fld"><span>Raynaud attacks / day</span><input id="rpd" type="number" min="0" max="50" inputmode="numeric"></label>
+      </div>
+      <div class="cks" style="margin-top:8px">
+        <label class="ck"><input type="checkbox" id="duRec"><span>Recurrent DU (≥2 episodes / new DU on therapy)</span></label>
+        <label class="ck danger"><input type="checkbox" id="cdi"><span>Critical digital ischaemia</span></label>
+        <label class="ck danger"><input type="checkbox" id="gangrene"><span>Gangrene</span></label>
+        <label class="ck danger"><input type="checkbox" id="duInf"><span>Infected ulcer / osteomyelitis</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">03</span> Lung &amp; heart</h2>
+    <div class="bd">
+      <div class="cks">
+        <label class="ck"><input type="checkbox" id="ild"><span>ILD on HRCT</span></label>
+        <label class="ck"><input type="checkbox" id="dysp"><span>Exertional dyspnoea</span></label>
+        <label class="ck"><input type="checkbox" id="cough"><span>Cough</span></label>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <label class="fld"><span>HRCT extent (%)</span><input id="ext" type="number" min="0" max="100" inputmode="numeric"></label>
+        <label class="fld"><span>FVC (% pred)</span><input id="fvc" type="number" min="10" max="160" inputmode="numeric"></label>
+        <label class="fld"><span>DLCO (% pred)</span><input id="dlco" type="number" min="5" max="160" inputmode="numeric"></label>
+        <label class="fld"><span>FVC fall / 12 mo (% pred)</span><input id="dfvc" type="number" min="-30" max="60" step="0.5" inputmode="decimal"></label>
+        <label class="fld"><span>DLCO fall / 12 mo (% pred)</span><input id="ddlco" type="number" min="-30" max="60" step="0.5" inputmode="decimal"></label>
+        <label class="fld"><span>SpO₂ at rest (%)</span><input id="spo2" type="number" min="50" max="100" inputmode="numeric"></label>
+      </div>
+      <div class="lbl">Pulmonary hypertension</div>
+      <div class="grid">
+        <label class="fld"><span>Echo TR velocity (m/s)</span><input id="trv" type="number" min="1" max="6" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>NT-proBNP (pg/mL)</span><input id="bnp" type="number" min="0" max="50000" inputmode="numeric"></label>
+        <label class="fld"><span>6MWD (m)</span><input id="smwd" type="number" min="0" max="900" inputmode="numeric"></label>
+        <label class="fld"><span>WHO FC</span><select id="fc"><option value="">—</option><option value="1">I</option><option value="2">II</option><option value="3">III</option><option value="4">IV</option></select></label>
+        <label class="fld"><span>RHC mPAP (mmHg)</span><input id="mpap" type="number" min="5" max="100" inputmode="numeric"></label>
+        <label class="fld"><span>RHC PAWP (mmHg)</span><input id="pawp" type="number" min="1" max="50" inputmode="numeric"></label>
+        <label class="fld"><span>RHC PVR (WU)</span><input id="pvr" type="number" min="0" max="30" step="0.1" inputmode="decimal"></label>
+      </div>
+      <div class="lbl">Cardiac</div>
+      <div class="cks">
+        <label class="ck danger"><input type="checkbox" id="myocard"><span>Myocarditis / troponin ↑</span></label>
+        <label class="ck"><input type="checkbox" id="arrhy"><span>Arrhythmia / conduction block</span></label>
+        <label class="ck"><input type="checkbox" id="peric"><span>Pericardial effusion</span></label>
+        <label class="ck"><input type="checkbox" id="lvdys"><span>LV dysfunction (EF &lt;50%)</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">04</span> Kidney, GI &amp; musculoskeletal</h2>
+    <div class="bd">
+      <div class="grid">
+        <label class="fld"><span>SBP (mmHg)</span><input id="sbp" type="number" min="50" max="300" inputmode="numeric"></label>
+        <label class="fld"><span>DBP (mmHg)</span><input id="dbp" type="number" min="20" max="200" inputmode="numeric"></label>
+        <label class="fld"><span>Baseline creatinine</span><input id="cr0" type="number" min="0.1" step="0.01" inputmode="decimal"></label>
+      </div>
+      <div class="lbl">Renal crisis features</div>
+      <div class="cks">
+        <label class="ck danger"><input type="checkbox" id="newHT"><span>New hypertension</span></label>
+        <label class="ck danger"><input type="checkbox" id="maha"><span>MAHA / schistocytes</span></label>
+        <label class="ck danger"><input type="checkbox" id="htEnc"><span>Headache / visual change / seizure</span></label>
+        <label class="ck danger"><input type="checkbox" id="pedema"><span>Pulmonary oedema</span></label>
+      </div>
+      <div class="lbl">Gastrointestinal</div>
+      <div class="cks">
+        <label class="ck"><input type="checkbox" id="gerd"><span>Reflux / heartburn</span></label>
+        <label class="ck"><input type="checkbox" id="dysph"><span>Dysphagia</span></label>
+        <label class="ck"><input type="checkbox" id="satiety"><span>Early satiety / nausea (gastroparesis)</span></label>
+        <label class="ck"><input type="checkbox" id="sibo"><span>Bloating + diarrhoea (SIBO)</span></label>
+        <label class="ck"><input type="checkbox" id="constip"><span>Constipation / pseudo-obstruction</span></label>
+        <label class="ck"><input type="checkbox" id="fi"><span>Faecal incontinence</span></label>
+        <label class="ck"><input type="checkbox" id="gave"><span>GAVE / iron-deficiency anaemia</span></label>
+        <label class="ck danger"><input type="checkbox" id="malnut"><span>Weight loss &gt;5% / malnutrition</span></label>
+      </div>
+      <div class="lbl">Musculoskeletal</div>
+      <div class="cks">
+        <label class="ck"><input type="checkbox" id="arth"><span>Inflammatory arthritis</span></label>
+        <label class="ck"><input type="checkbox" id="myos"><span>Myositis (weakness, CK ↑)</span></label>
+        <label class="ck"><input type="checkbox" id="contr"><span>Joint contractures</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">05</span> Patient, labs &amp; serology</h2>
+    <div class="bd">
+      <div class="grid">
+        <label class="fld"><span>Age (y)</span><input id="age" type="number" min="12" max="110" inputmode="numeric"></label>
+        <div class="fld"><span>Sex</span>
+          <div class="seg"><label><input type="radio" name="sex" value="F" checked><span>F</span></label><label><input type="radio" name="sex" value="M"><span>M</span></label></div>
+        </div>
+        <label class="fld"><span>Weight (kg)</span><input id="wt" type="number" min="20" max="250" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>Height (cm)</span><input id="ht" type="number" min="100" max="230" inputmode="numeric"></label>
+        <div class="fld"><span>Creatinine</span>
+          <div class="dual"><input id="cr" type="number" min="0.1" step="0.01" inputmode="decimal"><select id="crUnit"><option value="mg">mg/dL</option><option value="umol">µmol/L</option></select></div>
+        </div>
+        <label class="fld"><span>Hb (g/dL)</span><input id="hb" type="number" min="2" max="20" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>WBC (×10³/µL)</span><input id="wbc" type="number" min="0" max="100" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>ANC (×10³/µL)</span><input id="anc" type="number" min="0" max="60" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>Platelets (×10³/µL)</span><input id="plt" type="number" min="0" max="1500" inputmode="numeric"></label>
+        <label class="fld"><span>ALT (U/L)</span><input id="alt" type="number" min="0" max="5000" inputmode="numeric"></label>
+        <label class="fld"><span>ALT ULN</span><input id="altUln" type="number" min="10" max="100" value="40" inputmode="numeric"></label>
+        <label class="fld"><span>CRP (mg/L)</span><input id="crp" type="number" min="0" max="400" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>CK (U/L)</span><input id="ck" type="number" min="0" max="50000" inputmode="numeric"></label>
+        <label class="fld"><span>LDH (U/L)</span><input id="ldh" type="number" min="0" max="10000" inputmode="numeric"></label>
+        <label class="fld"><span>UPCR (g/g)</span><input id="upcr" type="number" min="0" max="30" step="0.01" inputmode="decimal"></label>
+        <label class="fld"><span>QTc (ms)</span><input id="qtc" type="number" min="300" max="700" inputmode="numeric"></label>
+      </div>
+      <div class="lbl">Autoantibodies</div>
+      <div class="cks">
+        <label class="ck"><input type="checkbox" id="ana"><span>ANA</span></label>
+        <label class="ck"><input type="checkbox" id="aca"><span>Anti-centromere</span></label>
+        <label class="ck"><input type="checkbox" id="scl70"><span>Anti-Scl-70 (topo I)</span></label>
+        <label class="ck"><input type="checkbox" id="rnap"><span>Anti-RNA pol III</span></label>
+        <label class="ck"><input type="checkbox" id="u3"><span>Anti-U3RNP (fibrillarin)</span></label>
+        <label class="ck"><input type="checkbox" id="thto"><span>Anti-Th/To</span></label>
+        <label class="ck"><input type="checkbox" id="pmscl"><span>Anti-PM/Scl</span></label>
+        <label class="ck"><input type="checkbox" id="u1"><span>Anti-U1RNP</span></label>
+      </div>
+      <div class="lbl">Reproductive status</div>
+      <div class="grid" style="grid-template-columns:1fr">
+        <label class="fld"><select id="preg"><option value="none">Not pregnant, not planning / reliable contraception</option><option value="plan">Planning pregnancy</option><option value="preg">Pregnant</option><option value="bf">Breastfeeding</option></select></label>
+      </div>
+      <div class="lbl">Other</div>
+      <div class="cks">
+        <label class="ck"><input type="checkbox" id="smoke"><span>Current smoker</span></label>
+        <label class="ck danger"><input type="checkbox" id="hbsag"><span>HBsAg +</span></label>
+        <label class="ck"><input type="checkbox" id="antihbc"><span>anti-HBc +</span></label>
+        <label class="ck"><input type="checkbox" id="ltbi"><span>Latent TB</span></label>
+        <label class="ck danger"><input type="checkbox" id="infect"><span>Active serious infection</span></label>
+        <label class="ck"><input type="checkbox" id="liverDz"><span>Liver disease (Child-Pugh B/C)</span></label>
+        <label class="ck"><input type="checkbox" id="anticoag"><span>On anticoagulant</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">06</span> Current treatment</h2>
+    <div class="bd">
+      <div class="grid">
+        <label class="fld"><span>Mycophenolate MMF (g/day)</span><input id="mmf" type="number" min="0" max="3" step="0.25" inputmode="decimal"></label>
+        <label class="fld"><span>Methotrexate (mg/week)</span><input id="mtx" type="number" min="0" max="30" step="2.5" inputmode="decimal"></label>
+        <label class="fld"><span>Prednisolone (mg/day)</span><input id="pred" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label>
+        <label class="fld"><span>Months on current IS</span><input id="isMo" type="number" min="0" max="240" inputmode="numeric"></label>
+        <label class="fld"><span>Nintedanib (mg BID)</span><input id="nin" type="number" min="0" max="150" step="50" inputmode="numeric"></label>
+        <label class="fld"><span>Other immunotherapy</span><select id="bio"><option value="">None</option><option value="cyc">Cyclophosphamide IV</option><option value="rtx">Rituximab</option><option value="tcz">Tocilizumab</option></select></label>
+      </div>
+      <div class="lbl">Vasodilators &amp; organ drugs</div>
+      <div class="grid">
+        <div class="fld"><span>Calcium-channel blocker</span><div class="dual"><select id="ccb"><option value="">None</option><option value="nif">Nifedipine ER</option><option value="aml">Amlodipine</option></select><input id="ccbD" type="number" min="0" max="120" step="5" placeholder="mg/d" inputmode="numeric"></div></div>
+        <div class="fld"><span>PDE5 inhibitor</span><div class="dual"><select id="pde"><option value="">None</option><option value="sil">Sildenafil</option><option value="tad">Tadalafil</option></select><input id="pdeD" type="number" min="0" max="300" step="5" placeholder="mg/d" inputmode="numeric"></div></div>
+        <div class="fld"><span>Endothelin antagonist</span><div class="dual"><select id="era"><option value="">None</option><option value="bos">Bosentan</option><option value="amb">Ambrisentan</option><option value="mac">Macitentan</option></select><input id="eraD" type="number" min="0" max="300" step="5" placeholder="mg/d" inputmode="numeric"></div></div>
+        <div class="fld"><span>ACE inhibitor</span><div class="dual"><select id="acei"><option value="">None</option><option value="cap">Captopril</option><option value="ena">Enalapril</option><option value="ram">Ramipril</option></select><input id="aceiD" type="number" min="0" max="300" step="2.5" placeholder="mg/d" inputmode="numeric"></div></div>
+        <label class="fld"><span>PPI (omeprazole-eq mg/day)</span><input id="ppi" type="number" min="0" max="160" step="10" inputmode="numeric"></label>
+        <label class="fld"><span>Domperidone (mg/day)</span><input id="domp" type="number" min="0" max="60" step="10" inputmode="numeric"></label>
+      </div>
+      <div class="cks" style="margin-top:8px">
+        <label class="ck"><input type="checkbox" id="ilo"><span>IV iloprost / prostanoid</span></label>
+        <label class="ck"><input type="checkbox" id="asa"><span>Low-dose aspirin</span></label>
+        <label class="ck"><input type="checkbox" id="mmfGI"><span>MMF GI intolerance</span></label>
+        <label class="ck"><input type="checkbox" id="fMMF"><span>MMF failed / not tolerated before</span></label>
+      </div>
+    </div>
+  </section>
+
+  <div class="row" style="margin-bottom:24px"><button type="button" class="btn new" data-new>Clear all details — start new case</button></div>
+</form>
+
+<main id="out" aria-live="polite">
+  <div class="plan-head">
+    <h2>Systemic sclerosis management plan</h2>
+    <button type="button" class="btn new" data-new>+ New case</button>
+    <button type="button" class="btn" id="copyBtn">Copy plan as text</button>
+    <button type="button" class="btn" onclick="window.print()">Print</button>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="legend">Action:
+    <span class="cls NOW">NOW</span>urgent / today
+    <span class="cls DO">DO</span>recommended
+    <span class="cls CONS">CONS</span>consider
+    <span class="cls MON">MON</span>monitor
+    <span class="cls AVOID">AVOID</span>avoid / stop
+  </div>
+  <div id="plan"></div>
+  <div class="foot">
+    Based on the 2023 EULAR SSc recommendations (Del Galdo F et al., <i>Ann Rheum Dis</i> 2025;84:29–40), ACR/CHEST 2023 guideline for ILD in systemic autoimmune rheumatic diseases, 2022 ESC/ERS pulmonary hypertension guidelines (incl. DETECT screening and the 3-/4-strata risk tools), 2013 ACR/EULAR classification criteria, the revised EUSTAR activity index (Valentini 2017), the modified Rodnan skin score (Khanna 2017 standardisation) with progressive-skin definition ≥5 units and ≥25% within ~12 months, and the 2022 BSR SSc guideline and SRC literature (Steen; Butler 2023). eGFR by CKD-EPI 2021; BSA by Mosteller.
+    <br>Teaching and decision-support aid. Doses are typical adult ranges — check local formulary, labelling, renal/hepatic function and the individual patient. Renal crisis, PAH, critical ischaemia and rapidly progressive ILD need specialist co-management.
+  </div>
+</main>
+</div>
+<nav class="mtabs" aria-label="View">
+  <button type="button" data-view="inputs">Inputs<small id="mJ">skin &amp; organs</small></button>
+  <button type="button" data-view="plan">Plan<small id="mSum">—</small></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* =========================================================
+   mRSS BODY MAP — 17 areas, patient's R on viewer's left
+   ========================================================= */
+const W=360;
+const mir=d=>d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g,(m,x,y)=>(W-+x)+','+y);
+const R=[]; const RI={};
+function addR(id,lab,d,lx,ly,prox){const o={id,lab,d,lx,ly,prox};R.push(o);RI[id]=o;}
+addR('face','Face',null,180,50,false);
+addR('chest','Anterior chest','M128,104 Q180,94 232,104 L228,190 L132,190 Z',180,148,true);
+addR('abd','Abdomen','M132,193 L228,193 L226,282 Q180,296 134,282 Z',180,240,true);
+const LIMBS=[
+  ['uarm','upper arm','M106,114 Q116,102 128,106 L128,196 L104,198 Z',116,152,true],
+  ['farm','forearm','M104,202 L128,200 L122,288 L98,288 Z',113,246,false],
+  ['hand','hand','M97,292 L123,292 L122,326 L94,326 Z',109,309,false],
+  ['fing','fingers','M94,330 L122,330 L121,352 Q120,374 112,376 L104,376 Q94,374 92,352 Z',107,354,false],
+  ['thigh','thigh','M136,286 Q158,295 177,295 L174,408 L144,408 Z',158,350,true],
+  ['leg','lower leg','M144,412 L174,412 L170,528 L150,528 Z',160,470,false],
+  ['foot','foot','M149,532 L171,532 L174,560 Q160,572 138,566 Q142,548 149,532 Z',157,553,false]];
+[['R',false],['L',true]].forEach(([s,m])=>LIMBS.forEach(([k,n,d,lx,ly,p])=>addR(s+'_'+k,(s==='R'?'R ':'L ')+n,m?mir(d):d,m?W-lx:lx,ly,p)));
+const ST={};R.forEach(r=>ST[r.id]=0);
+
+function buildSVG(){
+  let s=`<svg viewBox="0 0 360 600" xmlns="http://www.w3.org/2000/svg" aria-label="Skin score body map">`;
+  s+=`<rect x="168" y="80" width="24" height="22" rx="6" class="sil"/>`;
+  s+=`<text x="96" y="40" class="svlbl">R</text><text x="264" y="40" class="svlbl">L</text>`;
+  R.forEach(r=>{
+    const a=`class="rg${r.prox?' prox':''}" data-r="${r.id}" tabindex="0" role="button" aria-label="${esc(r.lab)}"`;
+    s+=r.d?`<path d="${r.d}" ${a}><title>${esc(r.lab)}</title></path>`:`<ellipse cx="180" cy="52" rx="26" ry="31" ${a}><title>${esc(r.lab)}</title></ellipse>`;
+  });
+  // finger separation lines (decor)
+  [[100,334,99,368],[107,334,106,372],[114,334,114,370]].forEach(([x1,y1,x2,y2])=>{s+=`<line class="fl" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="fl" x1="${W-x1}" y1="${y1}" x2="${W-x2}" y2="${y2}"/>`;});
+  R.forEach(r=>{s+=`<text class="rl" data-l="${r.id}" x="${r.lx}" y="${r.ly}">0</text>`;});
+  s+=`<text x="180" y="592" class="svlbl sm">facing the patient</text></svg>`;
+  return s;
+}
+$('smap').insertAdjacentHTML('beforeend',buildSVG());
+const svg=$('smap').querySelector('svg');
+const rad=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:'';};
+function paintR(id){
+  const v=ST[id];
+  svg.querySelectorAll(`[data-r="${id}"]`).forEach(e=>{e.classList.remove('s1','s2','s3');if(v)e.classList.add('s'+v);e.querySelector('title').textContent=RI[id].lab+' — '+v;});
+  svg.querySelectorAll(`[data-l="${id}"]`).forEach(e=>{e.textContent=v;e.classList.remove('s1','s2','s3');if(v)e.classList.add('s'+v);});
+}
+function setR(id,v){if(!RI[id])return;ST[id]=Math.max(0,Math.min(3,v|0));paintR(id);}
+function clearSkin(){R.forEach(r=>setR(r.id,0));}
+const tip=$('jtip');
+function showTip(id,el){el=el||svg.querySelector(`[data-r="${id}"]`);const r=el.getBoundingClientRect(),w=$('smap').getBoundingClientRect();tip.textContent=RI[id].lab+' · '+ST[id];tip.style.left=(r.left+r.width/2-w.left)+'px';tip.style.top=(r.top-w.top)+'px';tip.classList.add('on');clearTimeout(showTip.t);showTip.t=setTimeout(()=>tip.classList.remove('on'),1400);}
+function tapR(id){const m=rad('smode');setR(id,m==='cycle'?(ST[id]+1)%4:+m);render();showTip(id);}
+svg.addEventListener('click',e=>{const c=e.target.closest('[data-r]');if(c)tapR(c.dataset.r);});
+svg.addEventListener('keydown',e=>{const c=e.target.closest('[data-r]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapR(c.dataset.r);}});
+svg.addEventListener('mouseover',e=>{const c=e.target.closest('[data-r]');if(c)showTip(c.dataset.r,c);});
+$('sClear').addEventListener('click',()=>{clearSkin();render();});
+
+/* ---------- helpers ---------- */
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+const has=v=>isFinite(v);
+const chk=id=>$(id).checked;
+const r1=v=>Math.round(v*10)/10;
+const fmt=(v,d)=>has(v)?(d===0?Math.round(v):d===2?(Math.round(v*100)/100).toFixed(2):r1(v)):'—';
+function li(cls,html,small){return `<li><span class="cls ${cls||'dot'}">${cls||'•'}</span><div class="tx">${html}${small?`<small>${small}</small>`:''}</div></li>`;}
+const SEC_CAT=t=>/monitor|follow-up/i.test(t)?'cat-o':/activity|assessment|classification/i.test(t)?'cat-b':/treatment|dose adjustment|immunomodulation|b\/tsDMARD|urate-lowering|acute flare|\((?:OPD|IPD)\) plan|inpatient plan/i.test(t)?'cat-g':'';
+function sec(k,L,title,sub,body){return `<section class="sec ${k} ${SEC_CAT(title)}"><header><span class="L${L.length>2?' sm':''}">${L}</span><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div></header><div class="bd">${body}</div></section>`;}
+function tile(k,v,s,cls){return `<div class="tile ${cls||''}"><div class="k">${k}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;}
+function ckdepi(cr,age,sex){const F=sex==='F',k=F?0.7:0.9,a=F?-0.241:-0.302;return 142*Math.pow(Math.min(cr/k,1),a)*Math.pow(Math.max(cr/k,1),-1.2)*Math.pow(0.9938,age)*(F?1.012:1);}
+
+/* ---------- calculation ---------- */
+function calc(){
+  const S={};
+  S.mrss=R.reduce((a,r)=>a+ST[r.id],0);
+  S.proxInv=R.some(r=>r.prox&&ST[r.id]>0);
+  S.anySkin=S.mrss>0;
+  const sub=$('subset').value;
+  S.subset=sub!=='auto'?sub:S.proxInv?'dc':S.anySkin?'lc':'';
+  S.prevM=num('prevM');S.prevMo=num('prevMo');S.dur=num('durY');
+  S.dM=has(S.prevM)?S.mrss-S.prevM:NaN;
+  S.progSkin=has(S.dM)&&S.dM>=5&&S.prevM>0&&S.dM/S.prevM>=0.25&&(!has(S.prevMo)||S.prevMo<=15);
+  S.regress=has(S.dM)&&S.dM<=-5;
+  S.early=has(S.dur)&&S.dur<5;
+  S.earlyDc=S.subset==='dc'&&(S.early||!has(S.dur));
+  ['du','rpd','ext','fvc','dlco','dfvc','ddlco','spo2','trv','bnp','smwd','mpap','pawp','pvr','sbp','dbp','cr0','hb','wbc','anc','plt','alt','crp','ck','ldh','upcr','qtc','age','wt','ht','mmf','mtx','pred','isMo','nin','ccbD','pdeD','eraD','aceiD','ppi','domp'].forEach(k=>S[k]=num(k));
+  ['mmf','mtx','pred','nin','ccbD','pdeD','eraD','aceiD','ppi','domp','du'].forEach(k=>{if(!has(S[k]))S[k]=0;});
+  if(has(S.plt)&&S.plt>2000)S.plt/=1000;
+  S.fc=+$('fc').value||0;S.sex=rad('sex');S.preg=$('preg').value;
+  S.bio=$('bio').value;S.ccb=$('ccb').value;S.pde=$('pde').value;S.era=$('era').value;S.acei=$('acei').value;
+  let cr=num('cr');if(has(cr)&&$('crUnit').value==='umol')cr/=88.4;S.cr=cr;
+  let cr0=S.cr0;if(has(cr0)&&$('crUnit').value==='umol')cr0/=88.4;S.cr0=cr0;
+  S.egfr=has(cr)&&has(S.age)?ckdepi(cr,S.age,S.sex):NaN;
+  S.bsa=has(S.wt)&&has(S.ht)?Math.sqrt(S.wt*S.ht/3600):NaN;
+  S.altx=has(S.alt)?S.alt/(num('altUln')||40):NaN;
+  // ACR/EULAR 2013
+  const bothHands=ST.R_hand>0&&ST.L_hand>0;
+  const prox=chk('proxMCP')||bothHands;
+  const finger=(chk('sclerodact')||ST.R_fing>0||ST.L_fing>0)?4:chk('puffy')?2:0;
+  const tip=chk('pits')?3:S.du>0||chk('duRec')?2:0;
+  const lungs=chk('ild')||S.phConfirmed?2:0;
+  const ab=chk('aca')||chk('scl70')||chk('rnap')?3:0;
+  S.acr={prox:prox?9:0,finger,tip,tel:chk('telang')?2:0,nfc:chk('nfc')?2:0,lungs,ray:chk('raynaud')?3:0,ab};
+  S.acrTot=prox?9+Object.entries(S.acr).filter(([k])=>k!=='prox').reduce((a,[,v])=>a+v,0):Object.values(S.acr).reduce((a,v)=>a+v,0);
+  // PH
+  S.ph=null;
+  if(has(S.mpap)){const pc=(!has(S.pawp)||S.pawp<=15),pv=!has(S.pvr)||S.pvr>2;
+    S.ph=S.mpap>20?(pc&&pv?'pre':!pc?'post':'unclass'):'none';}
+  S.phConfirmed=S.ph==='pre';
+  S.ildExt=chk('ild')&&((has(S.ext)&&S.ext>20)||(!has(S.ext)&&has(S.fvc)&&S.fvc<70));
+  S.ildProg=chk('ild')&&((has(S.dfvc)&&S.dfvc>=10)||(has(S.dfvc)&&S.dfvc>=5&&((has(S.ddlco)&&S.ddlco>=10)||chk('dysp'))));
+  S.ildSevere=chk('ild')&&((has(S.fvc)&&S.fvc<50)||(has(S.dlco)&&S.dlco<35)||(has(S.spo2)&&S.spo2<90));
+  S.group3=S.phConfirmed&&(S.ildExt||(has(S.fvc)&&S.fvc<70));
+  // PH screening triggers
+  S.phTrig=[];
+  if(has(S.trv)&&S.trv>2.8)S.phTrig.push(`TRV ${S.trv} m/s${S.trv>3.4?' (high probability)':''}`);
+  if(has(S.bnp)&&S.bnp>125)S.phTrig.push(`NT-proBNP ${S.bnp}`);
+  if(has(S.dlco)&&S.dlco<60&&(!has(S.fvc)||S.fvc/S.dlco>=1.6))S.phTrig.push(`DLCO ${S.dlco}%${has(S.fvc)?` with FVC/DLCO ${fmt(S.fvc/S.dlco,2)}`:''}`);
+  if(S.fc>=3&&!S.ildExt)S.phTrig.push('WHO FC '+['','I','II','III','IV'][S.fc]+' dyspnoea not explained by ILD');
+  // ESC/ERS 3-strata risk (FC, 6MWD, NT-proBNP)
+  const sc=[];if(S.fc)sc.push(S.fc<=2?1:S.fc===3?2:3);if(has(S.smwd))sc.push(S.smwd>440?1:S.smwd>=165?2:3);if(has(S.bnp))sc.push(S.bnp<300?1:S.bnp<=1100?2:3);
+  S.phRisk=sc.length>=2?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):0;
+  // SRC
+  S.crRise=has(S.cr)&&has(S.cr0)&&S.cr0>0&&S.cr>=1.5*S.cr0;
+  S.htn=(has(S.sbp)&&S.sbp>=150)||(has(S.dbp)&&S.dbp>=85)||chk('newHT');
+  S.srcSuspect=(S.htn&&(S.crRise||chk('maha')||chk('htEnc')||chk('pedema')||(has(S.plt)&&S.plt<100)))||(S.crRise&&chk('maha'))||(chk('newHT')&&S.crRise);
+  S.srcNormo=!S.htn&&S.crRise&&chk('maha');
+  S.srcRiskF=[];
+  if(S.earlyDc)S.srcRiskF.push('early diffuse disease');
+  if(chk('rnap'))S.srcRiskF.push('anti-RNA pol III');
+  if(S.pred>=15)S.srcRiskF.push('prednisolone ≥15 mg');
+  if(chk('tfr'))S.srcRiskF.push('tendon friction rubs');
+  if(S.progSkin)S.srcRiskF.push('rapidly progressive skin');
+  // EUSTAR activity index (revised)
+  const ai=[];let aiS=0,aiN=0;const A=(c,w,l)=>{if(c){aiS+=w;ai.push(l);}};
+  A(chk('dskin'),1.5,'Δ-skin');A(S.mrss>18,1.5,'mRSS >18');A(S.du>0,1.5,'digital ulcers');A(chk('tfr'),2.25,'tendon friction rubs');
+  if(has(S.crp)){aiN++;A(S.crp>10,2.25,'CRP >1 mg/dL');}if(has(S.dlco)){aiN++;A(S.dlco<70,1,'DLCO <70%');}
+  S.ai=aiS;S.aiItems=ai;S.aiActive=aiS>=2.5;S.aiPartial=aiN<2;
+  // indications
+  S.skinIS=(S.subset==='dc'&&(S.early||!has(S.dur))&&(S.progSkin||S.aiActive||S.mrss>=15||chk('dskin')))||(S.progSkin&&S.subset==='dc');
+  S.ildIS=chk('ild')&&(S.ildExt||S.ildProg||(has(S.fvc)&&S.fvc<80)||S.earlyDc||chk('dysp'));
+  S.onIS=S.mmf>0||S.mtx>0||!!S.bio;
+  S.failing=S.onIS&&has(S.isMo)&&S.isMo>=6&&(S.progSkin||S.ildProg);
+  return S;
+}
+
+/* ---------- dose rules ---------- */
+const PREG=S=>S.preg==='preg'||S.preg==='plan';
+function cyto(S){return (has(S.wbc)&&S.wbc<3)||(has(S.anc)&&S.anc<1.5)||(has(S.plt)&&S.plt<100);}
+function cytoSev(S){return (has(S.wbc)&&S.wbc<2)||(has(S.anc)&&S.anc<1)||(has(S.plt)&&S.plt<50);}
+function mtxMax(S){if(has(S.egfr)){if(S.egfr<30)return 0;if(S.egfr<45)return 10;if(S.egfr<60)return 15;}return 25;}
+function mmfMax(S){return has(S.egfr)&&S.egfr<25?2:3;}
+function cycDose(S){
+  if(!has(S.bsa))return null;
+  let d=600*S.bsa,adj=[];
+  if(has(S.age)&&S.age>60){d*=0.75;adj.push('−25% age >60');}
+  if(has(S.egfr)&&S.egfr<30){d*=0.75;adj.push('−25% eGFR <30');}
+  return {d:Math.round(d/50)*50,adj};
+}
+function doseRows(S){
+  const rows=[];const add=(drug,now,cls,rec,why)=>rows.push({drug,now,cls,rec,why});
+  const infect=chk('infect');
+  const needIS=S.skinIS||S.ildIS||chk('arth')||chk('myos');
+  /* MMF */
+  const mm=mmfMax(S);
+  if(S.mmf>0){
+    const now=S.mmf+' g/day';
+    if(PREG(S)) add('Mycophenolate',now,S.preg==='preg'?'NOW':'AVOID','Stop (≥6 weeks before conception); switch to azathioprine 2 mg/kg/day if immunosuppression still needed','teratogenic');
+    else if(infect) add('Mycophenolate',now,'NOW','Hold until infection controlled','serious infection');
+    else if(cytoSev(S)) add('Mycophenolate',now,'NOW','Hold; repeat CBC in 1 week; restart at 1 g/day when WBC >3.0','WBC <2 / ANC <1 / plt <50');
+    else if(cyto(S)) add('Mycophenolate',now,'MON',`Reduce by 0.5–1 g/day (to ${Math.max(1,S.mmf-1)} g/day); recheck CBC in 2 wk`,'WBC <3.0 / ANC <1.5 / plt <100');
+    else if(has(S.altx)&&S.altx>3) add('Mycophenolate',now,'MON','Reduce dose; recheck LFT 2 wk; look for other causes','ALT >3× ULN');
+    else if(S.mmf>mm) add('Mycophenolate',now,'DO',`Reduce to ≤${mm} g/day (1 g BID)`,`eGFR ${fmt(S.egfr,0)} <25`);
+    else if(chk('mmfGI')) add('Mycophenolate',now,'DO',`Split into TID dosing or switch to enteric-coated mycophenolic acid ${Math.round(S.mmf*720/1000/180)*180} mg/day (720 mg ≈ 1 g MMF)`,'GI intolerance');
+    else if((S.ildIS||S.skinIS)&&S.mmf<mm&&(S.failing||S.ildProg||S.progSkin||!has(S.isMo)||S.isMo<6)) add('Mycophenolate',now,'DO',`Increase by 0.5 g/day every 1–2 wk to target ${mm} g/day (1.5 g BID)${mm<3?' — renal cap':''}`,'target dose not reached');
+    else add('Mycophenolate',now,'DO','Continue','');
+  } else if(needIS&&(S.skinIS||S.ildIS)&&!chk('fMMF')&&!PREG(S)&&!infect&&!cytoSev(S)){
+    add('Mycophenolate','not on','DO',`Start 500 mg BID × 1 wk → 1 g BID × 1 wk → 1.5 g BID (target ${mm} g/day)`,S.ildIS?'first-line for SSc-ILD (SLS II) and skin':'first-line for progressive diffuse skin');
+  }
+  /* MTX */
+  const mx=mtxMax(S);
+  if(S.mtx>0){
+    const now=S.mtx+' mg/wk';
+    if(PREG(S)) add('Methotrexate',now,S.preg==='preg'?'NOW':'AVOID','Stop ≥1–3 months before conception; folic acid 5 mg/day','teratogenic');
+    else if(infect||cytoSev(S)) add('Methotrexate',now,'NOW','Hold; check for toxicity; folinic acid if severe','infection / severe cytopenia');
+    else if(mx===0) add('Methotrexate',now,'AVOID','Stop','eGFR <30');
+    else if(has(S.altx)&&S.altx>3) add('Methotrexate',now,'NOW','Hold; recheck ALT 2–4 wk','ALT >3× ULN');
+    else if(S.mtx>mx) add('Methotrexate',now,'DO',`Reduce to ≤${mx} mg/wk`,`eGFR ${fmt(S.egfr,0)}`);
+    else if(S.ildExt||S.ildProg) add('Methotrexate',now,'CONS','Switch to / add mycophenolate — MTX does not treat ILD','significant ILD');
+    else if((S.skinIS||chk('arth'))&&S.mtx<mx) add('Methotrexate',now,'DO',`Increase +5 mg every 2–4 wk to ${mx} mg/wk (SC if ≥15 mg); folic acid 5 mg weekly`,'skin / arthritis not controlled');
+    else add('Methotrexate',now,'DO','Continue with folic acid','');
+  } else if((chk('arth')||chk('myos'))&&!S.mmf&&!PREG(S)&&mx>0&&!(S.ildExt||S.ildProg)) add('Methotrexate','not on','DO',`Start 15 mg/wk (+5 mg q2–4 wk to ${mx}) with folic acid`,'inflammatory arthritis / myositis (or early skin if no ILD)');
+  /* Nintedanib */
+  if(S.nin>0){
+    const now=S.nin+' mg BID';
+    if(chk('liverDz')) add('Nintedanib',now,'AVOID','Stop','Child-Pugh B/C');
+    else if(PREG(S)) add('Nintedanib',now,'AVOID','Stop; contraception during and 3 months after','teratogenic');
+    else if(has(S.altx)&&S.altx>5) add('Nintedanib',now,'NOW','Stop','ALT >5× ULN');
+    else if(has(S.altx)&&S.altx>3) add('Nintedanib',now,'DO','Interrupt, then restart at 100 mg BID once ALT <3× ULN','ALT 3–5× ULN');
+    else if(chk('sibo')&&S.nin>100) add('Nintedanib',now,'DO','Loperamide at first loose stool; reduce to 100 mg BID if diarrhoea persists','diarrhoea (common, worse with SSc gut)');
+    else add('Nintedanib',now,'DO','Continue'+(chk('anticoag')?' — bleeding risk with full anticoagulation':''),'');
+  } else if(chk('ild')&&(S.ildProg||(S.ildExt&&S.onIS)||S.failing)&&!PREG(S)&&!chk('liverDz')) add('Nintedanib','not on','DO','Add 150 mg BID with food (100 mg BID if weight <50 kg or liver/GI intolerance)','progressive fibrosing ILD (SENSCIS) — add to MMF');
+  /* Prednisolone */
+  if(S.pred>0){
+    const now=S.pred+' mg/day';
+    if(S.pred>=15) add('Prednisolone',now,S.srcSuspect?'NOW':'DO','Taper to ≤7.5–10 mg/day as fast as feasible; home BP weekly (SRC risk)','pred ≥15 mg is the strongest drug trigger for renal crisis');
+    else if(S.pred>10) add('Prednisolone',now,'DO','Reduce to ≤10 mg; weekly home BP','SRC risk');
+    else add('Prednisolone',now,'MON','Lowest dose (≤5–10 mg) for arthritis / myositis only; weekly BP if diffuse','glucocorticoids do not help SSc skin or ILD');
+  }
+  /* Other IS */
+  if(S.bio==='cyc'){const c=cycDose(S);add('Cyclophosphamide IV','monthly',infect||cytoSev(S)?'NOW':'DO',infect||cytoSev(S)?'Delay pulse until infection resolved / WBC >3.0':`${c?c.d+' mg':'500–750 mg/m²'} monthly × 6 (600 mg/m²${c&&c.adj.length?', '+c.adj.join(', '):''}); reduce next dose 20–25% if day-10–14 nadir WBC <3.0; mesna, hydration, antiemetic; then MMF maintenance`,has(S.bsa)?`BSA ${fmt(S.bsa,2)} m²`:'enter weight + height');}
+  if(S.bio==='rtx') add('Rituximab','cycles',infect?'NOW':'DO',infect?'Defer next cycle':'1 g IV × 2, 2 wk apart (or 375 mg/m² weekly × 4); repeat at ~6 months; IgG before each cycle'+(chk('hbsag')?' — HBsAg+: antiviral prophylaxis mandatory':''),'skin + ILD (DESIRES, RECITAL)');
+  if(S.bio==='tcz'){
+    let cls='DO',rec='162 mg SC weekly; ANC, platelets, ALT, lipids at 4–8 wk';
+    if(infect){cls='NOW';rec='Hold';}
+    else if((has(S.anc)&&S.anc<1)||(has(S.plt)&&S.plt<100)){cls='NOW';rec='Interrupt until ANC >1.0 and plt >100; resume every 2 wk';}
+    else if(has(S.altx)&&S.altx>3){cls='NOW';rec='Interrupt until ALT <3× ULN';}
+    else if(has(S.altx)&&S.altx>1){cls='DO';rec='Reduce to every 2 wk';}
+    add('Tocilizumab','weekly',cls,rec,'preserves FVC in early dcSSc-ILD with raised CRP (focuSSced); CRP no longer reliable for infection');
+  }
+  /* CCB */
+  const raySev=chk('raynaud')&&(S.rpd>=3||S.du>0||chk('cdi'));
+  if(S.ccb){
+    const nm=S.ccb==='nif'?'Nifedipine ER':'Amlodipine',mx2=S.ccb==='nif'?90:10,now=(S.ccbD||'?')+' mg/day';
+    if(has(S.sbp)&&S.sbp<95) add(nm,now,'MON','Reduce / give at night','SBP <95 — symptomatic hypotension');
+    else if(S.srcSuspect) add(nm,now,'DO','Continue as add-on to ACE inhibitor','SRC BP control');
+    else if((raySev||chk('raynaud')&&S.rpd>=1)&&S.ccbD&&S.ccbD<mx2) add(nm,now,'DO',S.ccb==='nif'?`Increase to ${Math.min(mx2,S.ccbD+30)} mg/day (max 90)`:`Increase to ${Math.min(10,S.ccbD+5)} mg/day`,'Raynaud not controlled');
+    else add(nm,now,'DO','Continue'+(chk('gerd')?' — can worsen reflux (lowers LES tone)':''),'');
+  } else if(chk('raynaud')&&!(has(S.sbp)&&S.sbp<100)) add('Nifedipine ER','not on','DO','Start 30 mg daily, increase to 60 mg (max 90); or amlodipine 5–10 mg','first-line for Raynaud (EULAR 2023)');
+  /* PDE5i */
+  const needPde=raySev||S.du>0||chk('duRec')||chk('cdi')||S.phConfirmed;
+  if(S.pde){
+    const nm=S.pde==='sil'?'Sildenafil':'Tadalafil',now=(S.pdeD||'?')+' mg/day';
+
+    if(S.pde==='tad'&&has(S.egfr)&&S.egfr<30) add(nm,now,'AVOID','Avoid tadalafil at eGFR <30 (use sildenafil)',`eGFR ${fmt(S.egfr,0)}`);
+    else if(S.phConfirmed&&S.pde==='sil'&&S.pdeD<60) add(nm,now,'DO','PAH dose: 20 mg TID','PAH');
+    else if(S.phConfirmed&&S.pde==='tad'&&S.pdeD<40) add(nm,now,'DO',has(S.egfr)&&S.egfr<80?'20 mg daily (eGFR 30–80), increase to 40 mg if tolerated':'40 mg daily','PAH');
+    else if((S.du>0||chk('cdi'))&&S.pde==='sil'&&S.pdeD<150) add(nm,now,'DO','Increase towards 50 mg TID (off-label for DU)','active digital ulcers');
+    else add(nm,now,'DO','Continue — never with nitrates or riociguat','');
+  } else if(needPde) add('Sildenafil','not on','DO',S.phConfirmed?'20 mg TID (PAH) — with an ERA as initial combination':'20 mg TID → 50 mg TID (or tadalafil 20 mg daily)'+(has(S.egfr)&&S.egfr<30?' — prefer sildenafil at eGFR <30':''),S.phConfirmed?'PAH':'severe Raynaud / digital ulcers');
+  /* ERA */
+  if(S.era){
+    const nm={bos:'Bosentan',amb:'Ambrisentan',mac:'Macitentan'}[S.era],now=(S.eraD||'?')+' mg/day';
+    if(PREG(S)) add(nm,now,'AVOID','Stop — teratogenic; two forms of contraception (bosentan lowers hormonal contraceptive efficacy)','');
+    else if(S.era==='bos'&&has(S.altx)&&S.altx>8) add(nm,now,'NOW','Stop permanently','ALT >8× ULN');
+    else if(S.era==='bos'&&has(S.altx)&&S.altx>3) add(nm,now,'NOW','Reduce to 62.5 mg BID or interrupt; ALT every 2 wk; reintroduce when <3×',`ALT ${fmt(S.altx)}× ULN`);
+    else if(S.era==='bos'&&S.eraD&&S.eraD<250&&has(S.isMo)) add(nm,now,'DO','62.5 mg BID × 4 wk → 125 mg BID; monthly LFT','');
+    else if(S.era==='amb'&&S.ildExt) add(nm,now,'CONS','Caution — ambrisentan is contraindicated in IPF; reassess if fibrotic ILD dominant','');
+    else if(S.era==='amb'&&S.eraD&&S.eraD<10) add(nm,now,'DO','Increase to 10 mg daily if tolerated (oedema, anaemia)','');
+    else add(nm,now,'DO','Continue; Hb every 3 months'+(S.era==='bos'?', LFT monthly':''),'');
+  } else {
+    if(S.phConfirmed&&!PREG(S)) add('Ambrisentan / macitentan','not on','DO','Ambrisentan 5 → 10 mg daily or macitentan 10 mg daily — initial combination with a PDE5i','ESC/ERS 2022: CTD-PAH low/intermediate risk');
+    else if(chk('duRec')&&!PREG(S)) add('Bosentan','not on','CONS','62.5 mg BID × 4 wk → 125 mg BID to reduce NEW digital ulcers; monthly LFT','recurrent DU despite CCB + PDE5i (RAPIDS)');
+  }
+  /* ACEi */
+  if(S.acei){
+    const nm={cap:'Captopril',ena:'Enalapril',ram:'Ramipril'}[S.acei],now=(S.aceiD||'?')+' mg/day';
+    if(S.srcSuspect) add(nm,now,'NOW',S.acei==='cap'?'Up-titrate: +12.5–25 mg every 4–8 h (max 150 mg/day) aiming SBP −10–20 mmHg/day':'Switch to captopril for rapid titration, or up-titrate to max','renal crisis');
+    else add(nm,now,'DO','Continue (lifelong after SRC, even if dialysis)'+(S.preg==='preg'?' — in pregnancy only for renal crisis':''),'');
+  } else if(S.srcSuspect) add('Captopril','not on','NOW','6.25–12.5 mg now, then +12.5–25 mg every 4–8 h to max 50 mg TID; aim SBP fall 10–20 mmHg/day; continue even if creatinine rises or dialysis is needed','renal crisis — ACEi is life-saving (use in pregnancy too)');
+  /* PPI / prokinetic */
+  if(S.ppi>0){
+    const now=S.ppi+' mg/day';
+    if((chk('gerd')||chk('dysph'))&&S.ppi<80) add('PPI',now,'DO','Increase to 40 mg BID (before breakfast and dinner); add H2RA at night or alginate','persistent reflux');
+    else add('PPI',now,'DO','Continue lowest effective dose; check Mg / B12 if long-term'+(chk('sibo')?' — PPI may worsen SIBO':''),'');
+  } else if(chk('gerd')||chk('dysph')) add('PPI','not on','DO','Omeprazole 20 mg BID (or equivalent)','oesophageal involvement — protects against stricture / Barrett');
+  if(S.domp>0){
+    const now=S.domp+' mg/day';
+    if(has(S.qtc)&&S.qtc>(S.sex==='F'?470:450)) add('Domperidone',now,'AVOID','Stop','QTc prolonged');
+    else if(S.domp>30) add('Domperidone',now,'DO','Reduce to ≤10 mg TID (30 mg/day); ECG','EMA max dose');
+    else add('Domperidone',now,'DO','Continue ≤1 week courses where possible; ECG','');
+  } else if(chk('satiety')||(chk('dysph')&&chk('gerd'))) add('Prokinetic','not on','CONS','Domperidone 10 mg TID before meals (check QTc), or prucalopride 1–2 mg daily; erythromycin 50–100 mg for gastroparesis','dysmotility');
+  return rows;
+}
+
+/* ---------- render ---------- */
+const SUBN={lc:'Limited cutaneous',dc:'Diffuse cutaneous',sine:'Sine scleroderma','':'—'};
+function render(){
+  const S=calc();
+  // re-evaluate ACR with PH (calc used phConfirmed before set)
+  if(S.phConfirmed&&!S.acr.lungs){S.acr.lungs=2;S.acrTot+=2;}
+  $('scount').innerHTML=`<div><b>${S.mrss}</b><small>mRSS / 51</small></div><div><b>${R.filter(r=>ST[r.id]).length}</b><small>areas</small></div><div><b>${S.subset?S.subset.toUpperCase():'—'}</b><small>subset</small></div>`;
+  const inv=R.filter(r=>ST[r.id]);
+  $('slist').innerHTML=inv.length?`<b>Involved:</b> ${inv.map(r=>esc(r.lab)+' '+ST[r.id]).join(', ')}`:'';
+  $('mJ').textContent='mRSS '+S.mrss;
+  // tiles
+  let t='';
+  t+=tile('mRSS',`${S.mrss}<small>/51</small>`,has(S.dM)?`${S.dM>=0?'+':''}${S.dM} vs previous${S.progSkin?' — progressive':''}`:S.mrss>18?'high':'',S.progSkin||S.mrss>18?'bad':S.mrss>=10?'warn':'');
+  t+=tile('Subset',S.subset?S.subset.toUpperCase()+'SSc':'—',SUBN[S.subset]+(has(S.dur)?` · ${S.dur} y`:''),S.earlyDc?'warn':'');
+  t+=tile('ACR/EULAR 2013',`${S.acrTot}<small>/≥9</small>`,S.acrTot>=9?'classifies as SSc':'below threshold');
+  t+=tile('EUSTAR-AI',fmt(S.ai),S.aiActive?'active (≥2.5)':'not active'+(S.aiPartial?' · partial':''),S.aiActive?'bad':'good');
+  t+=tile('FVC / DLCO',`${fmt(S.fvc,0)}<small>%</small> / ${fmt(S.dlco,0)}<small>%</small>`,chk('ild')?(S.ildExt?'extensive ILD':'ILD'):'no ILD marked',(has(S.fvc)&&S.fvc<70)||(has(S.dlco)&&S.dlco<50)?'bad':(has(S.fvc)&&S.fvc<80)||(has(S.dlco)&&S.dlco<70)?'warn':'');
+  t+=tile('PH',S.ph==='pre'?'PAH':S.ph==='post'?'Post-cap':S.ph==='none'?'No PH':S.phTrig.length?'Screen +':'—',S.ph?`mPAP ${S.mpap}`:S.phTrig.length?'→ RHC / DETECT':'TTE + NT-proBNP yearly',S.ph==='pre'||S.phTrig.length?'bad':'');
+  t+=tile('Blood pressure',has(S.sbp)?`${S.sbp}/${fmt(S.dbp,0)}`:'—',S.srcSuspect?'renal crisis suspected':S.srcRiskF.length?'SRC risk — home BP':'',S.srcSuspect?'bad':S.htn?'warn':'');
+  t+=tile('eGFR',has(S.egfr)?`${fmt(S.egfr,0)}<small> mL/min</small>`:'—',S.crRise?'Cr ≥1.5× baseline':'CKD-EPI 2021',S.crRise||(has(S.egfr)&&S.egfr<30)?'bad':has(S.egfr)&&S.egfr<60?'warn':'');
+  $('tiles').innerHTML=t;
+  $('mSum').textContent=`mRSS ${S.mrss}${S.subset?' · '+S.subset.toUpperCase():''}${S.srcSuspect?' · SRC!':''}`;
+  const any=S.anySkin||chk('raynaud')||chk('ild')||has(S.fvc)||S.phTrig.length||S.srcSuspect||S.onIS||S.ccb||S.du>0;
+  $('plan').innerHTML=any?alerts(S)+secSkin(S)+secLung(S)+secPH(S)+secVasc(S)+secKidney(S)+secGI(S)+secOther(S)+secDose(S)+secMon(S)+secVacc(S)
+    :`<div class="verdict none">Tap the thickened skin areas on the body map and tick the organ features — subset, activity, organ screening and dose adjustments appear here. Or load an example.</div>`;
+  const mm=document.getElementById('miniMap');
+  if(mm){const cl=svg.cloneNode(true);cl.removeAttribute('aria-label');cl.querySelectorAll('[tabindex]').forEach(e=>e.removeAttribute('tabindex'));cl.querySelectorAll('[role]').forEach(e=>e.removeAttribute('role'));mm.appendChild(cl);}
+}
+
+function alerts(S){
+  const a=[];const A=(h,b,w)=>a.push(`<div class="alert${w?' w':''}"><b class="h">${h}</b>${b}</div>`);
+  if(S.srcSuspect||S.srcNormo) A('Scleroderma renal crisis suspected',`${S.htn?`BP ${fmt(S.sbp,0)}/${fmt(S.dbp,0)}`:'Normotensive'}${S.crRise?`, creatinine ${fmt(S.cr,2)} (≥1.5× baseline)`:''}${chk('maha')?', MAHA':''}${has(S.plt)&&S.plt<100?`, platelets ${S.plt}`:''}. Admit. <b>Captopril 6.25–12.5 mg now</b>, up-titrate every 4–8 h to max 150 mg/day aiming SBP −10–20 mmHg/day; add CCB / doxazosin if needed. Avoid IV nitroprusside-style rapid falls, avoid steroids, avoid nephrotoxins. Daily Cr, CBC, LDH, smear. Dialysis if needed — continue ACEi (late renal recovery up to 2 years).`);
+  if(chk('cdi')||chk('gangrene')) A('Critical digital ischaemia','Same-day admission: warm environment, stop smoking/vasoconstrictors, analgesia; <b>IV iloprost 0.5–2 ng/kg/min 6 h/day × 3–5 days</b>; add PDE5i; consider short-term heparin; urgent hand-surgery / vascular review (digital sympathectomy, botulinum toxin). Exclude macrovascular occlusion and emboli (Doppler/CTA).');
+  if(chk('duInf')) A('Infected ulcer','Swab, X-ray / MRI for osteomyelitis; antibiotics covering S. aureus (e.g. cloxacillin / cephalexin; clindamycin if allergic) — 6 weeks if osteomyelitis.',true);
+  if(chk('myocard')) A('Myocardial involvement','Troponin, ECG, Holter, cardiac MRI; cardiology co-management. Myocarditis: high-dose immunosuppression (MMF / CYC ± moderate GC with BP monitoring); ICD consideration for arrhythmia.');
+  if(S.ildSevere) A('Severe ILD',`FVC ${fmt(S.fvc,0)}% / DLCO ${fmt(S.dlco,0)}%${has(S.spo2)?` / SpO₂ ${S.spo2}%`:''}: refer ILD centre; ambulatory O₂ assessment; consider IV cyclophosphamide or rituximab; early lung-transplant referral.`,true);
+  if(S.phConfirmed&&S.phRisk===3) A('High-risk PAH','Refer PH centre urgently: IV/SC prostacyclin (epoprostenol / treprostinil) as part of triple therapy; consider transplant listing.');
+  if(S.pred>=15&&S.subset==='dc') A('Glucocorticoid ≥15 mg in diffuse SSc',`Prednisolone ${S.pred} mg raises renal-crisis risk ~4×. Taper; home BP twice weekly; check creatinine.`,true);
+  if(chk('infect')&&S.onIS) A('Active infection on immunosuppression','Hold MMF / MTX / biologic; continue vasodilators. Do not stop prednisolone abruptly.',true);
+  if(PREG(S)&&(S.mmf||S.mtx||S.era||S.nin)) A('Teratogen exposure / pregnancy plan','Stop MMF (≥6 wk), MTX (1–3 mo), ERA, nintedanib before conception; PAH or recent renal crisis = advise against pregnancy. Joint rheumatology–obstetric care.',S.preg!=='preg');
+  return a.join('');
+}
+
+function secSkin(S){
+  let b=`<div class="minimap" id="miniMap"></div>`;
+  const vc=S.progSkin?'bad':S.subset==='dc'&&S.early?'':S.anySkin?'good':'none';
+  b+=`<div class="verdict ${vc}"><b>mRSS ${S.mrss}/51 · ${SUBN[S.subset]}</b>${has(S.dur)?` · ${S.dur} y from first non-Raynaud symptom`:''}${S.progSkin?' — <b>progressive skin</b> (Δ ≥5 and ≥25%)':S.regress?' — improving':''}</div><ul class="it">`;
+  if(S.subset==='dc'&&S.early)b+=li('MON','Early diffuse disease (<5 y): highest risk window for skin progression, ILD, renal crisis and cardiac involvement','review every 1–3 months; mRSS every visit');
+  if(S.subset==='dc'&&!S.early&&has(S.dur))b+=li('','Late diffuse disease: skin usually plateaus or softens — escalate only for documented progression');
+  if(S.subset==='lc')b+=li('','Limited cutaneous: skin rarely needs immunosuppression; focus on vascular disease, PAH screening and GI');
+  if(S.skinIS&&!S.onIS)b+=li('DO','Start immunosuppression for skin: mycophenolate (preferred, also treats ILD) or methotrexate','EULAR 2023; glucocorticoids not recommended for skin');
+  if(S.skinIS&&S.onIS&&S.failing)b+=li('DO','Skin progressing despite ≥6 months of therapy — add rituximab or tocilizumab, or switch to IV cyclophosphamide');
+  if(S.subset==='dc'&&S.early&&(S.progSkin||S.failing)&&(!has(S.age)||S.age<65)&&!S.phConfirmed&&!(has(S.fvc)&&S.fvc<50)&&!(has(S.egfr)&&S.egfr<40)&&!chk('myocard'))b+=li('CONS','Refer for autologous HSCT assessment (ASTIS, SCOT): early rapidly progressive dcSSc without severe heart/lung/kidney damage, age <65');
+  if(chk('itch'))b+=li('','Pruritus: emollients, sedating antihistamine at night; gabapentin if neuropathic');
+  if(chk('calc'))b+=li('CONS','Calcinosis: no proven drug — consider topical/IV sodium thiosulfate, diltiazem, colchicine for flares; surgery for discrete deposits');
+  b+=li('','Stretching / hand physiotherapy and OT to limit contractures; skin moisturisers');
+  b+=`</ul><h4>Autoantibody risk profile</h4><ul class="it">`;
+  const ab=[];
+  if(chk('scl70'))ab.push(li('MON','Anti-Scl-70: diffuse skin, ILD (up to 70%), worse survival','HRCT + PFT at baseline and every 3–6 months for 3–5 years'));
+  if(chk('aca'))ab.push(li('MON','Anti-centromere: limited skin, PAH (late), digital ulcers, calcinosis; ILD uncommon','annual TTE + NT-proBNP + DLCO'));
+  if(chk('rnap'))ab.push(li('MON','Anti-RNA pol III: rapid diffuse skin, renal crisis (~25%), GAVE, cancer within ±2–3 y of onset','home BP; age-appropriate cancer screen ± CT chest/abdomen/pelvis, mammogram'));
+  if(chk('u3'))ab.push(li('MON','Anti-U3RNP: PAH, myositis, cardiac and GI involvement'));
+  if(chk('thto'))ab.push(li('MON','Anti-Th/To: limited skin but ILD and PAH'));
+  if(chk('pmscl'))ab.push(li('','Anti-PM/Scl: overlap myositis, ILD, calcinosis; generally favourable'));
+  if(chk('u1'))ab.push(li('','Anti-U1RNP: MCTD overlap — arthritis, myositis, PAH'));
+  b+=ab.length?ab.join(''):li('','No SSc-specific antibody recorded — send ANA (IIF), anti-centromere, Scl-70, RNA pol III (± extended SSc line blot)');
+  b+=`</ul><h4>EUSTAR activity index (revised)</h4><ul class="it">`;
+  b+=li(S.aiActive?'MON':'',`Score ${fmt(S.ai)} / 10 — ${S.aiActive?'active disease (≥2.5)':'not active'}`,(S.aiItems.length?S.aiItems.join(' · '):'no items')+(S.aiPartial?' · enter CRP and DLCO for a complete score':''));
+  b+=`</ul>`;
+  // classification
+  const C=S.acr;
+  b+=`<h4>2013 ACR/EULAR classification</h4><div class="tblwrap"><table class="dose"><thead><tr><th>Item</th><th>Finding</th><th>Pts</th></tr></thead><tbody>
+  <tr><td>Skin proximal to MCPs (both hands)</td><td>${C.prox?'yes — sufficient alone':'no'}</td><td class="d">${C.prox}</td></tr>
+  <tr><td>Fingers</td><td>${C.finger===4?'sclerodactyly':C.finger===2?'puffy fingers':'—'}</td><td class="d">${C.finger}</td></tr>
+  <tr><td>Fingertip lesions</td><td>${C.tip===3?'pitting scars':C.tip===2?'digital tip ulcers':'—'}</td><td class="d">${C.tip}</td></tr>
+  <tr><td>Telangiectasia</td><td>${C.tel?'yes':'—'}</td><td class="d">${C.tel}</td></tr>
+  <tr><td>Abnormal nailfold capillaries</td><td>${C.nfc?'yes':'—'}</td><td class="d">${C.nfc}</td></tr>
+  <tr><td>PAH and/or ILD</td><td>${C.lungs?'yes':'—'}</td><td class="d">${C.lungs}</td></tr>
+  <tr><td>Raynaud</td><td>${C.ray?'yes':'—'}</td><td class="d">${C.ray}</td></tr>
+  <tr><td>SSc antibodies (ACA / Scl-70 / RNAP III)</td><td>${C.ab?'yes':'—'}</td><td class="d">${C.ab}</td></tr>
+  <tr class="pick"><td><b>Total</b></td><td>${S.acrTot>=9?'≥9 — classifies as SSc':'<9 — does not classify (very early SSc: consider VEDOSS criteria)'}</td><td class="d">${S.acrTot}</td></tr></tbody></table></div>`;
+  return sec('a','SK','Skin, subset &amp; activity','mRSS · subset · antibodies · classification',b);
+}
+
+function secLung(S){
+  let b='';
+  if(!chk('ild')){
+    b+=`<div class="verdict none">No ILD marked.</div><ul class="it">`;
+    b+=li('DO','Screen every SSc patient at diagnosis with HRCT + full PFT (spirometry, DLCO)'+(chk('scl70')||S.subset==='dc'?'; repeat PFT every 3–6 months for the first 3–5 years':'; repeat PFT yearly'),'ACR/CHEST 2023');
+    if(has(S.dlco)&&S.dlco<70&&has(S.fvc)&&S.fvc>=80)b+=li('MON','Isolated low DLCO — think pulmonary vascular disease (PAH) or anaemia');
+    b+=`</ul>`;
+    return sec('k','ILD','Interstitial lung disease','',b);
+  }
+  const st=S.ildSevere?'bad':S.ildProg||S.ildExt?'bad':'';
+  b+=`<div class="verdict ${st}">SSc-ILD — ${S.ildExt?'<b>extensive</b> (>20% HRCT or FVC <70%)':'limited (≤20%)'}${S.ildProg?' · <b>progressing</b>':''}${has(S.fvc)?` · FVC ${S.fvc}%`:''}${has(S.dlco)?` · DLCO ${S.dlco}%`:''}</div><ul class="it">`;
+  if(has(S.dfvc))b+=li(S.ildProg?'NOW':'',`FVC fell ${S.dfvc}% predicted in 12 months`,'progression: ≥10% FVC, or 5–9% with ≥10–15% DLCO fall / worse symptoms (ATS 2022 PPF)');
+  if(!S.onIS&&S.ildIS)b+=li('DO','Start mycophenolate (target 3 g/day)','first-line SSc-ILD; alternatives tocilizumab (early dcSSc with high CRP) or rituximab');
+  if(!S.onIS&&!S.ildIS)b+=li('MON','Limited, stable ILD without symptoms: may monitor with PFT every 3–6 months; treat if it progresses or disease is early diffuse');
+  if(S.mmf&&(S.ildProg||S.failing))b+=li('DO','Progressing on MMF: add nintedanib 150 mg BID (SENSCIS), or add / switch to rituximab or tocilizumab');
+  if(S.ildSevere||(S.ildProg&&S.nin>0))b+=li('CONS','Rapid / severe progression: IV cyclophosphamide 500–750 mg/m² monthly × 6 or rituximab; refer for lung transplant evaluation');
+  if(has(S.crp)&&S.crp>6&&S.earlyDc)b+=li('CONS','Raised CRP + early dcSSc: tocilizumab 162 mg SC weekly preserves FVC (focuSSced)');
+  b+=li('AVOID','Avoid moderate–high dose glucocorticoids for SSc-ILD (no benefit, renal-crisis risk)');
+  if(chk('gerd'))b+=li('DO','Aggressive reflux control — microaspiration may drive ILD');
+  b+=li('DO','Pulmonary rehab, vaccination, ambulatory O₂ if desaturating (SpO₂ <88% on 6MWT)');
+  b+=li('MON','PFT (FVC, DLCO) every 3–6 months; HRCT if decline or new symptoms; 6MWT with oximetry');
+  b+=`</ul>`;
+  return sec('k','ILD','Interstitial lung disease','ACR/CHEST 2023 SARD-ILD · EULAR 2023',b);
+}
+
+function secPH(S){
+  let b='';
+  if(S.ph){
+    const m={pre:['bad','Pre-capillary PH confirmed (mPAP >20, PAWP ≤15, PVR >2 WU)'+(S.group3?' — with extensive ILD: likely group 3 (PH-ILD); PAH drugs only at PH centre (inhaled treprostinil)':' — CTD-PAH (group 1)')],post:['','Post-capillary PH (PAWP >15) — evaluate LV diastolic dysfunction / myocardial SSc; PAH drugs not indicated'],unclass:['','mPAP >20 with PVR ≤2 WU — unclassified PH; re-evaluate in 6–12 months'],none:['good','No PH on RHC (mPAP ≤20)']}[S.ph];
+    b+=`<div class="verdict ${m[0]}">${m[1]}</div><ul class="it">`;
+    if(S.ph==='pre'&&!S.group3){
+      const rk=['','low','intermediate','high'][S.phRisk]||'not stratified (need ≥2 of FC, 6MWD, NT-proBNP)';
+      b+=li(S.phRisk===3?'NOW':'DO',`ESC/ERS risk: ${rk}`,'FC I–II / 6MWD >440 m / NT-proBNP <300 = low · FC IV / <165 m / >1100 = high');
+      b+=li('DO',S.phRisk===3?'Triple therapy including IV/SC prostacyclin (epoprostenol, treprostinil)':'Initial dual oral therapy: ERA (ambrisentan 10 mg or macitentan 10 mg) + PDE5i (tadalafil 40 mg or sildenafil 20 mg TID)');
+      b+=li('CONS','Reassess at 3–4 months with 4-strata tool; add selexipag / switch PDE5i → riociguat or add sotatercept if not low risk');
+      b+=li('','Diuretics for congestion; O₂ if PaO₂ <8 kPa; anticoagulation NOT recommended in CTD-PAH; supervised exercise');
+      b+=li('AVOID','Pregnancy contraindicated in PAH — highly effective contraception');
+    }
+    b+=`</ul>`;
+  } else {
+    b+=`<div class="verdict ${S.phTrig.length?'bad':'none'}">${S.phTrig.length?'Screening positive: '+S.phTrig.join(' · '):'No PH triggers recorded'}</div><ul class="it">`;
+    if(S.phTrig.length)b+=li('DO','Right-heart catheterisation at a PH centre to confirm and classify','TRV >3.4 m/s → RHC; 2.9–3.4 with symptoms or other signs → RHC');
+    b+=li('DO','Annual screen: echocardiography + NT-proBNP + PFT/DLCO; use DETECT if DLCO <60% and disease >3 years','ESC/ERS 2022');
+    if(chk('aca')||chk('u3')||chk('thto'))b+=li('MON','Antibody with high PAH risk — do not skip yearly screening');
+    b+=`</ul>`;
+  }
+  return sec('n','PH','Pulmonary hypertension','ESC/ERS 2022 — screening, RHC definition, risk-based therapy',b);
+}
+
+function secVasc(S){
+  if(!chk('raynaud')&&!S.du&&!chk('cdi')&&!chk('pits'))return '';
+  let b=`<div class="verdict ${chk('cdi')||chk('gangrene')?'bad':S.du?'':'good'}">${chk('raynaud')?`Raynaud${has(S.rpd)?` (${S.rpd} attacks/day)`:''}`:''}${S.du?` · ${S.du} active digital ulcer${S.du>1?'s':''}`:''}${chk('cdi')?' · <b>critical ischaemia</b>':''}</div><ul class="it">`;
+  b+=li('DO','Step 1 — dihydropyridine CCB: nifedipine ER 30 → 60 (max 90) mg or amlodipine 5 → 10 mg');
+  b+=li(S.du||S.rpd>=3?'DO':'CONS','Step 2 — add / switch to PDE5i: sildenafil 20 → 50 mg TID or tadalafil 20 mg daily','EULAR 2023 first-line alongside CCB for DU');
+  b+=li(S.du||chk('cdi')?'DO':'CONS','Step 3 — IV iloprost 0.5–2 ng/kg/min, 6 h/day for 3–5 days (repeat every 6–12 wk if severe); fluoxetine 20 mg as alternative for Raynaud');
+  if(chk('duRec'))b+=li('DO','Recurrent DU: bosentan 62.5 → 125 mg BID to prevent new ulcers (monthly LFT)');
+  if(S.du)b+=li('DO','Ulcer care: debridement, moist dressings, analgesia (opioids if needed), treat infection early; off-load pressure; nurse-led wound clinic');
+  b+=li('DO','Keep core and hands warm, gloves, avoid cold / vibration; stop smoking'+(chk('smoke')?' — <b>current smoker</b>: strongest modifiable DU risk':'')+'; avoid β-blockers, ergots, sympathomimetics');
+  if(chk('cdi')||chk('gangrene'))b+=li('NOW','Botulinum toxin to palmar digital arteries / surgical sympathectomy; amputation only after demarcation');
+  b+=li('CONS','Low-dose aspirin or statin — weak evidence; reasonable with macrovascular disease');
+  b+=`</ul>`;
+  return sec('v','RP','Raynaud &amp; digital ulcers','EULAR 2023',b);
+}
+
+function secKidney(S){
+  let b='';
+  if(S.srcSuspect||S.srcNormo){
+    b+=`<div class="verdict bad">Scleroderma renal crisis — treat as emergency (see alert)</div><ul class="it">`;
+    b+=li('NOW','Captopril titration to normalise BP within 72 h; avoid hypotension (target SBP fall 10–20 mmHg/day)');
+    b+=li('DO','Add amlodipine, then doxazosin / ERA if BP uncontrolled on max ACEi; avoid diuretics unless overloaded');
+    b+=li('DO','Daily creatinine, CBC, LDH, haptoglobin, smear; urine sediment and UPCR; fundoscopy');
+    b+=li('MON','Plasma exchange only if TMA picture doubtful (exclude TTP: ADAMTS13); kidney biopsy rarely needed');
+    b+=li('','Dialysis for refractory uraemia / overload — keep ACEi; reassess for recovery up to 2 years before transplant listing');
+  } else {
+    b+=`<div class="verdict ${S.srcRiskF.length?'':'good'}">${S.srcRiskF.length?'Renal-crisis risk factors: '+S.srcRiskF.join(', '):'No renal-crisis risk factors recorded'}</div><ul class="it">`;
+    if(S.srcRiskF.length)b+=li('DO','Home BP at least twice weekly; act on SBP ≥140 / DBP ≥90 or rise ≥30/20 mmHg — check creatinine same day');
+    b+=li('AVOID','Prophylactic ACEi is NOT recommended (associated with worse SRC outcomes)');
+    if(S.pred>0)b+=li('AVOID','Keep prednisolone ≤10 mg; avoid nephrotoxins and NSAIDs');
+    if(has(S.upcr)&&S.upcr>0.5)b+=li('MON',`Proteinuria ${S.upcr} g/g — exclude overlap GN / drug cause`);
+  }
+  b+=`</ul>`;
+  return sec('m','SRC','Kidney — renal crisis','',b);
+}
+
+function secGI(S){
+  const anyGI=['gerd','dysph','satiety','sibo','constip','fi','gave','malnut'].some(chk);
+  let b=`<ul class="it">`;
+  if(!anyGI){b+=li('','GI involvement in ~90% — ask about reflux, dysphagia, bloating, bowel habit and weight at every visit; MUST nutrition screen yearly');b+=`</ul>`;return sec('c','GI','Gastrointestinal &amp; nutrition','',b);}
+  if(chk('gerd')||chk('dysph'))b+=li('DO','PPI (BID if refractory), small frequent meals, no food 3 h before bed, head-of-bed elevation; endoscopy for dysphagia / Barrett surveillance');
+  if(chk('satiety'))b+=li('DO','Gastroparesis: prokinetic (domperidone 10 mg TID with QTc check, or prucalopride); low-fibre, low-fat small meals');
+  if(chk('sibo'))b+=li('DO','SIBO: breath test or empiric rotating antibiotics 1–2 wk (rifaximin 550 mg TID, amoxicillin-clavulanate, metronidazole, doxycycline); probiotics');
+  if(chk('constip'))b+=li('DO','Constipation: osmotic laxative (PEG), prucalopride; pseudo-obstruction → bowel rest, octreotide 50 µg SC at night');
+  if(chk('fi'))b+=li('DO','Faecal incontinence: treat diarrhoea/SIBO, loperamide, pelvic-floor biofeedback, sacral nerve stimulation');
+  if(chk('gave'))b+=li('DO','GAVE: iron replacement (IV if needed), endoscopic argon plasma coagulation; check Hb every 3 months');
+  if(chk('malnut'))b+=li('NOW','Malnutrition: dietitian, oral supplements; enteral (jejunal) or parenteral nutrition if intestinal failure; check B12, folate, vitamin D, iron, zinc');
+  b+=`</ul>`;
+  return sec('c','GI','Gastrointestinal &amp; nutrition','',b);
+}
+
+function secOther(S){
+  const any=chk('arth')||chk('myos')||chk('contr')||chk('arrhy')||chk('peric')||chk('lvdys')||chk('tfr');
+  if(!any)return '';
+  let b=`<ul class="it">`;
+  if(chk('arth'))b+=li('DO','Arthritis: methotrexate (if no significant ILD) or MMF; HCQ; low-dose prednisolone ≤5 mg short-term; tocilizumab / abatacept if refractory');
+  if(chk('myos'))b+=li('DO','Myositis: CK, EMG/MRI ± biopsy; MTX or MMF; IVIG for refractory; GC ≤10–15 mg with BP monitoring');
+  if(chk('tfr'))b+=li('MON','Tendon friction rubs: marker of aggressive diffuse disease and renal-crisis risk');
+  if(chk('contr'))b+=li('','Contractures: physiotherapy, splinting; OT for hand function');
+  if(chk('arrhy')||chk('lvdys')||chk('peric'))b+=li('DO','Cardiac: ECG, Holter, echo, cardiac MRI; cardiology for arrhythmia / conduction block (pacemaker, ICD); treat LV dysfunction per HF guidelines (ACEi/ARB ok)');
+  b+=`</ul>`;
+  return sec('q','MSK','Musculoskeletal &amp; cardiac','',b);
+}
+
+function secDose(S){
+  const rows=doseRows(S);if(!rows.length)return '';
+  let b=`<div class="tblwrap"><table class="dose"><thead><tr><th>Drug</th><th>Now</th><th>Recommendation</th></tr></thead><tbody>`;
+  rows.forEach(r=>{b+=`<tr><td><b>${esc(r.drug)}</b></td><td class="d">${esc(r.now)}</td><td><span class="cls ${r.cls}" style="display:inline-block;margin-right:6px">${r.cls}</span>${r.rec}${r.why?`<br><small class="muted">${r.why}</small>`:''}</td></tr>`;});
+  b+=`</tbody></table></div><h4>Dose limits for this patient</h4><ul class="it">`;
+  b+=li('',`Mycophenolate max ${mmfMax(S)} g/day`,has(S.egfr)?`eGFR ${fmt(S.egfr,0)} — cap 2 g/day if <25`:'enter age + creatinine');
+  b+=li('',`Methotrexate max ${mtxMax(S)?mtxMax(S)+' mg/week':'— avoid'}`,'eGFR ≥60 → 25 · 45–59 → 15 · 30–44 → 10 · <30 → avoid');
+  const c=cycDose(S);b+=li('',`IV cyclophosphamide ${c?c.d+' mg':'500–750 mg/m²'} per pulse`,c?`BSA ${fmt(S.bsa,2)} m² × 600 mg/m²${c.adj.length?' ('+c.adj.join(', ')+')':''}`:'enter weight + height');
+  b+=li('','Nintedanib 150 mg BID (100 mg BID for intolerance / ALT 3–5×) · tadalafil avoid eGFR <30 · domperidone ≤30 mg/day');
+  b+=`</ul>`;
+  return sec('m','Rx','Dose adjustment','Immunosuppressants, antifibrotic, vasodilators, ACEi, GI drugs — renal / hepatic / cytopenia rules',b);
+}
+
+function secMon(S){
+  let b=`<ul class="it">`;
+  b+=li('MON',`mRSS, BP, weight, DU count every visit (${S.earlyDc?'every 1–3 months in early diffuse':'every 3–6 months'})`);
+  b+=li('MON','PFT + DLCO every 3–6 months (first 3–5 years in diffuse / Scl-70), then yearly; HRCT at baseline');
+  b+=li('MON','Echo + NT-proBNP yearly (DETECT if DLCO <60% and >3 y)');
+  b+=li('MON','Creatinine, urinalysis / UPCR every visit; home BP if renal-crisis risk');
+  if(S.mmf||S.mtx)b+=li('MON','CBC, LFT, creatinine every 2 wk for 3 months after start / dose change → every 3 months');
+  if(S.era)b+=li('MON','ERA: LFT monthly (bosentan), Hb every 3 months');
+  if(S.bio==='cyc')b+=li('MON','CYC: CBC day 10–14 nadir and before each pulse; urinalysis (haemorrhagic cystitis); fertility counselling, GnRH agonist');
+  if(chk('rnap')||(has(S.age)&&S.age>=50))b+=li('DO','Cancer screening'+(chk('rnap')?' — RNAP III: within ±2–3 y of onset (CT CAP, mammography)':' — age-appropriate'));
+  b+=li('','CK yearly; ECG yearly (Holter if palpitations); bone density if GC ≥3 months or malnourished');
+  b+=`</ul>`;
+  return sec('c','MON','Monitoring &amp; screening','',b);
+}
+
+function secVacc(S){
+  const imm=S.onIS||S.pred>=20;
+  let b=`<ul class="it">`;
+  b+=li('DO','Inactivated influenza yearly; pneumococcal PCV20 (or PCV15 → PPSV23); COVID-19 per schedule');
+  b+=li(imm?'DO':'CONS','Recombinant zoster vaccine 2 doses before / during immunosuppression');
+  if(imm)b+=li('AVOID','No live vaccines on MMF / MTX / biologics / pred ≥20 mg');
+  b+=li('DO','Before immunosuppression or biologics: HBsAg, anti-HBc, anti-HCV, HIV, TB (IGRA)'+(chk('hbsag')?' — HBsAg+: entecavir/tenofovir prophylaxis':''));
+  if(S.bio==='cyc'||S.bio==='rtx'||(S.pred>=15&&S.onIS))b+=li('DO','PJP prophylaxis: TMP-SMX 1 SS daily or DS 3×/wk (dapsone / atovaquone if on MTX or allergic)');
+  if(S.preg!=='none'){
+    b+=li('DO','Pregnancy: plan for stable disease ≥6 months; defer in early diffuse disease (renal-crisis risk); contraindicated with PAH, severe ILD (FVC <50%) or recent SRC');
+    b+=li('DO','Compatible: nifedipine, HCQ, azathioprine, low-dose prednisolone, PPI; ACEi only for renal crisis (benefit outweighs fetal risk)');
+    b+=li('MON','Renal crisis vs pre-eclampsia: SRC has no fall in BP after delivery and lower proteinuria — check renin, smear, platelets');
+  }
+  b+=`</ul>`;
+  return sec('p','VAC','Vaccines, prophylaxis'+(S.preg!=='none'?' &amp; pregnancy':''),'',b);
+}
+
+window.SSAPP={render,calc,setR,clearSkin,RI,ST};
+render();
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const A=window.SSAPP;
+const render=()=>A.render();
+
+/* ---------- history parser ---------- */
+const NEG=/\b(no|not|denies|denied|without|negative|neg|nil|absent|never)\b|\bnon-?\w/i;
+function clauses(t){return t.split(/[.;\n]|,(?![^(]*\))/).map(s=>s.trim()).filter(Boolean);}
+function pos(t,re){return clauses(t).some(c=>re.test(c)&&!NEG.test(c));}
+function first(t,re){const m=t.match(re);if(!m)return NaN;for(let i=1;i<m.length;i++)if(m[i]!==undefined&&/^\d/.test(m[i]))return parseFloat(m[i].replace(/,/g,''));return NaN;}
+function setNum(id,v,f,l){if(isFinite(v)){$(id).value=v;f.push(l+' '+v);}}
+function setChk(id,on,f,l){if(on){$(id).checked=true;f.push(l);}}
+function setRad(n,v){const e=document.querySelector(`input[name="${n}"][value="${v}"]`);if(e)e.checked=true;}
+function setSel(id,v,dId,d,f,l){$(id).value=v;if(isFinite(d))$(dId).value=d;f.push(l+(isFinite(d)?' '+d:''));}
+
+function parseHx(){
+  const t=$('hx').value;if(!t.trim())return;
+  const tS=t.replace(/(\d)\.(\d)/g,'$1․$2');
+  const f=[];
+  let m=t.match(/\b(\d{2})\s*(?:-?\s*(?:yo|y\/o|yrs?|years?)(?:[\s-]*old)?)?\s*[-\s]?(F|M|female|male|woman|man)\b/i);
+  if(m){$('age').value=m[1];setRad('sex',/^(f|woman)/i.test(m[2])?'F':'M');f.push(m[1]+(/^(f|woman)/i.test(m[2])?'F':'M'));}
+  setNum('wt',first(t,/\b(?:wt|weight|bw)\s*[:=]?\s*(\d+(?:\.\d+)?)/i)||first(t,/(\d+(?:\.\d+)?)\s*kg\b(?!\s*\/)/i),f,'wt');
+  setNum('ht',first(t,/\b(?:ht|height)\s*[:=]?\s*(\d{3})/i)||first(t,/(\d{3})\s*cm\b/i),f,'ht');
+  const cr=first(t,/\bcr(?:ea?tinine)?\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+  if(isFinite(cr)){$('cr').value=cr;$('crUnit').value=cr>20?'umol':'mg';f.push('Cr '+cr);}
+  setNum('cr0',first(t,/\bbaseline\s*(?:cr(?:eatinine)?\s*)?(\d+(?:\.\d+)?)/i),f,'baseline Cr');
+  m=t.match(/\bBP\s*[:=]?\s*(\d{2,3})\s*\/\s*(\d{2,3})/i);if(m){$('sbp').value=m[1];$('dbp').value=m[2];f.push('BP '+m[1]+'/'+m[2]);}
+  [['hb',/\bHb\s*[:=]?\s*(\d+(?:\.\d+)?)/i,'Hb'],['alt',/\bALT\s*[:=]?\s*(\d+)/i,'ALT'],['crp',/(?<![-\w])CRP\s*[:=]?\s*(\d+(?:\.\d+)?)/i,'CRP'],['ck',/\bCK\s*[:=]?\s*(\d+)/i,'CK'],['ldh',/\bLDH\s*[:=]?\s*(\d+)/i,'LDH'],['upcr',/\bUPCR\s*[:=]?\s*(\d+(?:\.\d+)?)/i,'UPCR'],['qtc',/\bQTc\s*[:=]?\s*(\d{3})/i,'QTc'],
+   ['fvc',/\bFVC\s*[:=]?\s*(\d+)/i,'FVC'],['dlco',/\b(?:DLCO|TLCO)\s*[:=]?\s*(\d+)/i,'DLCO'],['dfvc',/\bFVC\s*(?:decline|fall|drop|decrease)\s*(?:of\s*)?(\d+(?:\.\d+)?)/i,'ΔFVC'],['ddlco',/\b(?:DLCO|TLCO)\s*(?:decline|fall|drop|decrease)\s*(?:of\s*)?(\d+(?:\.\d+)?)/i,'ΔDLCO'],
+   ['spo2',/\bSpO2\s*[:=]?\s*(\d{2,3})/i,'SpO₂'],['trv',/\b(?:TRV|TR velocity|TR jet)\s*[:=]?\s*(\d(?:\.\d+)?)/i,'TRV'],['bnp',/NT-?pro-?BNP\s*[:=]?\s*(\d[\d,]*)/i,'NT-proBNP'],['smwd',/\b6MWD?\s*[:=]?\s*(\d+)/i,'6MWD'],
+   ['mpap',/\bmPAP\s*[:=]?\s*(\d+)/i,'mPAP'],['pawp',/\b(?:PAWP|PCWP|wedge)\s*[:=]?\s*(\d+)/i,'PAWP'],['pvr',/\bPVR\s*[:=]?\s*(\d+(?:\.\d+)?)/i,'PVR'],['rpd',/(\d+)\s*attacks?\s*(?:\/|per)\s*day/i,'attacks/d'],['du',/(\d+)\s*(?:active\s*)?digital (?:tip )?ulcers?/i,'DU']].forEach(([id,re,l])=>setNum(id,first(t,re),f,l));
+  let w=first(t,/\bWBC\s*[:=]?\s*(\d[\d,]*(?:\.\d+)?)/i);if(w>200)w/=1000;setNum('wbc',w,f,'WBC');
+  let anc=first(t,/\b(?:ANC|neutrophils?)\s*[:=]?\s*(\d[\d,]*(?:\.\d+)?)/i);if(anc>60)anc/=1000;setNum('anc',anc,f,'ANC');
+  let plt=first(t,/\b(?:plt|platelets?)\s*[:=]?\s*(\d[\d,]*)/i);if(plt>2000)plt/=1000;setNum('plt',plt,f,'plt');
+  m=t.match(/(\d+)\s*%\s*(?:extent|involvement)|extent\s*(?:of\s*)?(\d+)\s*%|HRCT[^.]*?(\d+)\s*%/i);if(m){const v=m[1]||m[2]||m[3];$('ext').value=v;f.push('HRCT '+v+'%');}
+  m=t.match(/(?:WHO\s*)?FC\s*(IV|III|II|I|[1-4])\b/i);if(m){const v={I:1,II:2,III:3,IV:4}[m[1].toUpperCase()]||+m[1];$('fc').value=v;f.push('FC '+m[1]);}
+  // duration & mRSS history
+  m=t.match(/non-?Raynaud[^.]*?(\d+(?:\.\d+)?)\s*(months?|years?|yrs?)/i)||t.match(/\b(?:SSc|scleroderma)\s*(?:for\s*)?(\d+(?:\.\d+)?)\s*(months?|mo|years?|yrs?|y)\b/i);
+  if(m){const v=/^m/i.test(m[2])?Math.round(+m[1]/12*10)/10:+m[1];$('durY').value=v;f.push('duration '+v+' y');}
+  m=t.match(/(?:previous|prior|baseline|last)\s*mRSS\s*[:=]?\s*(\d+)(?:[^.]*?(\d+)\s*months?\s*ago)?/i);
+  if(m){$('prevM').value=m[1];if(m[2])$('prevMo').value=m[2];f.push('prev mRSS '+m[1]);}
+  if(/\b(diffuse|dcSSc)\b/i.test(t))$('subset').value='dc';else if(/\b(limited|lcSSc)\b/i.test(t))$('subset').value='lc';else if(/sine scleroderma/i.test(t))$('subset').value='sine';
+  // skin map
+  const SK=/\b(?:(R|L|right|left|bilateral|both)\s+)?(face|chest|abdomen|upper arms?|forearms?|hands?|fingers?|thighs?|lower legs?|legs?|feet|foot)\s*[:=]?\s*([0-3])\b(?![\d․])/gi;
+  const MAP={face:'face',chest:'chest',abdomen:'abd',upperarm:'uarm',forearm:'farm',hand:'hand',finger:'fing',thigh:'thigh',lowerleg:'leg',leg:'leg',feet:'foot',foot:'foot'};
+  let nsk=0;const sk=[...tS.matchAll(SK)];
+  if(sk.length){A.clearSkin();sk.forEach(x=>{const k=MAP[x[2].toLowerCase().replace(/\s/g,'').replace(/s$/,'')]||MAP[x[2].toLowerCase()];if(!k)return;const v=+x[3];
+    if(k==='face'||k==='chest'||k==='abd'){A.setR(k,v);nsk++;return;}
+    const sd=x[1]?x[1].toLowerCase():'b';const sides=/^(r|right)$/.test(sd)?['R']:/^(l|left)$/.test(sd)?['L']:['R','L'];sides.forEach(s=>{A.setR(s+'_'+k,v);nsk++;});});
+    f.push(nsk+' skin areas');}
+  // drugs
+  let d;
+  m=t.match(/\b(?:mycophenolate(?:\s*mofetil)?|MMF|cellcept)\s*(\d+(?:\.\d+)?)\s*(g|mg)/i);if(m){d=+m[1];if(/mg/i.test(m[2])||d>10)d/=1000;if(/BID|twice/i.test(t.slice(m.index,m.index+40)))d*=2;$('mmf').value=d;f.push('MMF '+d+' g');}
+  m=t.match(/\b(?:MTX|methotrexate)\s*(\d+(?:\.\d+)?)\s*mg/i);if(m){$('mtx').value=m[1];f.push('MTX '+m[1]);}
+  m=t.match(/\bpred(?:nisolone|nisone)?\s*(\d+(?:\.\d+)?)\s*mg/i);if(m){$('pred').value=m[1];f.push('pred '+m[1]);}
+  m=t.match(/\bnintedanib\s*(\d+)/i);if(m){$('nin').value=m[1];f.push('nintedanib '+m[1]);}else if(pos(tS,/nintedanib/i)&&/\bon\b[^.]*nintedanib/i.test(tS)){$('nin').value=150;f.push('nintedanib 150');}
+  if(/\bon\b[^.]*(cyclophosphamide|CYC)/i.test(tS)){$('bio').value='cyc';f.push('CYC');}else if(/\bon\b[^.]*rituximab/i.test(tS)){$('bio').value='rtx';f.push('rituximab');}else if(/\bon\b[^.]*tocilizumab/i.test(tS)){$('bio').value='tcz';f.push('tocilizumab');}
+  const dose=(re,mult)=>{const x=t.match(re);if(!x)return null;let v=+x[1];const tail=t.slice(x.index,x.index+x[0].length+20);if(mult&&/\b(TID|tds|three times)\b/i.test(tail))v*=3;else if(mult&&/\b(BID|bd|twice)\b/i.test(tail))v*=2;return v;};
+  let v;
+  if((v=dose(/\bnifedipine(?:\s*ER|\s*XL|\s*LA)?\s*(\d+)/i,true))!==null)setSel('ccb','nif','ccbD',v,f,'nifedipine');else if((v=dose(/\bamlodipine\s*(\d+)/i,true))!==null)setSel('ccb','aml','ccbD',v,f,'amlodipine');
+  if((v=dose(/\bsildenafil\s*(\d+)/i,true))!==null)setSel('pde','sil','pdeD',v,f,'sildenafil');else if((v=dose(/\btadalafil\s*(\d+)/i,true))!==null)setSel('pde','tad','pdeD',v,f,'tadalafil');
+  if((v=dose(/\bbosentan\s*(\d+(?:\.\d+)?)/i,true))!==null)setSel('era','bos','eraD',v,f,'bosentan');else if((v=dose(/\bambrisentan\s*(\d+)/i,true))!==null)setSel('era','amb','eraD',v,f,'ambrisentan');else if((v=dose(/\bmacitentan\s*(\d+)/i,true))!==null)setSel('era','mac','eraD',v,f,'macitentan');
+  if((v=dose(/\bcaptopril\s*(\d+(?:\.\d+)?)/i,true))!==null)setSel('acei','cap','aceiD',v,f,'captopril');else if((v=dose(/\benalapril\s*(\d+)/i,true))!==null)setSel('acei','ena','aceiD',v,f,'enalapril');else if((v=dose(/\bramipril\s*(\d+(?:\.\d+)?)/i,true))!==null)setSel('acei','ram','aceiD',v,f,'ramipril');
+  if((v=dose(/\b(?:omeprazole|esomeprazole|pantoprazole|lansoprazole|rabeprazole|PPI)\s*(\d+)/i,true))!==null){$('ppi').value=v;f.push('PPI '+v);}
+  if((v=dose(/\bdomperidone\s*(\d+)/i,true))!==null){$('domp').value=v;f.push('domperidone '+v);}
+  m=tS.match(/(?:mycophenolate|MMF|methotrexate|MTX|rituximab|tocilizumab|cyclophosphamide)[^.]*?\bfor\s*(\d+)\s*(months?|years?|weeks?)/i);
+  if(m){const n=+m[1];$('isMo').value=/^y/i.test(m[2])?n*12:/^w/i.test(m[2])?Math.round(n/4.3):n;f.push('on IS '+m[1]+' '+m[2]);}
+  // checkboxes
+  const C=[['raynaud',/raynaud/i,'Raynaud'],['puffy',/puffy (fingers|hands)/i,'puffy'],['sclerodact',/sclerodactyly/i,'sclerodactyly'],['telang',/telangiectas/i,'telangiectasia'],['nfc',/nailfold|capillaroscop/i,'NFC'],['pits',/pitting scar/i,'pits'],['dskin',/skin (worsening|progressing|getting worse)|worsening skin/i,'Δ-skin'],['itch',/prurit|itch/i,'itch'],['tfr',/tendon friction/i,'TFR'],['calc',/calcinosis/i,'calcinosis'],
+   ['duRec',/recurrent (digital )?ulcers?/i,'recurrent DU'],['cdi',/critical (digital )?isch/i,'CDI'],['gangrene',/gangrene/i,'gangrene'],['duInf',/infected ulcer|osteomyelitis/i,'infected DU'],
+   ['ild',/\bILD\b|NSIP|\bUIP\b|interstitial|lung fibrosis|fibrotic/i,'ILD'],['dysp',/dyspn|breathless|short(ness)? of breath/i,'dyspnoea'],['cough',/cough/i,'cough'],['myocard',/myocarditis|troponin/i,'myocarditis'],['arrhy',/arrhythm|heart block|palpitation/i,'arrhythmia'],['peric',/pericardial effusion/i,'pericardial'],['lvdys',/LV dysfunction|LVEF\s*[1-4]\d/i,'LV dysfunction'],
+   ['newHT',/new(-onset)? hypertension/i,'new HT'],['maha',/schistocyt|MAHA|microangiopathic/i,'MAHA'],['htEnc',/headache|visual (change|blur)|seizure/i,'headache/visual'],['pedema',/pulmonary oedema|pulmonary edema/i,'pulm oedema'],
+   ['gerd',/reflux|heartburn|GERD|GORD/i,'reflux'],['dysph',/dysphagia/i,'dysphagia'],['satiety',/early satiety|nausea|gastroparesis/i,'gastroparesis'],['sibo',/bloat|diarrh|SIBO/i,'SIBO'],['constip',/constipation|pseudo-?obstruction/i,'constipation'],['fi',/(faecal|fecal) incontinence/i,'FI'],['gave',/GAVE|watermelon|iron deficiency/i,'GAVE/iron'],['malnut',/weight loss|malnutrition|cachexia/i,'malnutrition'],
+   ['arth',/arthritis|synovitis/i,'arthritis'],['myos',/myositis|myopathy/i,'myositis'],['contr',/contracture/i,'contractures'],
+   ['ana',/\bANA\b/i,'ANA'],['aca',/centromere|\bACA\b/i,'ACA'],['scl70',/Scl-?70|topoisomerase/i,'Scl-70'],['rnap',/RNA pol(ymerase)?\s*(III|3)?|RNAP/i,'RNAP III'],['u3',/U3-?RNP|fibrillarin/i,'U3RNP'],['thto',/Th\/To/i,'Th/To'],['pmscl',/PM\/?-?Scl/i,'PM/Scl'],['u1',/U1-?RNP/i,'U1RNP'],
+   ['ltbi',/latent TB|LTBI|IGRA\s*(pos|\+|positive)/i,'LTBI'],['infect',/sepsis|pneumonia|cellulitis|febrile|fever/i,'infection'],['anticoag',/warfarin|apixaban|rivaroxaban|dabigatran|edoxaban|anticoagula/i,'anticoagulant'],['mmfGI',/MMF[^.]*(intoleran|diarrh|GI upset)/i,'MMF GI'],['asa',/aspirin/i,'aspirin'],['ilo',/iloprost|prostanoid|epoprostenol/i,'iloprost']];
+  C.forEach(([id,re,l])=>setChk(id,pos(tS,re),f,l));
+  if(/\bsmoker|smokes|smoking\b/i.test(t)&&!/non-?smoker|never smok|ex-?smoker|former smoker/i.test(t))setChk('smoke',true,f,'smoker');
+  if(/HBsAg\s*(pos|\+|positive)/i.test(t))setChk('hbsag',true,f,'HBsAg+');
+  if(/anti-?HBc\s*(pos|\+|positive)/i.test(t))setChk('antihbc',true,f,'anti-HBc+');
+  if(/planning (a )?pregnancy|wants? to conceive|trying to conceive/i.test(t)){$('preg').value='plan';f.push('planning pregnancy');}
+  else if(/\bpregnant\b/i.test(t)&&!/not pregnant/i.test(t)){$('preg').value='preg';f.push('pregnant');}
+  else if(/breast-?feeding/i.test(t)){$('preg').value='bf';f.push('breastfeeding');}
+  $('found').innerHTML=f.length?f.map(x=>`<span class="tag">${esc(x)}</span>`).join(''):'<span class="tag m">nothing recognised</span>';
+  render();
+}
+
+/* ---------- examples ---------- */
+const EX=[
+  'OPD. 42F with diffuse SSc, Raynaud for 2 years, first non-Raynaud symptom 14 months ago. Puffy fingers then sclerodactyly. Skin: fingers 3, hands 2, forearms 2, upper arms 2, face 1, chest 1, abdomen 1, thighs 1, legs 1. Previous mRSS 16, 6 months ago. Skin worsening over the last month. Tendon friction rubs at knees. Anti-Scl-70 positive, ANA positive. HRCT NSIP 15% extent. FVC 76%, DLCO 58%. CRP 14. Hb 11.8, WBC 7.2, platelets 330. Wt 55 kg, ht 160 cm, Cr 0.6. BP 118/72. Not on treatment.',
+  'OPD. 61F limited SSc for 12 years, anti-centromere positive. Raynaud, telangiectasia, sclerodactyly, pitting scars. Skin: fingers 2, hands 1, face 1. Exertional dyspnoea, WHO FC III. Echo TRV 3.3 m/s. NT-proBNP 680. FVC 92%, DLCO 44%. 6MWD 320 m. No ILD on HRCT. On nifedipine 30 mg daily, omeprazole 20 mg. Wt 52 kg, ht 155 cm, Cr 0.9. BP 126/78.',
+  'IPD. 38F diffuse SSc 8 months, anti-RNA polymerase III positive, rapidly progressive skin. Skin: fingers 3, hands 3, forearms 3, upper arms 2, chest 2, abdomen 2, thighs 2, legs 2, feet 1, face 2. Started prednisolone 20 mg 3 weeks ago. Now headache, BP 186/108, Cr 1.8 (baseline 0.6), platelets 82,000, schistocytes on smear, LDH 620. Hb 9.2. UPCR 0.9. Wt 50 kg, ht 158 cm.',
+  'OPD. 50F limited SSc 6 years, anti-centromere positive. Severe Raynaud 8 attacks per day. 3 active digital ulcers on fingertips, recurrent ulcers over the last year. R index finger dusky and cold with critical digital ischaemia. On amlodipine 10 mg. Smoker. Skin: fingers 2, hands 1. FVC 88%, DLCO 70%. BP 104/66. Wt 58 kg, ht 162 cm, Cr 0.7.',
+  'OPD. 47M diffuse SSc 3 years, anti-Scl-70 positive. On mycophenolate 2 g/day for 12 months. HRCT fibrotic NSIP extent 30%. FVC 64% (72% a year ago), FVC decline 8%, DLCO 45%. Exertional dyspnoea and cough, SpO2 93%. Skin: fingers 2, hands 2, forearms 1, upper arms 1, chest 1, face 1. Previous mRSS 14, 12 months ago. CRP 6. WBC 5.1, platelets 260. Wt 68 kg, ht 172 cm, Cr 1.0, ALT 30. BP 124/80.',
+  'OPD. 56F limited SSc 10 years, anti-centromere positive. Heartburn and dysphagia despite omeprazole 20 mg daily, bloating and diarrhoea, weight loss 8% in 6 months, iron deficiency anaemia, Hb 9.4. Raynaud. Skin: fingers 2, face 1. On nifedipine 30 mg daily. FVC 95%, DLCO 72%. NT-proBNP 90. QTc 440. Wt 44 kg, ht 158 cm, Cr 0.7. BP 112/70.'
+];
+function loadEx(i){resetAll(true);$('hx').value=EX[i];parseHx();render();setView('plan');}
+const mobile=()=>window.matchMedia('(max-width:980px)').matches;
+function setView(v,noScroll){document.body.dataset.view=v;document.querySelectorAll('.mtabs [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(!noScroll&&mobile())window.scrollTo(0,0);}
+function resetAll(quiet){$('f').reset();$('found').innerHTML='';A.clearSkin();if(!quiet)render();}
+
+/* ---------- copy ---------- */
+function planText(){
+  const L=['SYSTEMIC SCLEROSIS CARE PLAN (EULAR 2023 / ACR-CHEST 2023 / ESC-ERS 2022)'];
+  const hx=$('hx').value.trim();if(hx)L.push('History: '+hx);
+  const inv=Object.keys(A.ST).filter(k=>A.ST[k]);if(inv.length)L.push('Skin: '+inv.map(k=>A.RI[k].lab+' '+A.ST[k]).join(', '));
+  L.push('Summary: '+[...document.querySelectorAll('#tiles .tile')].map(t=>t.querySelector('.k').textContent+' '+t.querySelector('.v').textContent.replace(/\s+/g,' ').trim()).join(' · '));
+  document.querySelectorAll('#plan > .alert, #plan > .sec').forEach(el=>{
+    if(el.classList.contains('alert')){L.push('','!! '+el.innerText.replace(/\s*\n+\s*/g,' — '));return;}
+    L.push('','== '+el.querySelector('h3').textContent.toUpperCase()+' ==');
+    el.querySelectorAll('.bd > *').forEach(ch=>{
+      if(ch.classList.contains('minimap'))return;
+      if(ch.tagName==='H4')L.push('','-- '+ch.textContent);
+      else if(ch.classList.contains('verdict'))L.push('> '+ch.innerText.replace(/\s+/g,' ').trim());
+      else if(ch.tagName==='UL')ch.querySelectorAll('li').forEach(x=>{const c=x.querySelector('.cls').textContent;L.push('  - '+(c!=='•'?'['+c+'] ':'')+x.querySelector('.tx').innerText.replace(/\s*\n+\s*/g,' — '));});
+      else if(ch.classList.contains('tblwrap'))ch.querySelectorAll('tbody tr').forEach(tr=>L.push('  - '+[...tr.cells].map(td=>td.innerText.replace(/\s*\n+\s*/g,' — ').trim()).join(' | ')));
+      else if(ch.innerText.trim())L.push(ch.innerText.trim());
+    });
+  });
+  return L.join('\n');
+}
+let toastTimer;
+function toast(m,action,ms){const t=$('toast');t.textContent=m;if(action){const b=document.createElement('button');b.type='button';b.textContent=action.label;b.onclick=()=>{t.classList.remove('on');action.fn();};t.appendChild(b);}t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),ms||1600);}
+$('copyBtn').addEventListener('click',()=>{
+  const txt=planText();const done=()=>toast('Plan copied');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>fallback(txt));else fallback(txt);
+  function fallback(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){toast('Copy failed');}a.remove();}
+});
+
+/* ---------- wiring ---------- */
+const skip=e=>e.target.id==='hx'||e.target.name==='smode';
+$('f').addEventListener('input',e=>{if(!skip(e))render();});
+$('f').addEventListener('change',e=>{if(!skip(e))render();});
+$('parseBtn').addEventListener('click',()=>{parseHx();if(mobile()&&$('hx').value.trim())toast('Filled — check the skin map and boxes, then tap Plan');});
+document.querySelectorAll('.mtabs [data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+setView('inputs',true);
+function formEls(){return [...$('f').elements].filter(e=>e.name||e.id);}
+function snapshot(){return {v:formEls().map(e=>(e.type==='checkbox'||e.type==='radio')?e.checked:e.value),found:$('found').innerHTML,s:{...A.ST}};}
+function restore(snap){formEls().forEach((e,i)=>{if(e.type==='checkbox'||e.type==='radio')e.checked=snap.v[i];else e.value=snap.v[i];});$('found').innerHTML=snap.found;Object.keys(snap.s).forEach(k=>A.setR(k,snap.s[k]));render();}
+function isDirty(){return Object.values(A.ST).some(Boolean)||formEls().some(e=>(e.type==='checkbox'||e.type==='radio')?e.checked!==e.defaultChecked:e.tagName==='SELECT'?[...e.options].some(o=>o.selected!==o.defaultSelected):e.value!==e.defaultValue);}
+function newCase(){
+  const dirty=isDirty(),snap=dirty?snapshot():null;
+  resetAll(false);setView('inputs');window.scrollTo(0,0);$('f').scrollTop=0;
+  try{$('hx').focus({preventScroll:true});}catch(e){}
+  if(dirty)toast('All details cleared — ready for a new case',{label:'Undo',fn:()=>{restore(snap);toast('Previous case restored');}},6000);else toast('Ready for a new case');
+}
+document.querySelectorAll('[data-new]').forEach(b=>b.addEventListener('click',newCase));
+document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>loadEx(+b.dataset.ex)));
+
+/* theme */
+const root=document.documentElement;
+function setTheme(v){
+  if(v==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',v);
+  document.querySelectorAll('[data-theme-set]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-theme-set')===v));
+  try{localStorage.setItem('sscare-theme',v);}catch(e){}
+}
+document.querySelectorAll('[data-theme-set]').forEach(b=>b.addEventListener('click',()=>setTheme(b.getAttribute('data-theme-set'))));
+try{const v=localStorage.getItem('sscare-theme');if(v)setTheme(v);}catch(e){}
+render();
+})();
+</script>
+
+<div class="zcl-modal" id="zclModal" hidden role="dialog" aria-modal="true" aria-labelledby="zclTitle"><div class="zcl-sheet"><header><h2 id="zclTitle">What's new<small>Version history</small></h2><button type="button" class="zcl-x" data-zcl-close aria-label="Close">×</button></header><div class="zcl-bd" id="zclBody"></div></div></div>
+<script>
+/* ---------- changelog (newest first; bump on every update) ---------- */
+(function(){
+const changelogData=[
+ {"version":"v1.1.0","date":"December 14, 2026","features":["Every block can be folded: tap its header to open or close it, or use Collapse all / Expand all at the top. Blocks start folded except the first one, and the app remembers what you opened."],"bugs":[]},
+ {"version":"v1.0.3","date":"October 7, 2026","features":["Plan blocks are colour-coded: disease activity and assessment in blue, treatment-step and drug-dosing blocks in green, monitoring in orange."],"bugs":[]},
+ {"version":"v1.0.2","date":"October 6, 2026","features":["Theme switch is now a single sun/moon button, as in the Bronchodilator Guide: it follows your device setting until you tap it, then remembers your choice."],"bugs":[]},
+ {
+  "version": "v1.0.1",
+  "date": "October 6, 2026",
+  "features": [
+   "In-app changelog — tap the version badge next to the title."
+  ],
+  "bugs": []
+ },
+ {
+  "version": "v1.0.0",
+  "date": "October 3, 2026",
+  "features": [
+   "First release: modified Rodnan skin score body map (17 areas, 0–3) with progression check; ACR/EULAR 2013 classification and EUSTAR activity; antibody risk profile; ILD, pulmonary hypertension, Raynaud/digital ulcer, renal crisis, GI and cardiac sections; dose table for MMF, methotrexate, cyclophosphamide, nintedanib, tocilizumab and vasodilators; auto-fill, six examples, copy and print."
+  ],
+  "bugs": []
+ }
+];
+const APP_VERSION=changelogData[0].version;
+const modal=document.getElementById('zclModal'),body=document.getElementById('zclBody');
+const btn=document.createElement('button');btn.type='button';btn.className='zcl-ver';btn.title="What's new";btn.textContent=APP_VERSION;
+function place(){if(btn.isConnected)return;const a=document.querySelector("h1");if(a)a.appendChild(btn);}
+place();setInterval(place,1500);
+let back=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function open(){back=document.activeElement;
+  body.innerHTML=changelogData.map(l=>'<div class="zcl-item"><h3>'+esc(l.version)+'<span>'+esc(l.date)+'</span></h3>'+(l.features.length?'<h5>New</h5><ul>'+l.features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+(l.bugs.length?'<h5>Fixed</h5><ul>'+l.bugs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>').join('');
+  modal.hidden=false;document.documentElement.style.overflow='hidden';try{modal.querySelector('[data-zcl-close]').focus();}catch(e){}}
+function close(){modal.hidden=true;document.documentElement.style.overflow='';try{back&&back.focus();}catch(e){}}
+btn.addEventListener('click',open);
+modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-zcl-close]'))close();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close();});
+})();
+</script>
+
+<script>
+/* ---------- sun/moon theme button (drives the app's own light/dark controls, kept hidden) ---------- */
+(function(){
+var C={"hide":".seg-theme","light":"[data-theme-set=\"light\"]","dark":"[data-theme-set=\"dark\"]"},root=document.documentElement;
+var old=document.querySelector(C.hide);if(old&&C.parent)old=old.parentElement;if(!old)return;
+var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+var btn=document.createElement('button');btn.type='button';btn.className='zth';
+old.classList.add('zth-hidden');old.insertAdjacentElement('afterend',btn);
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+function cur(){var a=root.getAttribute('data-theme');if(a==='light'||a==='dark')return a;return mq&&mq.matches?'dark':'light';}
+function thai(){return (root.getAttribute('lang')||'').slice(0,2)==='th';}
+function paint(){var d=cur()==='dark';btn.innerHTML=d?SUN:MOON;
+  var l=d?(thai()?'เปลี่ยนเป็นโหมดสว่าง':'Switch to light mode'):(thai()?'เปลี่ยนเป็นโหมดมืด':'Switch to dark mode');
+  btn.setAttribute('aria-label',l);btn.title=l;}
+btn.addEventListener('click',function(){var t=document.querySelector(cur()==='dark'?C.light:C.dark);if(t)t.click();paint();});
+new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-theme','lang']});
+if(mq){if(mq.addEventListener)mq.addEventListener('change',paint);else if(mq.addListener)mq.addListener(paint);}
+paint();
+})();
+</script>
+<script id="zfold">
+/* ---------- collapsible blocks ---------- */
+(function(){
+  var SEL='.card,.sec,.simple>div.sm-card,section.panel,div.panel,section.section';
+  var KEY='zfold2:'+(document.title||'app'),st={};
+  try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function headOf(b){
+    var h=b.querySelector(':scope>h2,:scope>header,:scope>.sm-h,:scope>.panel-head,:scope>.section-head,:scope>h3');
+    if(h)return h;
+    var x=b.querySelector('h2,h3');if(!x)return null;
+    var k=x;while(k.parentElement&&k.parentElement!==b)k=k.parentElement;
+    if(k.parentElement!==b)return null;
+    return (k===x||k.children.length<=2)?k:null;   /* heading buried in a content wrapper: leave the block alone */
+  }
+  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
+  function setState(b,closed){
+    if(closed)b.setAttribute('data-zf','closed');else b.removeAttribute('data-zf');
+    var h=b.querySelector('.zf-head');if(h)h.setAttribute('aria-expanded',String(!closed));
+  }
+  /* everything starts folded except the main block(s) */
+  function defOpen(b){
+    if(/^(history|consult note|current meds|setting & situation|picbox|dose calculator|new weekly schedule|active joints|skin — modified|muscle strength — mmt|joints — flare)/i.test(b.dataset.zfn))return true;
+    return document.querySelector('[data-zfn]')===b;
+  }
+  function prep(){
+    document.querySelectorAll(SEL).forEach(function(b){
+      if(b.tagName==='DETAILS'||b.closest('details,[role=dialog],dialog,.modal,.zcl-back,.zcl-modal,.sheet,.sheet-doc'))return;
+      var h=headOf(b);if(!h)return;
+      if(!h.classList.contains('zf-head')){
+        h.classList.add('zf-head','zf-keep');h.setAttribute('role','button');h.setAttribute('tabindex','0');
+        var p=h.previousElementSibling;while(p){p.classList.add('zf-keep');p=p.previousElementSibling;}
+        b.dataset.zfn=name(b,h);
+        var s0=st[b.dataset.zfn];setState(b,s0?s0==='c':!defOpen(b));
+      }
+    });
+    paintAll();
+  }
+  function toggle(b,force){
+    var closed=force!=null?force:b.getAttribute('data-zf')!=='closed';
+    setState(b,closed);
+    st[b.dataset.zfn]=closed?'c':'o';
+    save();paintAll();
+    if(!closed)setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},30);
+  }
+  function blocks(){return [].filter.call(document.querySelectorAll(SEL),function(b){return b.dataset.zfn!=null&&b.offsetParent!==null;});}
+  var allBtn=null;
+  function anyOpen(){return blocks().some(function(b){return b.getAttribute('data-zf')!=='closed';});}
+  function paintAll(){if(allBtn)allBtn.textContent=anyOpen()?'Collapse all':'Expand all';}
+  function addAll(){
+    var host=document.querySelector('.top,header.mast,header.masthead,.masthead');if(!host||allBtn)return;
+    allBtn=document.createElement('button');allBtn.type='button';allBtn.className='zf-all btn';
+    allBtn.addEventListener('click',function(){var c=anyOpen();blocks().forEach(function(b){toggle(b,c);});});
+    var anchor=host.querySelector('.zth,[data-new]');
+    if(anchor&&anchor.parentElement)anchor.parentElement.insertBefore(allBtn,anchor);else host.appendChild(allBtn);
+    paintAll();
+  }
+  function act(e){
+    var h=e.target.closest&&e.target.closest('.zf-head');if(!h)return;
+    if(e.target.closest('button,a,input,select,textarea,label,summary')&&e.target.closest('button,a,input,select,textarea,label,summary')!==h)return;
+    var b=h.closest('[data-zfn]');if(!b)return;
+    if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;if(e.target!==h)return;e.preventDefault();}
+    toggle(b);
+  }
+  document.addEventListener('click',act);document.addEventListener('keydown',act);
+  /* Copy / Print read the page text, so unfold everything for a moment */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button');if(!b||b.classList.contains('zf-all'))return;
+    if(!/copy|print|คัดลอก|พิมพ์/i.test((b.textContent||'')+' '+(b.id||'')))return;
+    var c=[].slice.call(document.querySelectorAll('[data-zf="closed"]'));if(!c.length)return;
+    c.forEach(function(x){x.removeAttribute('data-zf');});
+    setTimeout(function(){c.forEach(function(x){if(x.isConnected)x.setAttribute('data-zf','closed');});},1200);
+  },true);
+  window.addEventListener('beforeprint',function(){});
+  var q=0;function later(){if(q)return;q=1;setTimeout(function(){q=0;prep();},0);}
+  function start(){prep();addAll();new MutationObserver(later).observe(document.body,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+</body>
+</html>

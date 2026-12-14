@@ -1,0 +1,1653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RA Care Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --ground:#EFF1F5; --surface:#FFFFFF; --surface-2:#E7EAF1; --surface-3:#DBE0EA;
+  --ink:#141722; --ink-2:#4B5164; --ink-3:#787F93;
+  --rule:#D6DAE4; --rule-2:#B9BFCE;
+  --acc:#33478C; --acc-wash:#E7EAF6; --acc-line:#C3CAE6; --on-accent:#FFFFFF;
+  --good:#0B7045; --good-wash:#E3F1E9; --good-line:#BADBC9;
+  --warn:#8D6100; --warn-wash:#F7EEDA; --warn-line:#E4D2A8;
+  --bad:#AC2229;  --bad-wash:#FAE9E9;  --bad-line:#EBC4C5;
+  --c-s:#1F6F87; --c-d:#33478C; --c-t:#5B4A9E; --c-x:#AC2229; --c-p:#0B7045; --c-r:#9B2E6B; --c-f:#8A5712;
+  --shadow:0 1px 2px rgba(20,23,34,.07);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --ground:#0E1016; --surface:#161A24; --surface-2:#1E2331; --surface-3:#282E3E;
+    --ink:#ECEFF6; --ink-2:#A6AEC2; --ink-3:#7C8499;
+    --rule:#262C3A; --rule-2:#3A4256;
+    --acc:#8CA5E8; --acc-wash:#1A2340; --acc-line:#2E3B63; --on-accent:#0E1016;
+    --good:#45C585; --good-wash:#102C1E; --good-line:#1F4A33;
+    --warn:#E0A93C; --warn-wash:#2E2412; --warn-line:#50401B;
+    --bad:#EE7A76;  --bad-wash:#301715;  --bad-line:#522522;
+    --c-s:#58B8D2; --c-d:#8CA5E8; --c-t:#A99BE8; --c-x:#EE7A76; --c-p:#45C585; --c-r:#E68AB9; --c-f:#DCA24E;
+    --shadow:0 1px 2px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --ground:#0E1016; --surface:#161A24; --surface-2:#1E2331; --surface-3:#282E3E;
+  --ink:#ECEFF6; --ink-2:#A6AEC2; --ink-3:#7C8499;
+  --rule:#262C3A; --rule-2:#3A4256;
+  --acc:#8CA5E8; --acc-wash:#1A2340; --acc-line:#2E3B63; --on-accent:#0E1016;
+  --good:#45C585; --good-wash:#102C1E; --good-line:#1F4A33;
+  --warn:#E0A93C; --warn-wash:#2E2412; --warn-line:#50401B;
+  --bad:#EE7A76;  --bad-wash:#301715;  --bad-line:#522522;
+  --c-s:#58B8D2; --c-d:#8CA5E8; --c-t:#A99BE8; --c-x:#EE7A76; --c-p:#45C585; --c-r:#E68AB9; --c-f:#DCA24E;
+  --shadow:0 1px 2px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--surface)}
+.top h1{margin:0;font:700 19px/1.2 var(--cond);letter-spacing:.2px}
+.top .sub{color:var(--ink-3);font-size:12.5px}
+.top .sp{flex:1}
+.seg-theme{display:inline-flex;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden}
+.seg-theme button{border:0;background:transparent;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--ink-2)}
+.seg-theme button.on{background:var(--acc);color:var(--on-accent)}
+.wrap{display:grid;grid-template-columns:minmax(360px,470px) 1fr;gap:18px;padding:18px 20px 40px;max-width:1500px;margin:0 auto}
+.inputs{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr;padding:14px 16px 40px}
+  .inputs{position:static;max-height:none;overflow:visible;padding-right:0}
+}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);margin-bottom:12px}
+.card>h2{margin:0;padding:10px 14px;font:600 13px/1.3 var(--cond);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:8px}
+.card>h2 .n{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.card .bd{padding:12px 14px}
+textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);padding:8px 10px;line-height:1.45}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--acc-line);outline-offset:0;border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--rule-2);background:var(--surface);border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13px;font-weight:500}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px 10px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld>span{font-size:11.5px;color:var(--ink-3);font-weight:500}
+.fld input,.fld select{width:100%;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);padding:6px 8px;min-width:0}
+.fld .dual{display:flex;gap:4px}
+.fld .dual input{flex:1}
+.fld .dual select{width:auto;flex:0 0 auto;padding:6px 4px}
+.lbl{font-size:11.5px;color:var(--ink-3);font-weight:600;margin:12px 0 5px;letter-spacing:.3px}
+.lbl:first-child{margin-top:0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden;background:var(--surface)}
+.seg label{cursor:pointer;position:relative}
+.seg input,.fld .seg input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;opacity:0;pointer-events:none}
+.seg span{display:block;padding:5px 10px;font-size:12.5px;color:var(--ink-2);border-right:1px solid var(--rule)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:var(--acc);color:var(--on-accent)}
+.seg input:focus-visible+span{outline:2px solid var(--acc-line);outline-offset:-2px}
+.cks{display:flex;flex-wrap:wrap;gap:6px}
+.ck{cursor:pointer;user-select:none;position:relative}
+.ck input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.ck span{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--rule-2);border-radius:999px;font-size:12.5px;color:var(--ink-2);background:var(--surface);line-height:1.3}
+.ck span::before{content:"";width:9px;height:9px;border-radius:3px;border:1.5px solid var(--rule-2);flex:0 0 auto}
+.ck input:checked+span{background:var(--acc-wash);border-color:var(--acc);color:var(--ink)}
+.ck input:checked+span::before{background:var(--acc);border-color:var(--acc)}
+.ck input:focus-visible+span{outline:2px solid var(--acc-line)}
+.ck input:disabled+span{opacity:.45;cursor:not-allowed}
+.ck.danger input:checked+span{background:var(--bad-wash);border-color:var(--bad)}
+.ck.danger input:checked+span::before{background:var(--bad);border-color:var(--bad)}
+.hint{font-size:12px;color:var(--ink-3);margin-top:6px}
+.found{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
+.found .tag{font-size:11.5px;padding:2px 7px;border-radius:5px;background:var(--good-wash);border:1px solid var(--good-line);color:var(--good)}
+.found .tag.m{background:var(--surface-2);border-color:var(--rule);color:var(--ink-3)}
+
+/* plan */
+.plan-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.plan-head h2{margin:0;font:700 17px/1.2 var(--cond);flex:1;min-width:180px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;box-shadow:var(--shadow)}
+.tile .k{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.tile .v{font:600 22px/1.15 var(--mono);margin-top:3px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:13px;color:var(--ink-3);font-weight:500}
+.tile .s{font-size:12px;color:var(--ink-2);margin-top:2px}
+.tile.bad{border-color:var(--bad-line);background:var(--bad-wash)} .tile.bad .v{color:var(--bad)}
+.tile.warn{border-color:var(--warn-line);background:var(--warn-wash)} .tile.warn .v{color:var(--warn)}
+.tile.good .v{color:var(--good)}
+.alert{border:1px solid var(--bad-line);background:var(--bad-wash);border-left:4px solid var(--bad);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.alert b.h{display:block;color:var(--bad);font-family:var(--cond);font-size:14px;letter-spacing:.3px;margin-bottom:3px}
+.alert.w{border-color:var(--warn-line);background:var(--warn-wash);border-left-color:var(--warn)}
+.alert.w b.h{color:var(--warn)}
+.sec{background:var(--surface);border:1px solid var(--rule);border-radius:10px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+.sec>header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.sec>header .L{width:34px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 15px/1 var(--cond);color:#fff;flex:0 0 auto;letter-spacing:.2px}
+.sec>header .L.sm{font-size:11.5px}
+.sec>header h3{margin:0;font:600 15px/1.25 var(--cond)}
+.sec>header p{margin:0;font-size:12px;color:var(--ink-3)}
+.sec.s .L{background:var(--c-s)} .sec.d .L{background:var(--c-d)} .sec.t .L{background:var(--c-t)} .sec.x .L{background:var(--c-x)} .sec.p .L{background:var(--c-p)} .sec.r .L{background:var(--c-r)} .sec.f .L{background:var(--c-f)}
+:root[data-theme="dark"] .sec>header .L{color:#0E1016}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sec>header .L{color:#0E1016}}
+.sec .bd{padding:6px 14px 12px}
+.sec h4{margin:12px 0 4px;font:600 12.5px/1.3 var(--cond);letter-spacing:.5px;text-transform:uppercase;color:var(--ink-2)}
+.verdict{margin:10px 0 4px;padding:9px 12px;border-radius:8px;background:var(--acc-wash);border:1px solid var(--acc-line);font-weight:500}
+.verdict.none{background:var(--surface-2);border-color:var(--rule)}
+.verdict.bad{background:var(--bad-wash);border-color:var(--bad-line)}
+.verdict.good{background:var(--good-wash);border-color:var(--good-line)}
+ul.it{list-style:none;margin:0;padding:0}
+ul.it li{display:flex;gap:9px;padding:6px 0;border-bottom:1px dashed var(--rule);align-items:flex-start}
+ul.it li:last-child{border-bottom:0}
+ul.it li .tx{flex:1;min-width:0}
+ul.it li .tx small{display:block;color:var(--ink-3);font-size:12px;margin-top:1px}
+ul.it li.flag .tx{color:var(--warn)}
+.cls{flex:0 0 auto;min-width:46px;text-align:center;font:600 10.5px/1 var(--mono);padding:4px 4px;border-radius:5px;margin-top:1px;border:1px solid;letter-spacing:.3px}
+.cls.NOW{color:#fff;background:var(--bad);border-color:var(--bad)}
+:root[data-theme="dark"] .cls.NOW{color:#0E1016}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cls.NOW{color:#0E1016}}
+.cls.DO{color:var(--good);background:var(--good-wash);border-color:var(--good-line)}
+.cls.CONS{color:var(--acc);background:var(--acc-wash);border-color:var(--acc-line)}
+.cls.MON{color:var(--warn);background:var(--warn-wash);border-color:var(--warn-line)}
+.cls.AVOID{color:var(--bad);background:var(--bad-wash);border-color:var(--bad-line)}
+.cls.dot{color:var(--ink-3);background:transparent;border-color:transparent}
+table.dose{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0}
+table.dose th,table.dose td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.dose th{font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+table.dose td.d{font-family:var(--mono);font-weight:600;font-size:12.5px}
+table.dose tr.pick td{background:var(--acc-wash)}
+table.dose td b.on{font:600 10px/1 var(--mono);color:var(--acc);border:1px solid var(--acc-line);border-radius:4px;padding:2px 4px;margin-left:4px;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+.brk{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.brk span{font:500 11.5px/1 var(--mono);padding:4px 6px;border-radius:5px;border:1px solid var(--rule);color:var(--ink-3)}
+.brk span.on{border-color:var(--acc);background:var(--acc-wash);color:var(--acc)}
+.legend{font-size:12px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 14px}
+.legend .cls{margin:0}
+.foot{font-size:12px;color:var(--ink-3);margin-top:14px;line-height:1.55}
+.muted{color:var(--ink-3)}
+details.lib{background:var(--surface);border:1px solid var(--rule);border-radius:10px;margin-bottom:8px;box-shadow:var(--shadow);overflow:hidden}
+details.lib>summary{cursor:pointer;padding:9px 14px;font:600 14px/1.3 var(--cond);display:flex;gap:10px;align-items:center;list-style:none}
+details.lib>summary::-webkit-details-marker{display:none}
+details.lib>summary::after{content:"+";margin-left:auto;font:600 16px/1 var(--mono);color:var(--ink-3)}
+details.lib[open]>summary::after{content:"–"}
+details.lib>summary .L{width:34px;height:24px;border-radius:6px;display:grid;place-items:center;font:700 11px/1 var(--cond);color:var(--c-x);border:1.5px solid var(--c-x);flex:0 0 auto}
+details.lib>summary small{font:400 12px/1.3 var(--sans);color:var(--ink-3)}
+details.lib .sec{border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none;margin:0}
+details.lib .sec>header{display:none}
+.libhead{font:700 15px/1.2 var(--cond);margin:22px 0 4px}
+.libsub{font-size:12px;color:var(--ink-3);margin:0 0 10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--ground);padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1;pointer-events:auto}
+.toast button{margin-left:10px;border:0;background:transparent;color:var(--acc-line);font:600 13px/1 var(--sans);text-decoration:underline;cursor:pointer;padding:4px 2px}
+.btn.new{border-color:var(--acc);color:var(--acc);font-weight:600}
+.btn.new:hover{background:var(--acc-wash)}
+.card>h2 .btn{margin-left:auto;text-transform:none;letter-spacing:0;font-family:var(--sans)}
+
+/* mobile */
+.mtabs{display:none}
+@media (max-width:980px){
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  body[data-view="plan"] .inputs{display:none}
+  body[data-view="inputs"] #out{display:none}
+  .mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--rule);box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+  .mtabs button{flex:1;min-height:46px;border:1px solid var(--rule-2);border-radius:10px;background:var(--surface);color:var(--ink-2);font:600 14px/1.2 var(--cond);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 6px}
+  .mtabs button small{font:500 11px/1.2 var(--mono);color:inherit;opacity:.85}
+  .mtabs button.on{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media (max-width:640px){
+  .top{padding:10px 16px;gap:8px}
+  .top h1{font-size:17px}
+  .top .sub{font-size:11.5px;line-height:1.4}
+  .top .sp{display:none}
+  .wrap{padding:12px 16px 24px;gap:12px}
+  input,select,textarea{font-size:16px!important}
+  .fld input,.fld select{padding:9px 10px}
+  .card .bd{padding:12px}
+  .grid{grid-template-columns:1fr 1fr}
+  .seg{display:flex;width:100%}
+  .seg label{flex:1 1 auto}
+  .seg span{padding:10px 10px;text-align:center;font-size:13.5px;height:100%;display:flex;align-items:center;justify-content:center}
+  .ck span{padding:8px 12px;font-size:13.5px}
+  .cks{gap:7px}
+  .btn{min-height:40px;padding:8px 12px}
+  .btn.sm{min-height:36px;padding:6px 10px}
+  .plan-head h2{flex-basis:100%}
+  .plan-head .btn{flex:1}
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .tile{padding:9px 10px}
+  .tile .v{font-size:19px}
+  .legend{font-size:11.5px;gap:6px 8px}
+  .sec>header{padding:10px 12px}
+  .sec .bd{padding:4px 12px 10px}
+  ul.it li{gap:8px;padding:8px 0}
+  .cls{min-width:40px;padding:4px 2px;font-size:10px}
+  .verdict{padding:9px 10px}
+  .alert{padding:10px}
+  table.dose thead{display:none}
+  table.dose,table.dose tbody{display:block}
+  table.dose tr{display:grid;grid-template-columns:1fr;gap:2px;padding:8px 0;border-bottom:1px solid var(--rule)}
+  table.dose td{border:0;padding:0}
+  table.dose td:first-child{font-weight:600}
+  table.dose td:last-child{font-size:12.5px;color:var(--ink-2)}
+  .brk span{font-size:11px}
+}
+@media print{
+  .mtabs{display:none!important}
+  .top .seg-theme,.top .btn,.inputs,.plan-head .btn,.toast,#lib{display:none!important}
+  .wrap{display:block;padding:0}
+  body{background:#fff}
+  .sec,.tile{box-shadow:none;break-inside:avoid}
+}
+
+/* ---------- RA joint map ---------- */
+.jtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.jtools .seg span{padding:5px 9px}
+.jmap{position:relative;border:1px solid var(--rule);border-radius:9px;background:var(--surface-2);padding:6px 4px 2px}
+.jmap svg{display:block;width:100%;height:auto;max-height:620px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sil{fill:var(--surface);stroke:var(--rule-2);stroke-width:1.4}
+.bone{stroke:var(--surface-3);fill:none;stroke-linecap:round;stroke-linejoin:round}
+.inset{fill:none;stroke:var(--rule);stroke-dasharray:3 3}
+.svlbl{font:600 10px/1 var(--mono);fill:var(--ink-3);letter-spacing:.4px}
+.svlbl.big{font:700 12px/1 var(--cond);fill:var(--ink-2)}
+.j{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.4;cursor:pointer;transition:stroke .1s}
+.j:hover{stroke:var(--acc);stroke-width:2.2}
+.j:focus{outline:none}
+.j:focus-visible{stroke:var(--acc);stroke-width:2.6}
+.j.t{fill:var(--warn)}
+.j.s{stroke:var(--bad);stroke-width:3.6}
+.j.s:hover{stroke:var(--bad)}
+.j.d28{stroke-dasharray:none}
+.jmap svg.only28 .j.n28,.jmap svg.only28 .n28g{display:none}
+.jmap svg:not(.only28) .j.n28{stroke-dasharray:2.4 1.6}
+.jmap svg:not(.only28) .j.n28.s{stroke-dasharray:none}
+.jtip{position:absolute;pointer-events:none;background:var(--ink);color:var(--ground);font:500 11.5px/1.2 var(--sans);padding:4px 7px;border-radius:5px;opacity:0;transition:opacity .1s;white-space:nowrap;transform:translate(-50%,-130%)}
+.jtip.on{opacity:1}
+.jleg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink-3);margin:8px 0 2px;align-items:center}
+.jleg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1.4px solid var(--ink-3);background:var(--surface)}
+.jleg i.t{background:var(--warn);border-color:var(--ink-3)}
+.jleg i.s{border:3px solid var(--bad)}
+.jleg i.ts{background:var(--warn);border:3px solid var(--bad)}
+.jleg i.n{border-style:dashed}
+.jcount{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.jcount div{background:var(--surface);border:1px solid var(--rule);border-radius:7px;padding:5px 7px;text-align:center}
+.jcount b{display:block;font:600 18px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.jcount small{font-size:10.5px;color:var(--ink-3);letter-spacing:.3px;text-transform:uppercase;font-weight:600}
+.jcount .t b{color:var(--warn)} .jcount .s b{color:var(--bad)}
+.jlist{font-size:12px;color:var(--ink-2);margin-top:6px;line-height:1.5}
+.jlist b{color:var(--ink-3);font-weight:600}
+.rng{display:flex;align-items:center;gap:8px}
+.rng input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.rng output{font:600 13px/1 var(--mono);min-width:30px;text-align:right}
+.minimap{float:right;width:min(240px,42%);margin:4px 0 8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--surface-2);padding:4px}
+.minimap svg{display:block;width:100%;height:auto}
+.minimap .j{cursor:default;pointer-events:none}
+.minimap svg .j.n28{stroke-dasharray:none}
+.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 6px}
+.stepper div{border:1px solid var(--rule);border-radius:8px;padding:7px 9px;font-size:12px;color:var(--ink-3);background:var(--surface)}
+.stepper div b{display:block;font:600 12.5px/1.25 var(--cond);color:var(--ink-2);letter-spacing:.3px}
+.stepper div.on{border-color:var(--acc);background:var(--acc-wash);color:var(--ink)}
+.stepper div.on b{color:var(--acc)}
+.stepper div.done{opacity:.7}
+.stepper div.done b::after{content:" ✓";color:var(--good)}
+.sec.a .L{background:var(--c-d)} .sec.m .L{background:var(--c-x)} .sec.n .L{background:var(--c-t)} .sec.k .L{background:var(--c-s)} .sec.v .L{background:var(--c-p)} .sec.c .L{background:var(--c-f)} .sec.q .L{background:var(--c-r)}
+@media (max-width:640px){
+  .jtools .seg{width:auto;display:inline-flex}
+  .jtools .seg span{padding:8px 10px}
+  .jcount b{font-size:16px}
+  .minimap{float:none;width:100%;max-width:300px;margin:6px auto 10px}
+  .stepper{grid-template-columns:1fr}
+}
+@media print{ .minimap{width:200px} }
+
+/* ---------- block category colours: activity = blue, treatment/dosing = green, monitoring = orange ---------- */
+:root{--cb:#2459B8;--cb-wash:#EAF1FC;--cb-line:#B9CDEE;--cg:#0B7045;--cg-wash:#E6F3EB;--cg-line:#B3D8C2;--co:#B4520C;--co-wash:#FDF0E5;--co-line:#EFC7A6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cb:#7EA8F2;--cb-wash:#15233B;--cb-line:#2A4470;--cg:#4CC98A;--cg-wash:#11291D;--cg-line:#24503A;--co:#F29A5C;--co-wash:#33210F;--co-line:#5E3A1A}}
+:root[data-theme="dark"]{--cb:#7EA8F2;--cb-wash:#15233B;--cb-line:#2A4470;--cg:#4CC98A;--cg-wash:#11291D;--cg-line:#24503A;--co:#F29A5C;--co-wash:#33210F;--co-line:#5E3A1A}
+.sec.cat-b{border-color:var(--cb-line);border-left:4px solid var(--cb)}
+.sec.cat-b>header{background:var(--cb-wash);border-bottom-color:var(--cb-line)}
+.sec.cat-b>header h3{color:var(--cb)}
+.sec.cat-b .L{background:var(--cb)}
+.sec.cat-g{border-color:var(--cg-line);border-left:4px solid var(--cg)}
+.sec.cat-g>header{background:var(--cg-wash);border-bottom-color:var(--cg-line)}
+.sec.cat-g>header h3{color:var(--cg)}
+.sec.cat-g .L{background:var(--cg)}
+.sec.cat-o{border-color:var(--co-line);border-left:4px solid var(--co)}
+.sec.cat-o>header{background:var(--co-wash);border-bottom-color:var(--co-line)}
+.sec.cat-o>header h3{color:var(--co)}
+.sec.cat-o .L{background:var(--co)}
+@media print{.sec.cat-b>header,.sec.cat-g>header,.sec.cat-o>header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<style id="zth-style">
+.zth{width:32px;height:32px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:999px;border:1px solid var(--rule-2,#c9ced8);background:var(--surface,#fff);color:var(--ink-2,#4b5164);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;vertical-align:middle;transition:background .15s,color .15s}
+.zth:hover{background:var(--surface-2,#eef1f6);color:var(--ink,#141722)}
+.zth:focus-visible{outline:2px solid var(--acc,#33478c);outline-offset:2px}
+.zth svg{width:16px;height:16px;display:block}
+.zth-hidden{display:none!important}
+@media print{.zth{display:none!important}}
+</style>
+<style id="zcl-style">
+.zcl-ver{display:inline-block;border:1px solid var(--rule-2,#b9bfce);background:var(--surface-2,#e7eaf1);color:var(--ink-3,#787f93);font:600 11px/1 var(--mono,ui-monospace,Menlo,monospace);padding:4px 8px;border-radius:999px;cursor:pointer;margin-left:8px;vertical-align:3px;letter-spacing:0;text-transform:none;white-space:nowrap}
+.zcl-ver:hover{color:var(--acc,#33478c);border-color:var(--acc,#33478c)}
+.zcl-modal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,12,20,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
+.zcl-modal[hidden]{display:none}
+.zcl-sheet{background:var(--ground,#eff1f5);color:var(--ink,#141722);border:1px solid var(--rule,#d6dae4);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);width:100%;max-width:620px;margin:auto 0;font:14px/1.5 var(--sans,-apple-system,"Segoe UI",sans-serif);text-align:left}
+.zcl-sheet>header{position:sticky;top:0;background:var(--surface,#fff);border-bottom:1px solid var(--rule,#d6dae4);border-radius:14px 14px 0 0;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.zcl-sheet h2{margin:0;font:700 18px/1.2 var(--cond,var(--sans,sans-serif));flex:1;color:var(--ink,#141722)}
+.zcl-sheet h2 small{display:block;font:400 12px/1.4 var(--sans,sans-serif);color:var(--ink-3,#787f93);margin-top:2px}
+.zcl-x{border:1px solid var(--rule-2,#b9bfce);background:var(--surface,#fff);border-radius:8px;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer;color:var(--ink-2,#4b5164)}
+.zcl-bd{padding:14px 16px 18px}
+.zcl-item{background:var(--surface,#fff);border:1px solid var(--rule,#d6dae4);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.zcl-item h3{margin:0;font:700 15px/1.2 var(--mono,ui-monospace,monospace);display:flex;justify-content:space-between;gap:10px;color:var(--ink,#141722)}
+.zcl-item h3 span{font:500 12px/1.2 var(--sans,sans-serif);color:var(--ink-3,#787f93)}
+.zcl-item h5{margin:8px 0 2px;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-3,#787f93)}
+.zcl-item ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink,#141722)}
+@media (max-width:640px){.zcl-modal{padding:0}.zcl-sheet{border-radius:0;min-height:100%;max-width:none;border:0}.zcl-sheet>header{border-radius:0;padding:10px 12px}.zcl-bd{padding:12px}}
+@media print{.zcl-ver,.zcl-modal{display:none!important}}
+</style>
+<style id="zfold-style">
+.zf-head{cursor:pointer;position:relative;padding-right:38px!important;-webkit-tap-highlight-color:transparent;user-select:none}
+.zf-head::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;margin-top:-7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.55;transform:rotate(45deg);transition:transform .15s}
+[data-zf="closed"]>.zf-head::after,[data-zf="closed"]>.zf-keep .zf-head::after,[data-zf="closed"]>.zf-keep.zf-head::after{transform:rotate(-45deg);margin-top:-5px}
+.zf-head:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.zf-head:hover::after{opacity:1}
+@media screen{
+  [data-zf="closed"]>*:not(.zf-keep){display:none!important}
+  [data-zf="closed"]>.zf-keep{border-bottom-color:transparent!important;margin-bottom:0!important}
+  [data-zf="closed"]{align-self:start!important;height:auto!important;min-height:0!important}
+}
+.zf-all{border:1px solid currentColor;background:transparent;color:inherit;opacity:.75;border-radius:999px;padding:5px 11px;font:500 12px/1.2 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.zf-all:hover{opacity:1}
+@media print{.zf-all{display:none!important}.zf-head::after{display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>RA Care Planner</h1>
+    <div class="sub">Tap active joints on the homunculus → TJC/SJC, DAS28 · CDAI · SDAI · Boolean remission, ACR/EULAR 2010 classification, treat-to-target step and DMARD dose adjustment with renal / hepatic / cytopenia rules · EULAR 2022 · ACR 2021</div>
+  </div>
+  <div class="sp"></div>
+  <button type="button" class="btn new" data-new>+ New case</button>
+  <div class="seg-theme" role="group" aria-label="Theme">
+    <button data-theme-set="light">Light</button><button data-theme-set="auto" class="on">Auto</button><button data-theme-set="dark">Dark</button>
+  </div>
+</div>
+
+<div class="wrap">
+<form class="inputs" id="f" autocomplete="off" onsubmit="return false">
+
+  <section class="card">
+    <h2><span class="n">01</span> History <button type="button" class="btn sm new" data-new>Clear · new case</button></h2>
+    <div class="bd">
+      <textarea id="hx" placeholder="Paste or type the history, e.g. &quot;45F RA 4 months, on MTX 15 mg/wk for 12 wk. Swollen R MCP2-3, L wrist; tender bilateral PIP2-3, R knee. ESR 48, CRP 22. PtGA 7, EvGA 6. RF and anti-CCP high positive. Wt 55 kg, Cr 0.8.&quot;"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn pri" id="parseBtn">Auto-fill from history</button>
+        <span class="muted" style="font-size:12px">Examples:</span>
+        <button type="button" class="btn sm" data-ex="0">New early RA</button>
+        <button type="button" class="btn sm" data-ex="1">MTX-IR, poor prognosis</button>
+        <button type="button" class="btn sm" data-ex="2">Elderly CKD + ↑ALT</button>
+        <button type="button" class="btn sm" data-ex="3">Sustained remission</button>
+        <button type="button" class="btn sm" data-ex="4">TNFi failure, HBV</button>
+        <button type="button" class="btn sm" data-ex="5">Planning pregnancy</button>
+      </div>
+      <div class="found" id="found"></div>
+      <div class="hint">Auto-fill picks up age, sex, labs, scores, drug doses and joints written like “swollen R MCP2-3, bilateral wrists” or “tender L knee”. Check the joint map and boxes below — they drive the plan.</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">02</span> Active joints <button type="button" class="btn sm" id="jClear">Clear joints</button></h2>
+    <div class="bd">
+      <div class="jtools">
+        <div class="seg" role="group" aria-label="Tap action">
+          <label><input type="radio" name="jmode" value="cycle" checked><span>Tap: cycle</span></label>
+          <label><input type="radio" name="jmode" value="t"><span>Tender</span></label>
+          <label><input type="radio" name="jmode" value="s"><span>Swollen</span></label>
+          <label><input type="radio" name="jmode" value="x"><span>Erase</span></label>
+        </div>
+        <div class="seg" role="group" aria-label="Joint set">
+          <label><input type="radio" name="jset" value="28" checked><span>28</span></label>
+          <label><input type="radio" name="jset" value="68"><span>68 / 66</span></label>
+        </div>
+      </div>
+      <div class="jmap" id="jmap"><div class="jtip" id="jtip"></div></div>
+      <div class="jleg">
+        <span><i></i>none</span><span><i class="t"></i>tender</span><span><i class="s"></i>swollen</span><span><i class="ts"></i>tender + swollen</span><span><i class="n"></i>outside DAS28 set</span>
+      </div>
+      <div class="hint" style="margin-top:2px">Cycle: none → tender → tender + swollen → swollen → none. Patient's right is on your left (facing the patient). Hips are scored tender only. Switch to 68/66 to add TMJ, SC, AC, DIP, hips, ankles, tarsus, MTP and toes.</div>
+      <div class="jcount" id="jcount"></div>
+      <div class="jlist" id="jlist"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">03</span> Activity &amp; classification</h2>
+    <div class="bd">
+      <div class="grid">
+        <label class="fld"><span>Patient global (PtGA 0–10)</span><input id="ptga" type="number" min="0" max="10" step="0.5" inputmode="decimal"></label>
+        <label class="fld"><span>Evaluator global (EvGA 0–10)</span><input id="evga" type="number" min="0" max="10" step="0.5" inputmode="decimal"></label>
+        <label class="fld"><span>ESR (mm/h)</span><input id="esr" type="number" min="1" max="160" inputmode="numeric"></label>
+        <label class="fld"><span>CRP (mg/L)</span><input id="crp" type="number" min="0" max="400" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>Morning stiffness (min)</span><input id="ams" type="number" min="0" max="1440" inputmode="numeric"></label>
+        <label class="fld"><span>HAQ-DI (0–3)</span><input id="haq" type="number" min="0" max="3" step="0.125" inputmode="decimal"></label>
+      </div>
+      <div class="lbl">Serology (RF / anti-CCP)</div>
+      <div class="seg"><label><input type="radio" name="sero" value="0" checked><span>Both negative</span></label><label><input type="radio" name="sero" value="2"><span>Low + (≤3×ULN)</span></label><label><input type="radio" name="sero" value="3"><span>High + (&gt;3×ULN)</span></label><label><input type="radio" name="sero" value="u"><span>Not done</span></label></div>
+      <div class="lbl">Symptom duration</div>
+      <div class="seg"><label><input type="radio" name="dur" value="lt6w"><span>&lt; 6 wk</span></label><label><input type="radio" name="dur" value="early" checked><span>6 wk – 6 mo</span></label><label><input type="radio" name="dur" value="estab"><span>&gt; 6 mo (established)</span></label></div>
+      <div class="lbl">Poor prognostic factors &amp; extra-articular</div>
+      <div class="cks">
+        <label class="ck"><input type="checkbox" id="erosion"><span>Early erosions on X-ray / US</span></label>
+        <label class="ck"><input type="checkbox" id="nodules"><span>Rheumatoid nodules</span></label>
+        <label class="ck danger"><input type="checkbox" id="ild"><span>ILD</span></label>
+        <label class="ck danger"><input type="checkbox" id="vasc"><span>Rheumatoid vasculitis</span></label>
+        <label class="ck danger"><input type="checkbox" id="scler"><span>Scleritis</span></label>
+        <label class="ck"><input type="checkbox" id="felty"><span>Felty (splenomegaly + neutropenia)</span></label>
+        <label class="ck"><input type="checkbox" id="sicca"><span>Secondary Sjögren</span></label>
+        <label class="ck danger"><input type="checkbox" id="cspine"><span>Neck pain / C1–C2 symptoms</span></label>
+      </div>
+      <div class="lbl">Treat-to-target measure</div>
+      <div class="seg"><label><input type="radio" name="meas" value="cdai" checked><span>CDAI</span></label><label><input type="radio" name="meas" value="sdai"><span>SDAI</span></label><label><input type="radio" name="meas" value="desr"><span>DAS28-ESR</span></label><label><input type="radio" name="meas" value="dcrp"><span>DAS28-CRP</span></label></div>
+      <div class="grid" style="margin-top:10px">
+        <label class="fld"><span>Same score when current regimen started</span><input id="prevScore" type="number" min="0" max="90" step="0.1" inputmode="decimal"></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">04</span> Patient &amp; safety labs</h2>
+    <div class="bd">
+      <div class="grid">
+        <label class="fld"><span>Age (y)</span><input id="age" type="number" min="16" max="110" inputmode="numeric"></label>
+        <div class="fld"><span>Sex</span>
+          <div class="seg"><label><input type="radio" name="sex" value="F" checked><span>F</span></label><label><input type="radio" name="sex" value="M"><span>M</span></label></div>
+        </div>
+        <label class="fld"><span>Weight (kg)</span><input id="wt" type="number" min="25" max="250" step="0.1" inputmode="decimal"></label>
+        <div class="fld"><span>Creatinine</span>
+          <div class="dual"><input id="cr" type="number" min="0.1" step="0.01" inputmode="decimal"><select id="crUnit"><option value="mg">mg/dL</option><option value="umol">µmol/L</option></select></div>
+        </div>
+        <label class="fld"><span>ALT (U/L)</span><input id="alt" type="number" min="0" max="5000" inputmode="numeric"></label>
+        <label class="fld"><span>ALT ULN (U/L)</span><input id="altUln" type="number" min="10" max="100" value="40" inputmode="numeric"></label>
+        <label class="fld"><span>Albumin (g/dL)</span><input id="alb" type="number" min="1" max="6" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>Hb (g/dL)</span><input id="hb" type="number" min="2" max="20" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>WBC (×10³/µL)</span><input id="wbc" type="number" min="0" max="100" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>ANC (×10³/µL)</span><input id="anc" type="number" min="0" max="60" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>Lymphocytes (×10³/µL)</span><input id="alc" type="number" min="0" max="30" step="0.1" inputmode="decimal"></label>
+        <label class="fld"><span>Platelets (×10³/µL)</span><input id="plt" type="number" min="0" max="1500" inputmode="numeric"></label>
+      </div>
+      <div class="lbl">Reproductive status</div>
+      <div class="grid" style="grid-template-columns:1fr">
+        <label class="fld"><select id="preg"><option value="none">Not pregnant, not planning / reliable contraception</option><option value="plan">Planning pregnancy (patient or male partner of a planned pregnancy)</option><option value="preg">Pregnant</option><option value="bf">Breastfeeding</option></select></label>
+      </div>
+      <div class="lbl">Screening &amp; infection</div>
+      <div class="cks">
+        <label class="ck danger"><input type="checkbox" id="hbsag"><span>HBsAg +</span></label>
+        <label class="ck"><input type="checkbox" id="antihbc"><span>anti-HBc + (HBsAg −)</span></label>
+        <label class="ck danger"><input type="checkbox" id="hcv"><span>HCV RNA +</span></label>
+        <label class="ck"><input type="checkbox" id="ltbi"><span>Latent TB (IGRA/TST +)</span></label>
+        <label class="ck danger"><input type="checkbox" id="activeTB"><span>Active TB / on TB treatment</span></label>
+        <label class="ck danger"><input type="checkbox" id="infect"><span>Active serious infection now</span></label>
+        <label class="ck"><input type="checkbox" id="recInf"><span>Recurrent serious infections</span></label>
+        <label class="ck"><input type="checkbox" id="zosterHx"><span>Prior herpes zoster</span></label>
+        <label class="ck"><input type="checkbox" id="screenDone"><span>Pre-biologic screen done (TB, HBV, HCV, HIV)</span></label>
+      </div>
+      <div class="lbl">Comorbidity</div>
+      <div class="cks">
+        <label class="ck"><input type="checkbox" id="hf"><span>HF NYHA III–IV</span></label>
+        <label class="ck"><input type="checkbox" id="malig"><span>Malignancy ≤5 y / lymphoma</span></label>
+        <label class="ck"><input type="checkbox" id="nmsc"><span>Non-melanoma skin cancer</span></label>
+        <label class="ck"><input type="checkbox" id="demyel"><span>Demyelinating disease / optic neuritis</span></label>
+        <label class="ck"><input type="checkbox" id="vte"><span>Prior VTE / high VTE risk</span></label>
+        <label class="ck"><input type="checkbox" id="ascvd"><span>ASCVD or high CV risk</span></label>
+        <label class="ck"><input type="checkbox" id="smoke"><span>Current / long-time past smoker</span></label>
+        <label class="ck"><input type="checkbox" id="liver"><span>Chronic liver disease / NAFLD / heavy alcohol</span></label>
+        <label class="ck"><input type="checkbox" id="divert"><span>Diverticulitis / GI perforation history</span></label>
+        <label class="ck"><input type="checkbox" id="g6pd"><span>G6PD deficiency</span></label>
+        <label class="ck"><input type="checkbox" id="sulfa"><span>Sulfonamide allergy</span></label>
+        <label class="ck"><input type="checkbox" id="retina"><span>Maculopathy / retinal disease</span></label>
+        <label class="ck"><input type="checkbox" id="dm"><span>Diabetes</span></label>
+        <label class="ck"><input type="checkbox" id="osteo"><span>Osteoporosis / fragility fracture</span></label>
+        <label class="ck"><input type="checkbox" id="pud"><span>Peptic ulcer / GI bleed</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">05</span> Current treatment &amp; course</h2>
+    <div class="bd">
+      <div class="grid">
+        <label class="fld"><span>Weeks on current regimen</span><input id="wks" type="number" min="0" max="1000" inputmode="numeric"></label>
+        <label class="fld"><span>Months in remission / LDA</span><input id="remMo" type="number" min="0" max="240" inputmode="numeric"></label>
+        <label class="fld"><span>MTX (mg/week)</span><input id="mtx" type="number" min="0" max="30" step="2.5" inputmode="decimal"></label>
+        <div class="fld"><span>MTX route</span>
+          <div class="seg"><label><input type="radio" name="mtxr" value="po" checked><span>PO</span></label><label><input type="radio" name="mtxr" value="sc"><span>SC</span></label></div>
+        </div>
+        <label class="fld"><span>HCQ (mg/day)</span><input id="hcq" type="number" min="0" max="600" step="50" inputmode="numeric"></label>
+        <label class="fld"><span>SSZ (g/day)</span><input id="ssz" type="number" min="0" max="4" step="0.5" inputmode="decimal"></label>
+        <label class="fld"><span>Leflunomide (mg/day)</span><input id="lef" type="number" min="0" max="20" step="10" inputmode="numeric"></label>
+        <label class="fld"><span>Prednisolone (mg/day)</span><input id="pred" type="number" min="0" max="100" step="0.5" inputmode="decimal"></label>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr;margin-top:8px">
+        <label class="fld"><span>Biologic / targeted synthetic DMARD</span>
+          <select id="bts">
+            <option value="">None</option>
+            <optgroup label="TNF inhibitor"><option value="ada">Adalimumab (incl. biosimilar)</option><option value="eta">Etanercept</option><option value="ifx">Infliximab</option><option value="gol">Golimumab</option><option value="czp">Certolizumab pegol</option></optgroup>
+            <optgroup label="Other biologic"><option value="tcz">Tocilizumab</option><option value="sar">Sarilumab</option><option value="aba">Abatacept</option><option value="rtx">Rituximab</option></optgroup>
+            <optgroup label="JAK inhibitor"><option value="tofa">Tofacitinib</option><option value="bari">Baricitinib</option><option value="upa">Upadacitinib</option><option value="filgo">Filgotinib</option></optgroup>
+          </select>
+        </label>
+      </div>
+      <div class="cks" style="margin-top:8px">
+        <label class="ck"><input type="checkbox" id="folate"><span>Taking folic acid</span></label>
+        <label class="ck"><input type="checkbox" id="mtxGI"><span>MTX GI intolerance / nausea</span></label>
+        <label class="ck"><input type="checkbox" id="nsaid"><span>Regular NSAID</span></label>
+        <label class="ck"><input type="checkbox" id="adherence"><span>Adherence doubtful</span></label>
+      </div>
+      <div class="lbl">Previously failed or not tolerated</div>
+      <div class="cks">
+        <label class="ck"><input type="checkbox" id="fMTX"><span>MTX</span></label>
+        <label class="ck"><input type="checkbox" id="fLEF"><span>Leflunomide</span></label>
+        <label class="ck"><input type="checkbox" id="fSSZ"><span>SSZ</span></label>
+        <label class="ck"><input type="checkbox" id="fTNF1"><span>1 TNFi</span></label>
+        <label class="ck"><input type="checkbox" id="fTNF2"><span>≥2 TNFi</span></label>
+        <label class="ck"><input type="checkbox" id="fNonTNF"><span>Non-TNF biologic</span></label>
+        <label class="ck"><input type="checkbox" id="fJAK"><span>JAK inhibitor</span></label>
+      </div>
+    </div>
+  </section>
+
+  <div class="row" style="margin-bottom:24px"><button type="button" class="btn new" data-new>Clear all details — start new case</button></div>
+</form>
+
+<main id="out" aria-live="polite">
+  <div class="plan-head">
+    <h2>RA management plan</h2>
+    <button type="button" class="btn new" data-new>+ New case</button>
+    <button type="button" class="btn" id="copyBtn">Copy plan as text</button>
+    <button type="button" class="btn" onclick="window.print()">Print</button>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="legend">Action:
+    <span class="cls NOW">NOW</span>urgent / today
+    <span class="cls DO">DO</span>recommended
+    <span class="cls CONS">CONS</span>consider
+    <span class="cls MON">MON</span>monitor
+    <span class="cls AVOID">AVOID</span>avoid / stop
+  </div>
+  <div id="plan"></div>
+  <div class="foot">
+    Based on the EULAR 2022 RA management recommendations (Smolen JS et al., <i>Ann Rheum Dis</i> 2023;82:3–18), ACR 2021 RA guideline (Fraenkel L et al., <i>Arthritis Care Res</i> 2021;73:924–39), 2010 ACR/EULAR classification criteria, ACR/EULAR 2022 Boolean 2.0 remission, EULAR 2022 screening/prophylaxis points to consider, ACR 2022 GIOP, ACR 2020 reproductive-health, AAO 2016 HCQ screening and product labelling (renal JAKi dosing). DAS28 per Prevoo 1995; CDAI/SDAI per Aletaha &amp; Smolen 2005. Creatinine clearance by Cockcroft–Gault on actual weight.
+    <br>Teaching and decision-support aid. Doses are typical adult ranges — check local formulary, labelling, renal/hepatic function and the individual patient before prescribing.
+  </div>
+</main>
+</div>
+<nav class="mtabs" aria-label="View">
+  <button type="button" data-view="inputs">Inputs<small id="mJ">joints &amp; drugs</small></button>
+  <button type="button" data-view="plan">Plan<small id="mSum">—</small></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* =========================================================
+   JOINT MODEL — 68 tender / 66 swollen, DAS28 subset
+   Viewer faces the patient: patient's R on viewer's left.
+   ========================================================= */
+const J=[];      // {id,lab,side,kind,d28,acr,hip,pts:[[x,y,r]]}
+const JI={};
+const SIDES=[['R',-1],['L',1]];
+function addJ(id,lab,side,kind,d28,acr,pts,hip){const o={id,lab,side,kind,d28,acr,hip:!!hip,pts};J.push(o);JI[id]=o;return o;}
+// body joints (centre x=260); kind: large/small/other ; acr: 'L' large, 'S' small, 'O' other, '' excluded
+const C=260;
+const BODY={TMJ:[13,66,6],SC:[9,104,6],AC:[34,106,6.5],SH:[50,124,8.5],EL:[64,204,8.5],WR:[76,280,8],HIP:[22,292,9],KN:[26,404,9],AN:[28,506,8]};
+const NAMES={TMJ:'TMJ',SC:'sternoclavicular',AC:'acromioclavicular',SH:'shoulder',EL:'elbow',WR:'wrist',HIP:'hip',KN:'knee',AN:'ankle',TAR:'tarsus / midfoot'};
+const KIND={TMJ:'O',SC:'O',AC:'O',SH:'L',EL:'L',WR:'S',HIP:'L',KN:'L',AN:'L',TAR:'O'};
+const D28B={SH:1,EL:1,WR:1,KN:1};
+// hand insets (right hand drawn with thumb on viewer's left), local 140×180
+const HAND={ox:{R:16,L:364},oy:146,w:140,
+  wr:[78,166],
+  mcp:{1:[30,120],2:[56,102],3:[77,97],4:[98,101],5:[117,110]},
+  pip:{1:[17,95],2:[52,66],3:[76,59],4:[100,65],5:[121,79]},
+  dip:{2:[50,42],3:[76,33],4:[102,41],5:[123,57]},
+  tip:{1:[11,76],2:[49,24],3:[76,14],4:[103,23],5:[124,41]},
+  cmc:[44,144]};
+// foot insets (right foot: hallux on viewer's right = medial), local 140×190
+const FOOT={ox:{R:16,L:364},oy:410,w:140,
+  an:[66,178],tar:[70,150],
+  mtp:{1:[98,98],2:[80,93],3:[64,96],4:[50,101],5:[37,108]},
+  ip:{1:[100,73],2:[81,72],3:[64,77],4:[49,83],5:[35,91]},
+  tip:{1:[101,54],2:[82,56],3:[64,62],4:[48,69],5:[34,78]}};
+function hx(side,x){return side==='R'?HAND.ox.R+x:HAND.ox.L+(HAND.w-x);}
+function fx(side,x){return side==='R'?FOOT.ox.R+x:FOOT.ox.L+(FOOT.w-x);}
+
+SIDES.forEach(([s,sg])=>{
+  const bx=k=>C+sg*BODY[k][0];
+  ['TMJ','SC','AC','SH','EL'].forEach(k=>addJ(s+'_'+k,s+' '+NAMES[k],s,k,!!D28B[k],KIND[k],[[bx(k),BODY[k][1],BODY[k][2]]]));
+  addJ(s+'_WR',s+' wrist',s,'WR',true,'S',[[bx('WR'),BODY.WR[1],BODY.WR[2]],[hx(s,HAND.wr[0]),HAND.oy+HAND.wr[1],8]]);
+  for(let d=1;d<=5;d++){const p=HAND.mcp[d];addJ(s+'_MCP'+d,s+' MCP'+d,s,'MCP',true,'S',[[hx(s,p[0]),HAND.oy+p[1],6.6]]);}
+  for(let d=1;d<=5;d++){const p=HAND.pip[d];addJ(s+'_PIP'+d,d===1?s+' thumb IP':s+' PIP'+d,s,'PIP',true,'S',[[hx(s,p[0]),HAND.oy+p[1],6.2]]);}
+  for(let d=2;d<=5;d++){const p=HAND.dip[d];addJ(s+'_DIP'+d,s+' DIP'+d,s,'DIP',false,'',[[hx(s,p[0]),HAND.oy+p[1],5.6]]);}
+  addJ(s+'_HIP',s+' hip',s,'HIP',false,'L',[[bx('HIP'),BODY.HIP[1],BODY.HIP[2]]],true);
+  addJ(s+'_KN',s+' knee',s,'KN',true,'L',[[bx('KN'),BODY.KN[1],BODY.KN[2]]]);
+  addJ(s+'_AN',s+' ankle',s,'AN',false,'L',[[bx('AN'),BODY.AN[1],BODY.AN[2]],[fx(s,FOOT.an[0]),FOOT.oy+FOOT.an[1],7.5]]);
+  addJ(s+'_TAR',s+' tarsus / midfoot',s,'TAR',false,'O',[[fx(s,FOOT.tar[0]),FOOT.oy+FOOT.tar[1],7.5]]);
+  for(let d=1;d<=5;d++){const p=FOOT.mtp[d];addJ(s+'_MTP'+d,s+' MTP'+d,s,'MTP',false,d===1?'':'S',[[fx(s,p[0]),FOOT.oy+p[1],d===1?6.6:6]]);}
+  for(let d=1;d<=5;d++){const p=FOOT.ip[d];addJ(s+'_TIP'+d,d===1?s+' hallux IP':s+' toe PIP'+d,s,'TIP',false,'O',[[fx(s,p[0]),FOOT.oy+p[1],d===1?6:5.4]]);}
+});
+
+/* state: bit1 tender, bit2 swollen */
+const ST={};
+J.forEach(j=>ST[j.id]=0);
+
+/* ---------- SVG ---------- */
+function cap(x1,y1,x2,y2,w){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--rule-2)" stroke-width="${w+2.6}" stroke-linecap="round"/>`;}
+function capIn(x1,y1,x2,y2,w){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--surface)" stroke-width="${w}" stroke-linecap="round"/>`;}
+function limb(pts,w){let o='',i='';for(let k=0;k<pts.length-1;k++){o+=cap(...pts[k],...pts[k+1],w);i+=capIn(...pts[k],...pts[k+1],w);}return [o,i];}
+function bone(pts,w){return `<polyline class="bone" stroke-width="${w||2.4}" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;}
+
+function buildSVG(){
+  let outl='',fill='',bones='',lbl='',insets='';
+  // head + neck + torso
+  outl+=`<ellipse cx="${C}" cy="54" rx="25" ry="31" class="sil"/>`;
+  const torso=`M${C-14},82 L${C+14},82 L${C+20},100 L${C+52},110 Q${C+62},116 ${C+60},132 L${C+46},216 L${C+42},300 Q${C},318 ${C-42},300 L${C-46},216 L${C-60},132 Q${C-62},116 ${C-52},110 L${C-20},100 Z`;
+  SIDES.forEach(([s,sg])=>{
+    const P=k=>[C+sg*BODY[k][0],BODY[k][1]];
+    const arm=limb([P('SH'),P('EL'),P('WR'),[C+sg*80,302]],22); outl+=arm[0]; fill+=arm[1];
+    const leg=limb([P('HIP'),P('KN'),P('AN')],30); outl+=leg[0]; fill+=leg[1];
+    const ft=limb([P('AN'),[C+sg*24,526]],18); outl+=ft[0]; fill+=ft[1];
+  });
+  outl+=`<path d="${torso}" class="sil"/>`;
+  // clavicles/sternum hints
+  bones+=bone([[C-46,106],[C-9,104]],2)+bone([[C+46,106],[C+9,104]],2)+bone([[C,104],[C,190]],2);
+  // hand insets
+  SIDES.forEach(([s])=>{
+    const ox=HAND.ox[s],oy=HAND.oy,X=x=>hx(s,x),Y=y=>oy+y;
+    insets+=`<rect x="${ox-6}" y="${oy-8}" width="${HAND.w+12}" height="188" rx="10" class="inset"/>`;
+    // palm silhouette
+    const pp=[[40,150],[46,108],[54,96],[118,104],[128,118],[118,170],[60,176]].map(p=>X(p[0])+','+Y(p[1])).join(' ');
+    insets+=`<polygon points="${pp}" class="sil"/>`;
+    let fo='',fi='';
+    for(let d=2;d<=5;d++){const L=limb([[X(HAND.mcp[d][0]),Y(HAND.mcp[d][1])],[X(HAND.pip[d][0]),Y(HAND.pip[d][1])],[X(HAND.dip[d][0]),Y(HAND.dip[d][1])],[X(HAND.tip[d][0]),Y(HAND.tip[d][1])]],15);fo+=L[0];fi+=L[1];}
+    const T=limb([[X(HAND.cmc[0]),Y(HAND.cmc[1])],[X(HAND.mcp[1][0]),Y(HAND.mcp[1][1])],[X(HAND.pip[1][0]),Y(HAND.pip[1][1])],[X(HAND.tip[1][0]),Y(HAND.tip[1][1])]],16);fo+=T[0];fi+=T[1];
+    insets+=fo+fi+`<polygon points="${pp}" fill="var(--surface)"/>`;
+    for(let d=1;d<=5;d++){const m=HAND.mcp[d];insets+=bone([[X(HAND.wr[0]),Y(HAND.wr[1])],[X(m[0]),Y(m[1])]],1.6);}
+    insets+=`<text x="${ox+HAND.w/2}" y="${oy+188}" text-anchor="middle" class="svlbl big">${s==='R'?'Right':'Left'} hand</text>`;
+    // foot insets
+    const fox=FOOT.ox[s],foy=FOOT.oy,FX=x=>fx(s,x),FY=y=>foy+y;
+    insets+=`<rect x="${fox-6}" y="${foy-6}" width="${FOOT.w+12}" height="200" rx="10" class="inset n28g"/>`;
+    const fp=[[44,190],[30,150],[26,114],[38,102],[62,93],[84,89],[110,92],[116,124],[98,170],[84,192]].map(p=>FX(p[0])+','+FY(p[1])).join(' ');
+    insets+=`<g class="n28g"><polygon points="${fp}" class="sil"/>`;
+    let to='',ti='';
+    for(let d=1;d<=5;d++){const L=limb([[FX(FOOT.mtp[d][0]),FY(FOOT.mtp[d][1])],[FX(FOOT.ip[d][0]),FY(FOOT.ip[d][1])],[FX(FOOT.tip[d][0]),FY(FOOT.tip[d][1])]],d===1?17:12);to+=L[0];ti+=L[1];}
+    insets+=to+ti+`<polygon points="${fp}" fill="var(--surface)"/>`;
+    insets+=`<text x="${fox+FOOT.w/2}" y="${foy+212}" text-anchor="middle" class="svlbl big">${s==='R'?'Right':'Left'} foot</text></g>`;
+  });
+  // side labels
+  lbl+=`<text x="${C-96}" y="40" text-anchor="middle" class="svlbl big">R</text><text x="${C+96}" y="40" text-anchor="middle" class="svlbl big">L</text>`;
+  lbl+=`<text x="${C}" y="630" text-anchor="middle" class="svlbl">facing the patient</text>`;
+  // joints
+  let jj='';
+  J.forEach(j=>{
+    j.pts.forEach((p,k)=>{
+      jj+=`<circle class="j${j.d28?' d28':' n28'}" data-j="${j.id}" cx="${p[0]}" cy="${p[1]}" r="${p[2]}" tabindex="${k===0?0:-1}" role="button" aria-label="${esc(j.lab)}"><title>${esc(j.lab)}</title></circle>`;
+    });
+  });
+  return `<svg viewBox="0 0 520 640" xmlns="http://www.w3.org/2000/svg" class="only28" aria-label="Joint homunculus">${insets}${outl}${fill}${bones}${lbl}${jj}</svg>`;
+}
+
+/* expose to the main script */
+window.RAJ={J,JI,ST,buildSVG};
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const {J,JI,ST,buildSVG}=window.RAJ;
+
+/* ---------- joint map wiring ---------- */
+$('jmap').insertAdjacentHTML('beforeend',buildSVG());
+const svg=$('jmap').querySelector('svg');
+const rad=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:'';};
+function paintJ(id){
+  const v=ST[id];
+  document.querySelectorAll(`#jmap [data-j="${id}"]`).forEach(c=>{c.classList.toggle('t',!!(v&1));c.classList.toggle('s',!!(v&2));
+    c.setAttribute('aria-pressed',v?'true':'false');
+    c.querySelector('title').textContent=JI[id].lab+(v?' — '+stName(v):'');});
+}
+const stName=v=>['none','tender','swollen','tender + swollen'][v];
+function setJ(id,v){const j=JI[id];if(!j)return;if(j.hip)v&=1;ST[id]=v;paintJ(id);}
+function tapJ(id){
+  const m=rad('jmode'),v=ST[id],hip=JI[id].hip;let n=v;
+  if(m==='cycle'){n=hip?(v?0:1):({0:1,1:3,3:2,2:0})[v];}
+  else if(m==='t') n=v^1;
+  else if(m==='s') n=hip?v:v^2;
+  else n=0;
+  setJ(id,n);render();
+  showTip(id);
+}
+const tip=$('jtip');
+function showTip(id,el){
+  el=el||document.querySelector(`#jmap [data-j="${id}"]`);
+  const r=el.getBoundingClientRect(),w=$('jmap').getBoundingClientRect();
+  tip.textContent=JI[id].lab+' · '+stName(ST[id]);
+  tip.style.left=(r.left+r.width/2-w.left)+'px';tip.style.top=(r.top-w.top)+'px';tip.classList.add('on');
+  clearTimeout(showTip.t);showTip.t=setTimeout(()=>tip.classList.remove('on'),1400);
+}
+svg.addEventListener('click',e=>{const c=e.target.closest('[data-j]');if(c)tapJ(c.dataset.j);});
+svg.addEventListener('keydown',e=>{const c=e.target.closest('[data-j]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapJ(c.dataset.j);}});
+svg.addEventListener('mouseover',e=>{const c=e.target.closest('[data-j]');if(c)showTip(c.dataset.j,c);});
+function applySet(){svg.classList.toggle('only28',rad('jset')==='28');}
+document.querySelectorAll('input[name="jset"]').forEach(r=>r.addEventListener('change',()=>{applySet();render();}));
+$('jClear').addEventListener('click',()=>{J.forEach(j=>setJ(j.id,0));render();});
+function clearJoints(){J.forEach(j=>setJ(j.id,0));}
+
+/* ---------- helpers ---------- */
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+const has=v=>isFinite(v);
+const chk=id=>$(id).checked;
+const r1=v=>Math.round(v*10)/10, r2=v=>Math.round(v*100)/100;
+const fmt=(v,d)=>has(v)?(d===2?r2(v).toFixed(2):d===0?Math.round(v):r1(v)):'—';
+function li(cls,html,small){return `<li><span class="cls ${cls||'dot'}">${cls||'•'}</span><div class="tx">${html}${small?`<small>${small}</small>`:''}</div></li>`;}
+const SEC_CAT=t=>/monitor|follow-up/i.test(t)?'cat-o':/activity|assessment|classification/i.test(t)?'cat-b':/treatment|dose adjustment|immunomodulation|b\/tsDMARD|urate-lowering|acute flare|\((?:OPD|IPD)\) plan|inpatient plan/i.test(t)?'cat-g':'';
+function sec(k,L,title,sub,body){return `<section class="sec ${k} ${SEC_CAT(title)}"><header><span class="L${L.length>2?' sm':''}">${L}</span><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div></header><div class="bd">${body}</div></section>`;}
+function tile(k,v,s,cls){return `<div class="tile ${cls||''}"><div class="k">${k}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;}
+const CATN={rem:'Remission',low:'Low',mod:'Moderate',high:'High'};
+const CATCLS={rem:'good',low:'good',mod:'warn',high:'bad'};
+const CUT={cdai:[2.8,10,22],sdai:[3.3,11,26],desr:[2.6,3.2,5.1],dcrp:[2.6,3.2,5.1]};
+const MNAME={cdai:'CDAI',sdai:'SDAI',desr:'DAS28-ESR',dcrp:'DAS28-CRP'};
+function cat(m,v){if(!has(v))return '';const c=CUT[m];if(m==='cdai'||m==='sdai')return v<=c[0]?'rem':v<=c[1]?'low':v<=c[2]?'mod':'high';return v<c[0]?'rem':v<=c[1]?'low':v<=c[2]?'mod':'high';}
+
+/* ---------- core calculation ---------- */
+function calc(){
+  const S={};
+  let t28=0,s28=0,t68=0,s66=0;const tl=[],sl=[];
+  J.forEach(j=>{const v=ST[j.id];if(v&1){t68++;if(j.d28)t28++;tl.push(j);}if(v&2){s66++;if(j.d28)s28++;sl.push(j);}});
+  Object.assign(S,{t28,s28,t68,s66,tl,sl});
+  S.ptga=num('ptga');S.evga=num('evga');S.esr=num('esr');S.crp=num('crp');
+  const ptmm=has(S.ptga)?S.ptga*10:NaN;
+  const base=0.56*Math.sqrt(t28)+0.28*Math.sqrt(s28);
+  if(has(S.esr)&&S.esr>0){
+    if(has(ptmm)){S.desr=base+0.70*Math.log(S.esr)+0.014*ptmm;S.desr3=false;}
+    else{S.desr=(base+0.70*Math.log(S.esr))*1.08+0.16;S.desr3=true;}
+  }
+  if(has(S.crp)){
+    if(has(ptmm)){S.dcrp=base+0.36*Math.log(S.crp+1)+0.014*ptmm+0.96;S.dcrp3=false;}
+    else{S.dcrp=(base+0.36*Math.log(S.crp+1))*1.10+1.15;S.dcrp3=true;}
+  }
+  if(has(S.ptga)&&has(S.evga)){S.cdai=t28+s28+S.ptga+S.evga;if(has(S.crp))S.sdai=S.cdai+S.crp/10;}
+  S.bool=(has(S.crp)&&has(S.ptga))?(t28<=1&&s28<=1&&S.crp<=10&&S.ptga<=2):null;
+  // chosen measure with fallback
+  const want=rad('meas');const order=[want,'cdai','sdai','desr','dcrp'];
+  S.meas=order.find(m=>has(S[m]))||'';S.measFallback=S.meas&&S.meas!==want;
+  S.score=S.meas?S[S.meas]:NaN;S.cat=S.meas?cat(S.meas,S.score):'';
+  S.anyActivity=t68+s66>0||has(S.ptga)||has(S.esr)||has(S.crp);
+  // demographics / renal
+  S.age=num('age');S.sex=rad('sex');S.wt=num('wt');
+  let cr=num('cr');if(has(cr)&&$('crUnit').value==='umol')cr=cr/88.4;S.cr=cr;
+  if(has(S.age)&&has(S.wt)&&has(cr)&&cr>0){S.crcl=(140-S.age)*S.wt/(72*cr)*(S.sex==='F'?0.85:1);}
+  S.alt=num('alt');S.uln=num('altUln')||40;S.altx=has(S.alt)?S.alt/S.uln:NaN;
+  ['alb','hb','wbc','anc','alc','plt'].forEach(k=>S[k]=num(k));
+  if(has(S.plt)&&S.plt>2000)S.plt=S.plt/1000;
+  S.preg=$('preg').value;
+  S.sero=rad('sero');S.dur=rad('dur');
+  // ACR/EULAR 2010
+  const inv=J.filter(j=>ST[j.id]&&j.acr);
+  const nL=inv.filter(j=>j.acr==='L').length,nS=inv.filter(j=>j.acr==='S').length,nAll=inv.length;
+  let js=0;if(nAll>10&&nS>=1)js=5;else if(nS>=4)js=3;else if(nS>=1)js=2;else if(nL>=2)js=1;
+  const esrUln=has(S.age)?(S.sex==='F'?(S.age+10)/2:S.age/2):20;
+  const apr=(has(S.crp)&&S.crp>5)||(has(S.esr)&&S.esr>esrUln)?1:0;
+  const sero=S.sero==='3'?3:S.sero==='2'?2:0;
+  const du=S.dur==='lt6w'?0:1;
+  S.acr={js,sero,apr,du,total:js+sero+apr+du,nL,nS,nAll,esrUln,seroKnown:S.sero!=='u',aprKnown:has(S.crp)||has(S.esr)};
+  // drugs
+  S.mtx=num('mtx')||0;S.mtxr=rad('mtxr');S.hcq=num('hcq')||0;S.ssz=num('ssz')||0;S.lef=num('lef')||0;S.pred=num('pred')||0;S.bts=$('bts').value;
+  S.wks=num('wks');S.remMo=num('remMo');S.prev=num('prevScore');
+  S.onCs=S.mtx>0||S.hcq>0||S.ssz>0||S.lef>0;S.onAny=S.onCs||!!S.bts;
+  S.btsClass=!S.bts?'':['ada','eta','ifx','gol','czp'].includes(S.bts)?'tnf':['tofa','bari','upa','filgo'].includes(S.bts)?'jak':S.bts;
+  S.csFails=['fMTX','fLEF','fSSZ'].filter(chk).length;
+  S.btsFails=(chk('fTNF2')?2:chk('fTNF1')?1:0)+(chk('fNonTNF')?1:0)+(chk('fJAK')?1:0);
+  // poor prognostic factors (EULAR 2022)
+  S.ppf=[];
+  if(S.sero==='3'||S.sero==='2')S.ppf.push(S.sero==='3'?'RF/ACPA high positive':'RF/ACPA positive');
+  if(S.cat==='mod'||S.cat==='high')S.ppf.push(CATN[S.cat].toLowerCase()+' disease activity'+(S.onCs?' despite csDMARD':''));
+  if(chk('erosion'))S.ppf.push('early erosions');
+  if(S.csFails+(S.onCs&&S.cat&&S.cat!=='rem'&&S.cat!=='low'&&S.wks>=12?1:0)>=2)S.ppf.push('failure of ≥2 csDMARDs');
+  if(has(S.esr)&&S.esr>=50||has(S.crp)&&S.crp>=20)S.ppf.push('high acute-phase reactants');
+  if(S.s66>=6)S.ppf.push('high swollen-joint count');
+  S.poor=S.ppf.some(p=>/RF\/ACPA|erosion|≥2 csDMARD/.test(p))||(S.ppf.length>=2);
+  return S;
+}
+
+/* ---------- treat-to-target logic ---------- */
+function t2t(S){
+  const R={};
+  R.atTarget=S.cat==='rem'||S.cat==='low';
+  R.remission=S.cat==='rem'||S.bool===true;
+  R.impr=(has(S.prev)&&S.prev>0&&has(S.score))?(S.prev-S.score)/S.prev:NaN;
+  const w=S.wks;
+  if(!S.cat){R.state='noscore';}
+  else if(!S.onAny){R.state='start';}
+  else if(R.remission&&has(S.remMo)&&S.remMo>=6){R.state='taper';}
+  else if(R.atTarget){R.state='hold';}
+  else if(has(w)&&w>=24){R.state='escalate';R.why='target not reached by 6 months';}
+  else if(has(w)&&w>=12&&has(R.impr)&&R.impr<0.5){R.state='escalate';R.why='<50% improvement at 3 months';}
+  else if(has(w)&&w>=12&&!has(R.impr)){R.state=S.cat==='high'?'escalate':'optimise';R.why=S.cat==='high'?'still high activity after ≥3 months':'enter the score at regimen start to judge the 3-month response';}
+  else{R.state='optimise';}
+  // phase
+  if(S.btsClass)R.phase=3;
+  else if(S.csFails>=1||(S.onCs&&R.state==='escalate'))R.phase=2;
+  else R.phase=1;
+  if(R.state==='escalate'&&S.btsClass)R.phase=3;
+  R.needBts=(R.state==='escalate'&&((R.phase===2&&S.poor)||R.phase===3))||(R.phase===2&&S.csFails>=2&&!R.atTarget);
+  return R;
+}
+
+/* ---------- dose rules ---------- */
+function mtxMax(S){if(has(S.crcl)){if(S.crcl<30)return 0;if(S.crcl<45)return 10;if(S.crcl<60)return 15;}if(chk('liver'))return 15;if(has(S.age)&&S.age>=75)return 20;return 25;}
+function hcqMax(S){let m=400;if(has(S.wt))m=Math.min(400,Math.floor(S.wt*5/100)*100);if(has(S.crcl)&&S.crcl<30)m=Math.min(m,200);return Math.max(m,100);}
+function cytoBad(S){return (has(S.anc)&&S.anc<1)||(has(S.plt)&&S.plt<50)||(has(S.wbc)&&S.wbc<2);}
+function cytoMild(S){return (has(S.anc)&&S.anc<1.5)||(has(S.plt)&&S.plt<100)||(has(S.wbc)&&S.wbc<3.5);}
+const PREG=S=>S.preg==='preg'||(S.preg==='plan'&&S.sex==='F');
+
+function doseRows(S,R){
+  const rows=[];const add=(drug,now,cls,rec,why)=>rows.push({drug,now,cls,rec,why});
+  const infect=chk('infect');const notTarget=!R.atTarget&&!!S.cat;
+  const escal=R.state==='escalate'||R.state==='optimise'||R.state==='start';
+  const mmax=mtxMax(S);
+  /* --- MTX --- */
+  if(S.mtx>0){
+    const now=`${S.mtx} mg/wk ${S.mtxr.toUpperCase()}`;
+    if(S.preg==='preg') add('Methotrexate',now,'NOW','Stop today; folic acid 5 mg/day; urgent obstetric + rheumatology review','teratogenic (category X)');
+    else if(PREG(S)) add('Methotrexate',now,'AVOID','Stop ≥1–3 months before conception; switch to HCQ ± SSZ (± certolizumab)','ACR 2020 reproductive health');
+    else if(infect) add('Methotrexate',now,'NOW','Hold until infection treated','active serious infection');
+    else if(cytoBad(S)) add('Methotrexate',now,'NOW','Hold. Check for MTX toxicity (mucositis, sepsis); folinic acid 15 mg q6h if severe; daily CBC','ANC <1.0 / plt <50 / WBC <2.0');
+    else if(has(S.crcl)&&S.crcl<30) add('Methotrexate',now,'AVOID','Stop — contraindicated at CrCl <30; switch to HCQ / SSZ (dose-adjusted) or a b/tsDMARD',`CrCl ${fmt(S.crcl,0)} mL/min`);
+    else if(has(S.altx)&&S.altx>3) add('Methotrexate',now,'NOW','Hold; repeat ALT in 2–4 wk; restart at a lower dose only if normalised; exclude viral hepatitis/alcohol/NAFLD',`ALT ${fmt(S.altx)}× ULN`);
+    else if(cytoMild(S)||(has(S.altx)&&S.altx>1)){
+      const nd=Math.max(5,S.mtx-5);
+      add('Methotrexate',now,'MON',`Reduce to ${Math.min(nd,mmax)} mg/wk; recheck CBC/ALT in 2–4 wk; confirm folic acid`,[cytoMild(S)?'mild cytopenia':'',has(S.altx)&&S.altx>1?`ALT ${fmt(S.altx)}× ULN`:''].filter(Boolean).join(', '));
+    }
+    else if(S.mtx>mmax) add('Methotrexate',now,'DO',`Reduce to ≤${mmax} mg/wk`,has(S.crcl)&&S.crcl<60?`CrCl ${fmt(S.crcl,0)} mL/min`:chk('liver')?'liver disease':'age ≥75');
+    else if(R.state==='taper'&&!S.bts&&S.pred===0) add('Methotrexate',now,'CONS',`Taper slowly: −2.5 mg every 3 months (e.g. to ${Math.max(7.5,S.mtx-2.5)} mg/wk); do not stop all csDMARDs`,'sustained remission ≥6 mo, off GC');
+    else if(notTarget&&S.mtx<mmax&&!chk('mtxGI')){
+      const step=S.mtx>=20?2.5:5,nd=Math.min(mmax,S.mtx+step);
+      add('Methotrexate',now,'DO',`Increase to ${nd} mg/wk now, then +${step} mg every 2–4 wk to ${mmax} mg/wk as tolerated`+(S.mtxr==='po'&&nd>=15?'; split PO dose or switch to SC for better bioavailability':''),'not at target, dose not yet optimised');
+    }
+    else if(notTarget&&S.mtxr==='po'&&S.mtx>=15) add('Methotrexate',now,'DO',`Switch to SC ${S.mtx} mg/wk (same dose) before declaring MTX failure`,chk('mtxGI')?'GI intolerance':'oral bioavailability plateaus above 15 mg');
+    else if(chk('mtxGI')) add('Methotrexate',now,'CONS','Switch to SC route; folic acid daily; take at bedtime; antiemetic','GI intolerance');
+    else add('Methotrexate',now,'DO','Continue current dose','at maximum tolerated / at target');
+    const mc=rows[rows.length-1].cls;
+    if(!chk('folate')&&!PREG(S)&&mc!=='NOW'&&mc!=='AVOID') add('Folic acid','—','DO','Add folic acid 5 mg once weekly (24 h after MTX) or 1 mg daily','reduces GI, hepatic and mucosal toxicity');
+  } else if(!chk('fMTX')&&!PREG(S)&&!(has(S.crcl)&&S.crcl<30)&&!(has(S.altx)&&S.altx>3)&&!cytoBad(S)&&!infect&&(R.state==='start'||(notTarget&&R.phase<=2))){
+    const st=mmax<=15||(has(S.age)&&S.age>=70)?7.5:15;
+    add('Methotrexate','not on','DO',`Start ${st} mg once weekly (PO, or SC if GI-sensitive), +5 mg every 2–4 wk to ${mmax} mg/wk; plus folic acid 5 mg/wk`,'anchor drug — EULAR phase I'+(mmax<25?`; renal/age cap ${mmax} mg`:''));
+  }
+  /* --- HCQ --- */
+  const hm=hcqMax(S);
+  if(S.hcq>0){
+    const now=`${S.hcq} mg/day`;
+    if(chk('retina')) add('Hydroxychloroquine',now,'AVOID','Stop or review with ophthalmology (SD-OCT + visual fields)','existing maculopathy');
+    else if(S.hcq>hm) add('Hydroxychloroquine',now,'DO',`Reduce to ${hm} mg/day (≤5 mg/kg actual body weight${has(S.crcl)&&S.crcl<30?'; halved for CrCl <30':''})`,'retinopathy risk rises above 5 mg/kg/day');
+    else if(R.state==='taper'&&(S.mtx>0||S.bts)) add('Hydroxychloroquine',now,'CONS','May be the first csDMARD withdrawn once remission is sustained','lowest efficacy component');
+    else add('Hydroxychloroquine',now,'DO','Continue','within 5 mg/kg; safe in pregnancy');
+  } else if(R.phase===2&&!R.needBts&&R.state==='escalate'&&!chk('retina')) add('Hydroxychloroquine','not on','CONS',`Add ${hm} mg/day as part of triple therapy (MTX + SSZ + HCQ)`,'csDMARD path without poor prognostic factors');
+  else if(PREG(S)&&!chk('retina')) add('Hydroxychloroquine','not on','CONS',`Start ${hm} mg/day`,'pregnancy-compatible csDMARD');
+  /* --- SSZ --- */
+  const sszBlock=chk('sulfa')||chk('g6pd');
+  if(S.ssz>0){
+    const now=`${S.ssz} g/day`;
+    if(sszBlock) add('Sulfasalazine',now,'AVOID','Stop',chk('sulfa')?'sulfonamide allergy':'G6PD deficiency (haemolysis)');
+    else if(cytoBad(S)||(has(S.altx)&&S.altx>3)||infect) add('Sulfasalazine',now,'NOW','Hold; recheck CBC/LFT','cytopenia / ALT >3× ULN / infection');
+    else if(has(S.crcl)&&S.crcl<30&&S.ssz>1.5) add('Sulfasalazine',now,'DO','Reduce to ≤1.5 g/day (or 500 mg BID) and monitor','limited renal data, CrCl <30');
+    else if(notTarget&&S.ssz<2) add('Sulfasalazine',now,'DO','Increase by 500 mg/day each week to 1 g BID (2 g/day)','standard target dose');
+    else if(notTarget&&S.ssz<3&&has(S.wks)&&S.wks>=12) add('Sulfasalazine',now,'CONS','May increase to 1.5 g BID (3 g/day) if tolerated','partial response after 12 wk at 2 g');
+    else add('Sulfasalazine',now,'DO','Continue'+(PREG(S)?' (≤2 g/day in pregnancy with folic acid 5 mg/day)':''),'');
+  } else if(R.phase===2&&!R.needBts&&R.state==='escalate'&&!sszBlock&&!(has(S.crcl)&&S.crcl<30)) add('Sulfasalazine','not on','CONS','Start 500 mg/day, +500 mg/week to 1 g BID (enteric-coated)','triple therapy / alternative csDMARD');
+  else if(PREG(S)&&S.sex==='F'&&!sszBlock&&(S.mtx||S.lef)) add('Sulfasalazine','not on','CONS','Start 500 mg/day, +500 mg/week to 1 g BID (max 2 g/day in pregnancy) with folic acid 5 mg/day','replaces MTX / LEF before conception');
+  /* --- LEF --- */
+  if(S.lef>0){
+    const now=`${S.lef} mg/day`;
+    if(PREG(S)) add('Leflunomide',now,S.preg==='preg'?'NOW':'AVOID','Stop; cholestyramine 8 g TID × 11 days washout; confirm teriflunomide <0.02 mg/L twice, 14 days apart','teratogenic; t½ up to 2 years');
+    else if(cytoBad(S)||infect||(has(S.altx)&&S.altx>3)) add('Leflunomide',now,'NOW','Stop and give cholestyramine washout (8 g TID × 11 days)','ALT >3× ULN / severe cytopenia / serious infection');
+    else if(has(S.altx)&&S.altx>2&&S.lef>10) add('Leflunomide',now,'DO','Reduce to 10 mg/day; recheck ALT weekly–2-weekly; stop if persists >2× ULN','ALT 2–3× ULN');
+    else if(has(S.crcl)&&S.crcl<30) add('Leflunomide',now,'CONS','Use with caution; avoid starting at CrCl <30','limited data, active metabolite protein-bound');
+    else if(chk('ild')) add('Leflunomide',now,'MON','Continue with respiratory monitoring; stop if new cough/dyspnoea','rare pneumonitis');
+    else add('Leflunomide',now,'DO',S.lef<20&&notTarget?'Increase to 20 mg/day if tolerated':'Continue','check BP, weight; ALT monthly for 6 mo if combined with MTX');
+  } else if(R.phase===2&&!R.needBts&&R.state==='escalate'&&(chk('fMTX')||S.mtx===0)&&!PREG(S)&&!(has(S.altx)&&S.altx>2)) add('Leflunomide','not on','CONS','Start 20 mg/day (omit the 100 mg loading dose to limit GI upset)','alternative anchor if MTX contraindicated / failed');
+  /* --- glucocorticoid --- */
+  if(S.pred>0){
+    const now=`${S.pred} mg/day`;
+    if(R.state==='taper'||R.atTarget) add('Prednisolone',now,'DO',S.pred>5?`Taper: −2.5 mg every 2 wk to 5 mg, then −1 mg every 2–4 wk to stop`:`Taper −1 mg every 2–4 wk to stop (check morning cortisol if on ≥5 mg for >3 mo)`,'GC is a bridge only — taper first when at target');
+    else if(has(S.wks)&&S.wks>12) add('Prednisolone',now,'DO','Taper to stop; GC still needed beyond 3 months = DMARD failure → escalate DMARD instead','EULAR 2022: stop GC within 3 months');
+    else if(S.pred>10) add('Prednisolone',now,'DO','Reduce to ≤10 mg/day bridging, taper to stop within 3 months','higher doses add toxicity without long-term benefit');
+    else add('Prednisolone',now,'DO','Continue as short bridge, taper to stop within 3 months of DMARD start/change','');
+  } else if((R.state==='start'||R.state==='escalate')&&(S.cat==='mod'||S.cat==='high')&&!infect&&!PREG(S)) add('Prednisolone','not on','CONS','Bridge: 7.5–10 mg/day (or methylprednisolone 120 mg IM ×1), taper to stop within ≤3 months','while the new DMARD takes effect');
+  if(S.t68+S.s66>0&&S.s66<=2&&S.s66>=1&&(R.atTarget||R.state==='hold')) add('Intra-articular GC','—','CONS','Triamcinolone acetonide 40 mg (knee) / 10–20 mg (wrist) / 5–10 mg (small joint) into the 1–2 persistently swollen joints','localised flare — avoid systemic escalation');
+  /* --- current b/tsDMARD --- */
+  if(S.bts) rows.push(...btsRows(S,R));
+  /* --- NSAID --- */
+  if(chk('nsaid')){
+    const bad=(has(S.crcl)&&S.crcl<30)||chk('hf')||chk('pud')||S.preg==='preg';
+    add('NSAID','regular',bad?'AVOID':'CONS',bad?'Stop; use paracetamol / IA steroid instead':'Lowest dose, shortest time; add PPI if age ≥65, GC or ulcer history',bad?'CKD / HF / ulcer / pregnancy':'symptomatic only — no disease modification');
+  }
+  return rows;
+}
+
+const BTS={
+  ada:{n:'Adalimumab',d:'40 mg SC every 2 wk',up:'40 mg weekly or 80 mg every 2 wk if not on MTX and partial response',down:'40 mg every 3 wk (then every 4 wk)'},
+  eta:{n:'Etanercept',d:'50 mg SC weekly',up:'no benefit above 50 mg/wk — switch instead',down:'25 mg weekly or 50 mg every 2 wk'},
+  ifx:{n:'Infliximab',d:'3 mg/kg IV wk 0, 2, 6, then every 8 wk (with MTX)',up:'↑ to 5–10 mg/kg or shorten to every 6 wk (check trough / antibodies)',down:'extend to every 10–12 wk'},
+  gol:{n:'Golimumab',d:'50 mg SC monthly',up:'100 mg monthly if ≥100 kg and partial response',down:'every 6–8 wk'},
+  czp:{n:'Certolizumab pegol',d:'400 mg wk 0, 2, 4 then 200 mg every 2 wk',up:'—',down:'400 mg every 4 wk → 200 mg every 4 wk'},
+  tcz:{n:'Tocilizumab',d:'162 mg SC weekly (every 2 wk if <100 kg to start) or 8 mg/kg IV every 4 wk (max 800 mg)',up:'SC every 2 wk → weekly; IV 4 → 8 mg/kg',down:'SC every 2 wk / IV 4 mg/kg'},
+  sar:{n:'Sarilumab',d:'200 mg SC every 2 wk',up:'—',down:'150 mg every 2 wk'},
+  aba:{n:'Abatacept',d:'125 mg SC weekly, or IV every 4 wk (500 mg <60 kg · 750 mg 60–100 kg · 1 g >100 kg)',up:'—',down:'SC every 2 wk'},
+  rtx:{n:'Rituximab',d:'1 g IV × 2 doses, 2 wk apart; repeat ≥24 wk if flare',up:'retreat on flare, not fixed schedule',down:'single 500 mg–1 g dose cycles; extend retreatment interval'},
+  tofa:{n:'Tofacitinib',d:'5 mg BID (or 11 mg XR daily)',up:'— (10 mg BID not used in RA)',down:'5 mg daily'},
+  bari:{n:'Baricitinib',d:'4 mg daily (2 mg if age ≥75, CrCl 30–60, or recurrent infections)',up:'2 → 4 mg if eGFR ≥60',down:'4 → 2 mg daily'},
+  upa:{n:'Upadacitinib',d:'15 mg daily',up:'—',down:'(15 mg is the lowest RA dose)'},
+  filgo:{n:'Filgotinib',d:'200 mg daily (100 mg if CrCl 15–60 or age ≥75)',up:'—',down:'200 → 100 mg daily'}
+};
+function btsRows(S,R){
+  const b=BTS[S.bts],rows=[],now=b.d.split(' (')[0].split(',')[0];
+  const add=(cls,rec,why)=>rows.push({drug:b.n,now,cls,rec,why});
+  const c=S.btsClass,infect=chk('infect');
+  if(infect){add('NOW','Hold until infection resolved and antibiotics completed','serious infection');return rows;}
+  if(chk('activeTB')){add('NOW','Stop; treat TB; restart only after ≥2 months of TB therapy with ID input','active TB');return rows;}
+  if(chk('hbsag')&&!/antiviral|entecavir|tenofovir/i.test($('hx').value)) add('NOW','Start entecavir 0.5 mg or tenofovir (TDF 300 / TAF 25 mg) daily now; continue ≥12 mo after stopping (≥18 mo after rituximab)','HBsAg+ — HBV reactivation risk');
+  if(S.preg==='preg'||S.preg==='plan'){
+    if(c==='jak') add('AVOID','Stop (≥4 wk before conception if planning)','no human safety data, teratogenic in animals');
+    else if(c==='tnf') add(S.bts==='czp'?'DO':'CONS',S.bts==='czp'?'Continue throughout pregnancy and breastfeeding':'Continue through conception; stop by ~week 20–28 or switch to certolizumab; no live vaccines to infant for 6 months if exposed in 3rd trimester','ACR 2020');
+    else add('CONS','Stop at conception (planning) or now (pregnant); bridge with HCQ/SSZ ± low-dose GC or certolizumab','insufficient pregnancy data');
+  }
+  if(c==='jak'){
+    if((has(S.alc)&&S.alc<0.5)||(has(S.anc)&&S.anc<1)||(has(S.hb)&&S.hb<8)) add('NOW','Interrupt; restart when ALC ≥0.5, ANC ≥1.0, Hb ≥8','JAKi cytopenia thresholds');
+    const hi=[has(S.age)&&S.age>=65?'age ≥65':'',chk('smoke')?'smoker':'',chk('ascvd')?'ASCVD/CV risk':'',chk('vte')?'VTE risk':'',chk('malig')?'malignancy':''].filter(Boolean);
+    if(hi.length) add('CONS','Reassess: switch to a non-JAK option if a suitable alternative exists; otherwise use the lowest dose','EMA/FDA 2023 JAKi risk ('+hi.join(', ')+')');
+    if(S.bts==='tofa'&&has(S.crcl)&&S.crcl<30) add('DO','Reduce to 5 mg once daily',`CrCl ${fmt(S.crcl,0)}`);
+    if(S.bts==='bari'){ if(has(S.crcl)&&S.crcl<30) add('AVOID','Stop — not recommended CrCl <30',`CrCl ${fmt(S.crcl,0)}`); else if((has(S.crcl)&&S.crcl<60)||(has(S.age)&&S.age>=75)) add('DO','Use 2 mg daily',has(S.crcl)&&S.crcl<60?`CrCl ${fmt(S.crcl,0)}`:'age ≥75'); }
+    if(S.bts==='filgo'){ if(has(S.crcl)&&S.crcl<15) add('AVOID','Stop — not recommended CrCl <15',''); else if((has(S.crcl)&&S.crcl<60)||(has(S.age)&&S.age>=75)) add('DO','Use 100 mg daily',has(S.crcl)&&S.crcl<60?`CrCl ${fmt(S.crcl,0)}`:'age ≥75'); }
+    if(S.bts==='upa'&&has(S.crcl)&&S.crcl<15) add('AVOID','Not recommended in ESKD','');
+  }
+  if(c==='tcz'||c==='sar'){
+    if(has(S.anc)&&S.anc<0.5||has(S.plt)&&S.plt<50) add('NOW','Discontinue','ANC <0.5 or plt <50');
+    else if(has(S.anc)&&S.anc<1||has(S.plt)&&S.plt<100) add('NOW','Interrupt; resume at lower dose ('+(c==='tcz'?'SC every 2 wk / IV 4 mg/kg':'150 mg every 2 wk')+') when ANC >1.0 and plt >100','ANC 0.5–1.0 or plt 50–100');
+    if(has(S.altx)&&S.altx>5) add('NOW','Discontinue',`ALT ${fmt(S.altx)}× ULN`);
+    else if(has(S.altx)&&S.altx>3) add('NOW','Interrupt until <3× ULN, then resume at reduced dose',`ALT ${fmt(S.altx)}× ULN`);
+    else if(has(S.altx)&&S.altx>1) add('DO','Reduce: '+(c==='tcz'?'SC every 2 wk or IV 4 mg/kg; ↓ concomitant MTX':'150 mg every 2 wk'),`ALT ${fmt(S.altx)}× ULN`);
+    if(chk('divert')) add('MON','Counsel on abdominal pain — GI perforation risk; CRP is suppressed and will not rise','diverticulitis history');
+  }
+  if(c==='tnf'){
+    if(chk('hf')) add('AVOID','Switch away from TNFi','HF NYHA III–IV');
+    if(chk('demyel')) add('AVOID','Stop TNFi','demyelinating disease');
+  }
+  if(c==='rtx'&&chk('hbsag')) add('MON','HBV DNA every 1–3 months during and ≥18 months after','highest HBV-reactivation risk agent');
+  if(!rows.some(r=>r.cls==='AVOID'||/^(Hold|Stop|Interrupt|Discontinue|Switch away)/.test(r.rec))){
+    if(R.state==='taper') add('CONS','Dose-reduce or space interval: '+b.down+(S.pred>0?' — after GC is stopped':''),'sustained remission ≥6 mo; ~50% stay in remission, most regain control on re-escalation');
+    else if(R.state==='escalate') add('DO','Switch to a different agent (see options below)'+(b.up&&b.up!=='—'&&!/switch/.test(b.up)?`; or optimise first: ${b.up}`:''),R.why||'target not met');
+    else if(!R.atTarget&&b.up&&b.up!=='—'&&has(S.wks)&&S.wks>=12) add('CONS','Optimise dose: '+b.up,'partial response');
+    else add('DO','Continue '+b.d,R.atTarget?'at target':'too early to judge (<3 months)');
+  }
+  return rows;
+}
+
+/* ---------- b/tsDMARD option ranking ---------- */
+function btsOptions(S){
+  const tried=new Set([S.btsClass]);if(chk('fTNF1')||chk('fTNF2'))tried.add('tnf');if(chk('fJAK'))tried.add('jak');
+  const o=[];const add=(k,cls,name,dose,why)=>o.push({k,cls,name,dose,why});
+  const preg=S.preg==='preg'||S.preg==='plan';
+  const jakRisk=[has(S.age)&&S.age>=65?'age ≥65':'',chk('smoke')?'smoking':'',chk('ascvd')?'ASCVD/CV risk':'',chk('vte')?'VTE risk':'',chk('malig')?'malignancy':''].filter(Boolean);
+  // TNFi
+  {let cls='DO',why=['broadest experience, biosimilars cheapest; combine with MTX'];
+   if(chk('hf')){cls='AVOID';why=['HF NYHA III–IV'];}
+   else if(chk('demyel')){cls='AVOID';why=['demyelinating disease'];}
+   else if(chk('fTNF2')){cls='AVOID';why=['≥2 TNFi failed — change mechanism'];}
+   else if(tried.has('tnf')){cls='CONS';why=['a 2nd TNFi works if the 1st was lost to secondary failure/ADA; primary non-response → switch mechanism'];}
+   else if(chk('malig')){cls='CONS';why=['recent malignancy — discuss with oncology; rituximab preferred for lymphoma'];}
+   else if(chk('ild')){cls='CONS';why=['ILD — abatacept / rituximab often preferred'];}
+   if(preg&&cls!=='AVOID'){cls='DO';why=[S.btsClass==='tnf'?'certolizumab (no Fc, minimal placental transfer)':'certolizumab preferred in pregnancy / breastfeeding'];}
+   add('tnf',cls,'TNF inhibitor','Adalimumab 40 mg q2w · Etanercept 50 mg weekly · Certolizumab 200 mg q2w · Golimumab 50 mg monthly · Infliximab 3 mg/kg q8w',why.join('; '));}
+  // IL-6R
+  {let cls='DO',why=['best as monotherapy if MTX not tolerated'];
+   if(chk('divert')){cls='AVOID';why=['diverticulitis — GI perforation'];}
+   else if(has(S.altx)&&S.altx>1.5){cls='CONS';why=['raised ALT — monitor closely'];}
+   else if(has(S.anc)&&S.anc<2||has(S.plt)&&S.plt<100){cls='CONS';why=['do not start if ANC <2.0 or plt <100'];}
+   if(preg){cls='CONS';why=['limited pregnancy data — stop at conception'];}
+   if(tried.has('tcz')||tried.has('sar')){cls='CONS';why=['already on/failed IL-6 blockade'];}
+   add('il6',cls,'IL-6R blocker','Tocilizumab 162 mg SC weekly / 8 mg/kg IV q4w · Sarilumab 200 mg SC q2w',why.join('; '));}
+  // Abatacept
+  {let cls='DO',why=['lowest serious-infection signal; good choice with ILD or recurrent infection'];
+   if(chk('recInf')||chk('ild')||(has(S.age)&&S.age>=65))cls='DO';
+   if(preg){cls='CONS';why=['limited pregnancy data'];}
+   if(tried.has('aba')){cls='CONS';why=['current agent'];}
+   add('aba',cls,'Abatacept','125 mg SC weekly or IV q4w by weight',why.join('; '));}
+  // Rituximab
+  {let cls=(S.sero==='2'||S.sero==='3')?'DO':'CONS',why=[(S.sero==='2'||S.sero==='3')?'seropositive responds better':'less effective if seronegative'];
+   if(chk('malig'))why.push('preferred with prior lymphoma / malignancy');
+   if(chk('ild'))why.push('option in RA-ILD');
+   if(chk('hbsag')){cls='AVOID';why=['HBsAg+ — highest reactivation risk; only with antiviral and hepatology'];}
+   else if(chk('antihbc'))why.push('anti-HBc+ → antiviral prophylaxis advised');
+
+   if(preg){cls='AVOID';why=['avoid ≥6–12 months before conception'];}
+   if(tried.has('rtx')){cls='CONS';why=['current agent'];}
+   add('rtx',cls,'Rituximab','1 g IV × 2, 2 wk apart; check IgG first',why.join('; '));}
+  // JAKi
+  {let cls='DO',why=['oral; efficacy ≥ TNFi'];
+   if(jakRisk.length){cls='AVOID';why=['only if no suitable alternative: '+jakRisk.join(', ')+' (ORAL Surveillance; EMA 2023)'];}
+   if((has(S.alc)&&S.alc<0.5)||(has(S.anc)&&S.anc<1)||(has(S.hb)&&S.hb<8)){cls='AVOID';why=['ALC <0.5 / ANC <1.0 / Hb <8'];}
+   if(preg){cls='AVOID';why=['contraindicated in pregnancy'];}
+   if(tried.has('jak')){cls='CONS';why=['JAKi already used — a 2nd JAKi has modest data'];}
+   let dose='Tofacitinib 5 mg BID · Baricitinib 4 mg daily · Upadacitinib 15 mg daily · Filgotinib 200 mg daily';
+   if(has(S.crcl)&&S.crcl<60)dose+=` — CrCl ${fmt(S.crcl,0)}: baricitinib ${S.crcl<30?'not recommended':'2 mg'}, filgotinib ${S.crcl<15?'not recommended':'100 mg'}${S.crcl<30?', tofacitinib 5 mg daily':''}`;
+   if(cls!=='AVOID'&&(chk('zosterHx')||(has(S.age)&&S.age>=50)))why.push('give recombinant zoster vaccine first');
+   add('jak',cls,'JAK inhibitor',dose,why.join('; '));}
+  const rank={DO:0,CONS:1,AVOID:2};o.sort((a,b)=>rank[a.cls]-rank[b.cls]);
+  return o;
+}
+
+/* ---------- render ---------- */
+function render(){
+  const S=calc(),R=t2t(S);
+  /* joint counters */
+  $('jcount').innerHTML=`<div class="t"><b>${S.t28}</b><small>TJC28</small></div><div class="s"><b>${S.s28}</b><small>SJC28</small></div><div class="t"><b>${S.t68}</b><small>TJC68</small></div><div class="s"><b>${S.s66}</b><small>SJC66</small></div>`;
+  const listJ=a=>a.map(j=>j.lab).join(', ');
+  $('jlist').innerHTML=(S.sl.length?`<div><b>Swollen:</b> ${esc(listJ(S.sl))}</div>`:'')+(S.tl.length?`<div><b>Tender:</b> ${esc(listJ(S.tl))}</div>`:'');
+  $('mJ').textContent=`T${S.t28} / S${S.s28}`;
+  /* tiles */
+  let t='';
+  t+=tile('Joints (28)',`${S.t28}<small>T</small> ${S.s28}<small>S</small>`,`68/66: ${S.t68} T · ${S.s66} S`);
+  ['cdai','sdai','desr','dcrp'].forEach(m=>{const v=S[m];const c=cat(m,v);
+    const extra=(m==='desr'&&S.desr3)||(m==='dcrp'&&S.dcrp3)?' (3-var)':'';
+    t+=tile(MNAME[m]+(m===S.meas?' ★':''),fmt(v,m==='desr'||m==='dcrp'?2:1),has(v)?CATN[c]+extra:m==='cdai'?'needs PtGA + EvGA':m==='sdai'?'needs CDAI + CRP':m==='desr'?'needs ESR':'needs CRP',has(v)?CATCLS[c]:'');});
+  t+=tile('Boolean 2.0',S.bool===null?'—':S.bool?'Yes':'No',S.bool===null?'needs CRP + PtGA':'TJC/SJC ≤1, CRP ≤1 mg/dL, PtGA ≤2',S.bool?'good':'');
+  t+=tile('ACR/EULAR 2010',`${S.acr.total}<small>/10</small>`,S.acr.total>=6?'meets RA classification':'below 6',S.acr.total>=6?'':'');
+  t+=tile('CrCl',has(S.crcl)?`${fmt(S.crcl,0)}<small> mL/min</small>`:'—',has(S.crcl)?'Cockcroft–Gault':'age + wt + Cr',has(S.crcl)&&S.crcl<30?'bad':has(S.crcl)&&S.crcl<60?'warn':'');
+  $('tiles').innerHTML=t;
+  $('mSum').textContent=S.meas?`${MNAME[S.meas]} ${fmt(S.score,S.meas[0]==='d'?2:1)} · ${CATN[S.cat]}`:'—';
+  /* plan */
+  $('plan').innerHTML=S.anyActivity||S.onAny?alerts(S,R)+secActivity(S,R)+secStep(S,R)+secDose(S,R)+secBts(S,R)+secMonitor(S,R)+secVacc(S,R)+secComorb(S,R)+secPreg(S,R)
+    :`<div class="verdict none">Tap the active joints on the homunculus and enter ESR/CRP and the global scores — the activity score, treat-to-target step and dose adjustments appear here. Or load an example.</div>`;
+  const mm=document.getElementById('miniMap');
+  if(mm){const cl=svg.cloneNode(true);cl.removeAttribute('aria-label');cl.querySelectorAll('[tabindex]').forEach(e=>e.removeAttribute('tabindex'));cl.querySelectorAll('[role]').forEach(e=>e.removeAttribute('role'));mm.appendChild(cl);}
+}
+
+function alerts(S,R){
+  const a=[];const A=(h,b,w)=>a.push(`<div class="alert${w?' w':''}"><b class="h">${h}</b>${b}</div>`);
+  if(chk('infect')) A('Active serious infection','Hold MTX, leflunomide, JAKi and all biologics until treated. HCQ / SSZ may continue. Glucocorticoid: do not stop abruptly — consider stress dosing.');
+  if(chk('activeTB')) A('Active tuberculosis','No biologic or JAKi. Treat TB first; DMARD plan with ID input.');
+  if(cytoBad(S)) A('Severe cytopenia','ANC <1.0, plt <50 or WBC <2.0: hold MTX / LEF / JAKi / IL-6 blockers. Look for MTX toxicity (mucositis, recent dose error, CKD, trimethoprim), give folinic acid if toxic, daily CBC. Consider Felty syndrome if splenomegaly.');
+  if(has(S.altx)&&S.altx>3&&(S.mtx||S.lef||S.bts)) A('ALT >3× ULN',`ALT ${fmt(S.altx)}× ULN — hold hepatotoxic DMARDs, repeat in 2–4 wk, screen HBV/HCV, alcohol, NAFLD.`);
+  if(S.mtx>0&&has(S.crcl)&&S.crcl<30) A('MTX with CrCl <30',`CrCl ${fmt(S.crcl,0)} mL/min — methotrexate is contraindicated (accumulation → marrow failure). Stop.`);
+  if(S.preg==='preg'&&(S.mtx||S.lef||S.btsClass==='jak')) A('Teratogen exposure in pregnancy','Stop MTX / leflunomide / JAKi today. Leflunomide needs cholestyramine washout. Same-day obstetric + rheumatology referral.');
+  if(chk('vasc')) A('Rheumatoid vasculitis','Organ-threatening: urgent rheumatology; high-dose GC (pulse methylprednisolone 500–1000 mg ×3 if severe) plus rituximab or cyclophosphamide. Exclude infection and endocarditis.');
+  if(chk('scler')) A('Scleritis','Same-week ophthalmology; necrotising scleritis is sight-threatening and signals systemic vasculitis — escalate DMARD (TNFi / rituximab).',true);
+  if(chk('cspine')) A('Possible atlanto-axial instability','Flexion–extension C-spine X-ray (± MRI if neuro signs) before any intubation or neck manipulation; neurosurgery if myelopathy.',true);
+  if(chk('hbsag')&&(S.bts||R.needBts)&&!/antiviral|entecavir|tenofovir/i.test($('hx').value)) A('HBsAg positive',"Start entecavir or tenofovir before (or with) any biologic / JAKi / high-dose GC and continue ≥12 months after stopping (≥18 months after rituximab). Check HBV DNA and refer hepatology.",true);
+  if(chk('fTNF2')||(S.btsFails>=2&&!R.atTarget)) A('Difficult-to-treat RA','≥2 b/tsDMARD mechanisms failed: confirm inflammation (US/MRI), exclude fibromyalgia, OA, adherence and comorbidities before cycling further (EULAR D2T 2021).',true);
+  return a.join('');
+}
+
+function secActivity(S,R){
+  let b=`<div class="minimap" id="miniMap"></div>`;
+  if(S.meas){
+    const v=fmt(S.score,S.meas[0]==='d'?2:1);
+    b+=`<div class="verdict ${S.cat==='rem'||S.cat==='low'?'good':S.cat==='high'?'bad':''}"><b>${MNAME[S.meas]} ${v}</b> — ${CATN[S.cat]} disease activity${S.measFallback?` <span class="muted">(selected measure not computable — using ${MNAME[S.meas]})</span>`:''}${S.bool?' · Boolean remission met':''}</div>`;
+    const c=CUT[S.meas];const iv=S.meas==='cdai'||S.meas==='sdai';
+    const segs=[['rem',iv?`≤${c[0]}`:`<${c[0]}`,'Remission'],['low',`≤${c[1]}`,'Low'],['mod',`≤${c[2]}`,'Moderate'],['high',`>${c[2]}`,'High']];
+    b+=`<div class="brk">${segs.map(s=>`<span class="${s[0]===S.cat?'on':''}">${s[2]} ${s[1]}</span>`).join('')}</div>`;
+  } else b+=`<div class="verdict none">No composite score yet — enter ESR or CRP, or both global scores.</div>`;
+  b+=`<h4>Scores</h4><ul class="it">`;
+  b+=li('','Joints: TJC28 '+S.t28+' · SJC28 '+S.s28+' · TJC68 '+S.t68+' · SJC66 '+S.s66,S.t68-S.t28+S.s66-S.s28>0?`${S.t68-S.t28} tender / ${S.s66-S.s28} swollen joints lie outside the DAS28 set (feet, ankles, DIP…) — composite scores under-call foot disease; treat these too.`:'');
+  if(has(S.desr))b+=li('',`DAS28-ESR ${fmt(S.desr,2)}${S.desr3?' (3-variable, no PtGA)':''}`,'0.56√TJC28 + 0.28√SJC28 + 0.70 ln(ESR) + 0.014 PtGA(mm)');
+  if(has(S.dcrp))b+=li('',`DAS28-CRP ${fmt(S.dcrp,2)}${S.dcrp3?' (3-variable)':''}`,'reads ~0.3–0.5 lower than DAS28-ESR; stricter cut-offs (remission <2.4, LDA ≤2.9) have been proposed');
+  if(has(S.cdai))b+=li('',`CDAI ${fmt(S.cdai)} = ${S.t28} + ${S.s28} + ${S.ptga} + ${S.evga}`,'TJC28 + SJC28 + PtGA + EvGA — no lab needed, usable at the bedside');
+  if(has(S.sdai))b+=li('',`SDAI ${fmt(S.sdai)} = CDAI + CRP ${fmt(S.crp/10,2)} mg/dL`,'');
+  if(S.bool!==null)b+=li(S.bool?'DO':'',`ACR/EULAR Boolean 2.0 remission: ${S.bool?'met':'not met'}`,`TJC28 ${S.t28}≤1 · SJC28 ${S.s28}≤1 · CRP ${fmt(S.crp)} ≤10 mg/L · PtGA ${S.ptga}≤2`);
+  const ams=num('ams'),haq=num('haq');
+  if(has(ams))b+=li(ams>=60?'MON':'',`Morning stiffness ${ams} min`,ams>=60?'≥60 min suggests inflammatory activity':'');
+  if(has(haq))b+=li(haq>1?'MON':'',`HAQ-DI ${haq}`,haq>1?'moderate–severe disability: refer PT/OT':'');
+  b+=`</ul>`;
+  if(R.state!=='noscore'&&S.onAny){
+    b+=`<h4>Response</h4><ul class="it">`;
+    if(has(R.impr))b+=li(R.impr>=0.5?'DO':has(S.wks)&&S.wks>=12?'NOW':'MON',`${R.impr>=0?'Improved':'Worsened'} ${Math.abs(Math.round(R.impr*100))}% from ${S.prev} on the current regimen`+(has(S.wks)?` (${S.wks} wk)`:''),'EULAR: ≥50% improvement expected by 3 months; target by 6 months');
+    else if(!has(S.prev))b+=li('','Enter the score at the start of the current regimen to judge the 3-month (≥50%) response');
+    if(!has(S.wks))b+=li('','Enter weeks on the current regimen to apply the 3- and 6-month treat-to-target checkpoints');
+    b+=`</ul>`;
+  }
+  // classification
+  const A=S.acr;
+  if(S.dur!=='estab'||!S.onAny){
+    b+=`<h4>2010 ACR/EULAR classification</h4><div class="tblwrap"><table class="dose"><thead><tr><th>Domain</th><th>Finding</th><th>Pts</th></tr></thead><tbody>
+    <tr><td>Joints</td><td>${A.nL} large, ${A.nS} small, ${A.nAll} total (DIP, 1st CMC, 1st MTP excluded)</td><td class="d">${A.js}</td></tr>
+    <tr><td>Serology</td><td>${A.seroKnown?['negative','','low positive','high positive'][A.sero]:'not done — scored 0'}</td><td class="d">${A.sero}</td></tr>
+    <tr><td>Acute phase</td><td>${A.aprKnown?(A.apr?'abnormal':'normal'):'not done'} (CRP >5 mg/L or ESR >${Math.round(A.esrUln)})</td><td class="d">${A.apr}</td></tr>
+    <tr><td>Duration</td><td>${S.dur==='lt6w'?'<6 weeks':'≥6 weeks'}</td><td class="d">${A.du}</td></tr>
+    <tr class="pick"><td><b>Total</b></td><td>${A.total>=6?'≥6 — classifies as definite RA (requires ≥1 clinically swollen joint not better explained by another disease)':'<6 — does not classify yet; re-evaluate over time. Erosive disease typical of RA classifies regardless.'}</td><td class="d">${A.total}</td></tr>
+    </tbody></table></div>`;
+    if(A.total>=6&&S.s66===0)b+=`<div class="hint">No swollen joint marked — the criteria apply only to patients with ≥1 swollen joint (synovitis).</div>`;
+  }
+  return sec('a','DA','Disease activity &amp; treat-to-target','Target: remission (Boolean / SDAI ≤3.3 / CDAI ≤2.8); low activity is an acceptable alternative in long-standing disease',b);
+}
+
+function secStep(S,R){
+  let b='';
+  const ph=[[1,'Phase I','MTX (or LEF/SSZ) + short GC bridge'],[2,'Phase II','Poor prognosis → add b/tsDMARD; otherwise switch/add csDMARD'],[3,'Phase III','Switch b/tsDMARD (other TNFi or other mechanism)']];
+  b+=`<div class="stepper">${ph.map(p=>`<div class="${p[0]===R.phase?'on':p[0]<R.phase?'done':''}"><b>${p[1]}</b>${p[2]}</div>`).join('')}</div>`;
+  const V={start:['bad','Untreated active RA — start a csDMARD now (window of opportunity: earlier treatment = less joint damage).'],
+    noscore:['none','Enter activity data to determine the step.'],
+    taper:['good','Sustained remission ≥6 months — taper in order: glucocorticoid → b/tsDMARD (dose reduction / interval spacing) → csDMARD. Do not stop all DMARDs.'],
+    hold:['good','At target ('+CATN[S.cat]+') — continue the current regimen; reassess every 3–6 months.'+(S.cat==='low'&&S.dur!=='estab'?' In early RA aim for remission rather than low activity.':'')],
+    optimise:['','Not yet at target — optimise doses now (titrate MTX, check adherence and route) and reassess at the 3-month checkpoint.'+(R.why?' ('+R.why+')':'')],
+    escalate:['bad','Escalate therapy — '+(R.why||'target not met')+'. '+(R.phase===3?'Switch to another b/tsDMARD.':R.needBts?'Poor prognostic factors present → add a b/tsDMARD to the csDMARD.':'No poor prognostic factors → change to or add another csDMARD (e.g. leflunomide, or triple therapy MTX + SSZ + HCQ) with short-term GC.')]};
+  const v=V[R.state];
+  b+=`<div class="verdict ${v[0]}">${v[1]}</div><ul class="it">`;
+  if(S.ppf.length)b+=li(S.poor?'MON':'','Poor prognostic factors: '+S.ppf.join(', '),S.poor?'favour early b/tsDMARD if csDMARD fails':'');
+  else if(S.cat)b+=li('','No major poor prognostic factors recorded');
+  if(chk('adherence'))b+=li('DO','Address adherence before labelling a drug as failed — weekly pill-box, SC MTX, check drug levels (infliximab/adalimumab trough)');
+  if(R.state==='escalate'&&R.phase===2&&!R.needBts)b+=li('CONS','If the 2nd csDMARD strategy also fails at 3–6 months, add a b/tsDMARD');
+  if(R.needBts&&!S.bts)b+=li('DO','Add a b/tsDMARD to the csDMARD (combination is more effective than monotherapy); IL-6R blocker or JAKi if csDMARD cannot be used','see ranked options below');
+  if(R.phase===3&&R.state==='escalate')b+=li('DO',S.btsClass==='tnf'&&!chk('fTNF1')&&!chk('fTNF2')?'After 1st TNFi failure: either a 2nd TNFi (if secondary failure / anti-drug antibodies) or a different mechanism':'Change mechanism of action');
+  b+=li('MON','Assess activity every 1–3 months while active; every 3–6 months once at target');
+  b+=`</ul>`;
+  return sec('k','T2T','Treatment step','EULAR 2022 phase-based algorithm',b);
+}
+
+function secDose(S,R){
+  const rows=doseRows(S,R);
+  if(!rows.length)return '';
+  let b=`<div class="tblwrap"><table class="dose"><thead><tr><th>Drug</th><th>Now</th><th>Recommendation</th></tr></thead><tbody>`;
+  rows.forEach(r=>{b+=`<tr class="${r.cls==='NOW'||r.cls==='DO'&&r.now!=='—'?'':''}"><td><b>${esc(r.drug)}</b></td><td class="d">${esc(r.now)}</td><td><span class="cls ${r.cls}" style="display:inline-block;margin-right:6px">${r.cls}</span>${r.rec}${r.why?`<br><small class="muted">${r.why}</small>`:''}</td></tr>`;});
+  b+=`</tbody></table></div>`;
+  const m=mtxMax(S);
+  b+=`<h4>Dose limits for this patient</h4><ul class="it">`;
+  b+=li('',`Methotrexate max ${m?m+' mg/week':'— contraindicated'}`,has(S.crcl)?`CrCl ${fmt(S.crcl,0)} mL/min: ≥60 → 25 mg · 45–59 → 15 mg · 30–44 → 10 mg · <30 → avoid`:'enter age, weight and creatinine for renal capping');
+  b+=li('',`Hydroxychloroquine max ${hcqMax(S)} mg/day`,'≤5 mg/kg actual body weight; reduce in CKD');
+  b+=li('','Sulfasalazine 1 g BID target (max 3 g/day); leflunomide 20 mg/day (10 mg if intolerant)');
+  if(has(S.crcl)&&S.crcl<60)b+=li('MON',`JAKi renal dosing at CrCl ${fmt(S.crcl,0)}: baricitinib ${S.crcl<30?'avoid':'2 mg'} · filgotinib ${S.crcl<15?'avoid':'100 mg'} · tofacitinib ${S.crcl<30?'5 mg daily':'5 mg BID'} · upadacitinib 15 mg (caution <30)`);
+  b+=`</ul>`;
+  return sec('m','Rx','Dose adjustment','Current drugs, renal / hepatic / haematologic rules and titration',b);
+}
+
+function secBts(S,R){
+  if(!(R.needBts||(R.phase>=2&&R.state==='escalate')))return '';
+  const o=btsOptions(S);
+  let b='';
+  if(!chk('screenDone'))b+=`<div class="verdict bad">Before any biologic / JAKi: TB (IGRA or TST + CXR), HBsAg / anti-HBc / anti-HBs, anti-HCV, HIV, CBC, LFT, Cr, lipids (JAKi / IL-6) and vaccines.</div>`;
+  b+=`<div class="tblwrap"><table class="dose"><thead><tr><th>Option</th><th>Dose</th><th>Fit for this patient</th></tr></thead><tbody>`;
+  o.forEach(x=>b+=`<tr class="${x===o[0]&&x.cls==='DO'?'pick':''}"><td><b>${x.name}</b></td><td>${x.dose}</td><td><span class="cls ${x.cls}" style="display:inline-block;margin-right:6px">${x.cls}</span>${x.why}</td></tr>`);
+  b+=`</tbody></table></div><ul class="it">`;
+  if(chk('ltbi'))b+=li('DO','Latent TB: isoniazid 9 months (or 3HP / 4R); start the biologic after ≥1 month of prophylaxis');
+  if(chk('antihbc')&&!chk('hbsag'))b+=li('MON','anti-HBc+ / HBsAg−: HBV DNA + ALT every 1–3 months, or prophylactic entecavir if rituximab');
+  if(chk('hcv'))b+=li('DO','HCV RNA+: treat with DAA; TNFi / abatacept acceptable with hepatology input');
+  b+=li('','Combine any biologic with a csDMARD (MTX) when possible — improves efficacy and reduces anti-drug antibodies');
+  b+=li('','Biosimilars are equivalent and preferred where cheaper');
+  b+=`</ul>`;
+  return sec('n','b/ts','b/tsDMARD choice','Ranked for comorbidity, infection risk, pregnancy and JAKi safety signal',b);
+}
+
+function secMonitor(S,R){
+  let b='<ul class="it">';
+  if(S.mtx||S.lef||S.ssz||R.state==='start')b+=li('MON','CBC, creatinine, ALT/AST, albumin: every 2–4 wk for 3 months after start or dose increase → every 8–12 wk (months 3–6) → every 12 wk','ACR 2021 csDMARD monitoring');
+  if(S.mtx||R.state==='start')b+=li('DO','Baseline before MTX: CXR, HBV/HCV serology, CBC, LFT, Cr; counsel on alcohol (≤ minimal), contraception, weekly dosing (never daily), avoid trimethoprim-sulfamethoxazole');
+  if(S.hcq)b+=li('MON','HCQ eye screen: baseline fundus/SD-OCT within 1st year, then annually after 5 years'+((has(S.crcl)&&S.crcl<60)||(has(S.wt)&&S.hcq/S.wt>5)?' — annually from now (risk factor present)':''));
+  if(S.lef)b+=li('MON','Leflunomide: BP and weight each visit; ALT monthly for 6 months if combined with MTX');
+  if(S.ssz)b+=li('MON','SSZ: CBC + LFT every 2–4 wk for 3 months (agranulocytosis is early); orange urine is harmless');
+  if(S.btsClass==='jak')b+=li('MON','JAKi: CBC with lymphocytes, LFT at 4–8 wk then every 3 months; lipids at 8–12 wk; VTE symptoms; skin check');
+  if(S.btsClass==='tcz'||S.btsClass==='sar')b+=li('MON','IL-6R: ANC, platelets, ALT at 4–8 wk then every 3 months; lipids at 4–8 wk; CRP becomes unreliable for infection and DAS28');
+  if(S.btsClass==='rtx')b+=li('MON','Rituximab: IgG before each cycle (hold if <4 g/L with infections); HBV DNA if anti-HBc+');
+  if(S.btsClass==='tnf')b+=li('MON','TNFi: annual TB risk review; skin check for NMSC; injection-site reactions');
+  if(S.pred>=2.5)b+=li('MON','On glucocorticoid: BP, glucose, weight; BMD (DXA) + FRAX if expected ≥3 months');
+  b+=li('','Activity score and HAQ every visit; X-ray hands/feet at baseline, 6–12 months, then as needed for progression');
+  b+='</ul>';
+  return sec('c','MON','Monitoring','Labs, eye, imaging',b);
+}
+
+function secVacc(S,R){
+  const imm=S.bts||R.needBts||S.pred>=20;
+  let b='<ul class="it">';
+  b+=li('DO','Inactivated influenza vaccine annually'+(S.mtx?' — hold MTX for 2 weeks after (if disease activity allows) to improve response':''));
+  b+=li('DO','Pneumococcal: PCV20 once (or PCV15 → PPSV23 ≥8 weeks later)');
+  b+=li(S.btsClass==='jak'||R.needBts||chk('zosterHx')||(has(S.age)&&S.age>=50)?'DO':'CONS','Recombinant zoster vaccine (Shingrix) 2 doses, 2–6 months apart — ideally before a JAKi','live zoster vaccine contraindicated on b/tsDMARD');
+  b+=li('CONS','Hepatitis B vaccine if non-immune (anti-HBs negative); HPV per age; COVID-19 per national schedule');
+  if(imm)b+=li('AVOID','No live vaccines (MMR, varicella, yellow fever, BCG, live typhoid) on biologics / JAKi / pred ≥20 mg — give ≥4 weeks before starting');
+  if(S.btsClass==='rtx'||R.needBts)b+=li('MON','Rituximab: vaccinate ≥2 weeks before (responses are poor for 6 months after a dose)');
+  if((S.pred>=15&&(S.mtx||S.bts))||S.btsClass==='rtx'&&S.pred>=10)b+=li('CONS','PJP prophylaxis (TMP-SMX 1 SS daily or DS 3×/wk) if prednisolone ≥15–20 mg for ≥4 weeks with another immunosuppressant — note interaction with MTX (use atovaquone/dapsone if on MTX)');
+  if(chk('ltbi')&&!R.needBts&&!S.bts)b+=li('CONS','Latent TB: treat before any future biologic / JAKi or pred ≥15 mg');
+  b+='</ul>';
+  return sec('v','VAC','Vaccines &amp; prophylaxis','EULAR 2022 infection points to consider',b);
+}
+
+function secComorb(S,R){
+  let b='<ul class="it">';
+  b+=li('DO','Cardiovascular risk: RA ≈ 1.5× risk — BP, lipids, HbA1c yearly; apply a 1.5 multiplier to risk scores; statin per risk; control inflammation (biggest modifiable driver)');
+  if(chk('smoke'))b+=li('DO','Stop smoking — drives seropositive RA, ILD, CV risk and reduces response to MTX / TNFi');
+  if(S.pred>=2.5||chk('osteo'))b+=li('DO','Bone: calcium 1000–1200 mg + vitamin D 600–800 IU/day; FRAX (GC-adjusted) ± DXA; bisphosphonate if moderate–high risk (ACR 2022 GIOP)');
+  if(chk('ild'))b+=li('MON','RA-ILD: HRCT + PFT/DLCO, pulmonology co-management; MTX is not contraindicated in stable RA-ILD; abatacept / rituximab favoured; nintedanib if progressive fibrosing');
+  if(chk('felty'))b+=li('MON','Felty syndrome: MTX first-line, rituximab if refractory; G-CSF for infections with ANC <0.5; check LGL leukaemia (flow cytometry)');
+  if(chk('sicca'))b+=li('','Secondary Sjögren: artificial tears, saliva substitutes, dental review every 6 months; pilocarpine if needed');
+  if(chk('nodules')&&S.mtx)b+=li('','Accelerated nodulosis can occur on MTX — not a reason to stop unless troublesome');
+  if(chk('dm'))b+=li('MON','Diabetes: GC raises glucose — monitor; prefer steroid-sparing escalation');
+  b+=li('DO','Exercise (aerobic + resistance), physiotherapy / occupational therapy, joint protection, splints, weight management, dental hygiene (periodontitis link)');
+  b+=li('','Paracetamol / short NSAID course for symptoms only; screen for depression, fatigue, fibromyalgia (inflates TJC and PtGA → over-scoring)');
+  b+='</ul>';
+  return sec('q','CO','Comorbidity, extra-articular &amp; non-drug','',b);
+}
+
+function secPreg(S,R){
+  if(S.preg==='none')return '';
+  let b='<ul class="it">';
+  if(S.sex==='M'&&S.preg==='plan'){
+    b+=li('DO','Male partner: MTX, leflunomide, HCQ, azathioprine and TNFi may be continued (ACR 2020); SSZ causes reversible oligospermia — switch 3 months before if conception delayed');
+  } else {
+    b+=li('DO','Aim for ≥3–6 months of low activity / remission before conception on pregnancy-compatible drugs');
+    b+=li('DO','Compatible: HCQ, SSZ (≤2 g + folic acid 5 mg), prednisolone ≤10 mg, TNFi (certolizumab throughout; others to ~week 20–28), azathioprine');
+    b+=li('AVOID','Stop: MTX ≥1–3 months pre-conception; leflunomide with cholestyramine washout; JAKi; (tocilizumab / abatacept / rituximab — limited data, stop at conception)');
+    b+=li('MON','Check anti-Ro/La and antiphospholipid antibodies; low-dose aspirin from 12 weeks if pre-eclampsia risk; ~50% improve in pregnancy, flare common postpartum');
+    if(S.preg==='bf')b+=li('DO','Breastfeeding: HCQ, SSZ (term healthy infant), prednisolone, TNFi, certolizumab compatible; avoid MTX (low-dose possibly acceptable), LEF, JAKi');
+  }
+  b+='</ul>';
+  return sec('p','PG','Pregnancy &amp; reproductive plan','ACR 2020 reproductive-health guideline',b);
+}
+
+window.RAAPP={render,calc,setJ,clearJoints,applySet,J,JI,ST};
+render();
+})();
+</script>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const A=window.RAAPP;
+const render=()=>A.render();
+
+/* ---------- history parser ---------- */
+const NEG=/\b(no|not|denies|denied|without|negative|neg|nil|absent|never)\b|\bnon-?\w/i;
+function clauses(t){return t.split(/[.;\n]|,(?![^(]*\))/).map(s=>s.trim()).filter(Boolean);}
+function pos(t,re){return clauses(t).some(c=>re.test(c)&&!NEG.test(c));}
+function grab(t,re){const m=t.match(re);return m?parseFloat(m[m.length-1].replace(/,/g,'')):NaN;}
+function setNum(id,v,found,label){if(isFinite(v)){$(id).value=v;found.push(label+' '+v);}}
+function setChk(id,on,found,label){if(on){$(id).checked=true;found.push(label);}}
+function setRad(name,val){const e=document.querySelector(`input[name="${name}"][value="${val}"]`);if(e)e.checked=true;}
+
+function parseHx(){
+  const t=$('hx').value;if(!t.trim())return;
+  const f=[];const tS=t.replace(/(\d)\.(\d)/g,'$1․$2');
+  // age / sex
+  let m=t.match(/\b(\d{2})\s*(?:-?\s*(?:yo|y\/o|yrs?|years?)(?:[\s-]*old)?)?\s*[-\s]?(F|M|female|male|woman|man|lady)\b/i);
+  if(m){$('age').value=m[1];setRad('sex',/^(f|woman|lady)/i.test(m[2])?'F':'M');f.push(m[1]+(/^(f|woman|lady)/i.test(m[2])?'F':'M'));}
+  else{const a=grab(t,/\bage\s*[:=]?\s*(\d{2})/i);setNum('age',a,f,'age');}
+  setNum('wt',grab(t,/\b(?:wt|weight|bw)\s*[:=]?\s*(\d+(?:\.\d+)?)/i)||grab(t,/(\d+(?:\.\d+)?)\s*kg\b(?!\s*\/)/i),f,'wt');
+  let cr=grab(t,/\bcr(?:ea?tinine)?\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+  if(isFinite(cr)){$('cr').value=cr;$('crUnit').value=cr>20?'umol':'mg';f.push('Cr '+cr);}
+  setNum('esr',grab(t,/(?<![-\w])ESR\s*[:=]?\s*(\d+)/i),f,'ESR');
+  let crp=grab(t,/(?<![-\w])CRP\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+  if(isFinite(crp)){if(/CRP\s*[:=]?\s*\d+(?:\.\d+)?\s*mg\/dl/i.test(t))crp=crp*10;setNum('crp',crp,f,'CRP');}
+  let pg=grab(t,/\b(?:PtGA|patient global|PGA)\s*(?:assessment)?\s*[:=]?\s*(\d+(?:\.\d+)?)/i);if(pg>10)pg=pg/10;setNum('ptga',pg,f,'PtGA');
+  let eg=grab(t,/\b(?:EvGA|EGA|MDGA|physician global|evaluator global)\s*[:=]?\s*(\d+(?:\.\d+)?)/i);if(eg>10)eg=eg/10;setNum('evga',eg,f,'EvGA');
+  setNum('haq',grab(t,/\bHAQ(?:-DI)?\s*[:=]?\s*(\d(?:\.\d+)?)/i),f,'HAQ');
+  setNum('ams',grab(t,/morning stiffness\s*(?:of|for)?\s*(\d+)\s*min/i),f,'AMS');
+  const alt=grab(t,/\bALT\s*[:=]?\s*(\d+)/i);setNum('alt',alt,f,'ALT');
+  const uln=grab(t,/ULN\s*[:=]?\s*(\d+)/i);if(isFinite(uln)&&uln>=10&&uln<=100)$('altUln').value=uln;
+  setNum('hb',grab(t,/\bHb\s*[:=]?\s*(\d+(?:\.\d+)?)/i),f,'Hb');
+  let w=grab(t,/\bWBC\s*[:=]?\s*(\d[\d,]*(?:\.\d+)?)/i);if(w>200)w=w/1000;setNum('wbc',w,f,'WBC');
+  let anc=grab(t,/\b(?:ANC|neutrophils?)\s*[:=]?\s*(\d[\d,]*(?:\.\d+)?)/i);if(anc>60)anc=anc/1000;setNum('anc',anc,f,'ANC');
+  let alc=grab(t,/\b(?:ALC|lymphocytes?|lymph)\s*[:=]?\s*(\d[\d,]*(?:\.\d+)?)/i);if(alc>30)alc=alc/1000;setNum('alc',alc,f,'ALC');
+  let plt=grab(t,/\b(?:plt|platelets?)\s*[:=]?\s*(\d[\d,]*)/i);if(plt>2000)plt=plt/1000;setNum('plt',plt,f,'plt');
+  setNum('alb',grab(t,/\balb(?:umin)?\s*[:=]?\s*(\d(?:\.\d+)?)/i),f,'Alb');
+  // serology
+  const seroTxt=clauses(t).filter(c=>/\b(RF|rheumatoid factor|anti-?CCP|ACPA|seropositive|seronegative)\b/i.test(c)).join(' ');
+  if(seroTxt){
+    if(/seronegative|(RF|CCP|ACPA)[^.]*\bneg/i.test(seroTxt)&&!/positive|\+/i.test(seroTxt.replace(/seronegative/i,'')))setRad('sero','0');
+    else if(/high|strongly|>\s*3/i.test(seroTxt)){setRad('sero','3');f.push('sero high+');}
+    else if(/positive|\+|seropositive/i.test(seroTxt)){setRad('sero','2');f.push('sero +');}
+  }
+  // disease duration
+  m=t.match(/\b(?:RA|arthritis|symptoms?)\s*(?:for|x|since|of)?\s*(\d+)\s*(weeks?|wks?|months?|mos?|years?|yrs?)\b/i)||t.match(/(\d+)\s*(weeks?|wks?|months?|mos?|years?|yrs?)\s*(?:of|history)\b/i);
+  if(m){const n=+m[1],u=m[2][0].toLowerCase(),wk=u==='w'?n:u==='m'?n*4.3:n*52;setRad('dur',wk<6?'lt6w':wk<=26?'early':'estab');f.push('duration '+m[1]+' '+m[2]);}
+  // regimen duration / remission
+  m=tS.match(/\b(?:on|taking|receiving)\b[^.]*?\bfor\s+(\d+)\s*(weeks?|wks?|months?|mos?)\b/i);
+  if(m){const n=+m[1];$('wks').value=/^w/i.test(m[2])?n:Math.round(n*4.3);f.push('on regimen '+m[1]+' '+m[2]);}
+  m=t.match(/remission\s*(?:for)?\s*(\d+)\s*(months?|mos?|years?|yrs?)/i);
+  if(m){$('remMo').value=/^y/i.test(m[2])?+m[1]*12:+m[1];f.push('remission '+m[1]+' '+m[2]);}
+  m=t.match(/\b(?:baseline|previous|prior|initial|pre-?treatment)\s*(CDAI|SDAI|DAS28[- ]?(?:ESR|CRP)?)\s*[:=]?\s*(\d+(?:\.\d+)?)/i);
+  if(m){$('prevScore').value=m[2];const k=m[1].toUpperCase().replace(/\s/g,'');setRad('meas',k==='CDAI'?'cdai':k==='SDAI'?'sdai':/CRP/.test(k)?'dcrp':'desr');f.push('prev '+m[1]+' '+m[2]);}
+  // drugs
+  const mx=t.match(/\b(?:MTX|methotrexate)\s*(?:at\s*)?(\d+(?:\.\d+)?)\s*mg/i);
+  if(mx){$('mtx').value=mx[1];f.push('MTX '+mx[1]);if(/(MTX|methotrexate)[^.]{0,30}\b(SC|subcut|s\.c\.|injection|injectable)/i.test(t))setRad('mtxr','sc');}
+  const hq=t.match(/\b(?:HCQ|hydroxychloroquine)\s*(\d+)/i);if(hq){$('hcq').value=hq[1];f.push('HCQ '+hq[1]);}
+  const sz=t.match(/\b(?:SSZ|sulfasalazine|sulphasalazine)\s*(\d+(?:\.\d+)?)\s*(g|mg)?/i);if(sz){let v=+sz[1];if(v>10)v=v/1000;$('ssz').value=v;f.push('SSZ '+v+' g');}
+  const lf=t.match(/\b(?:leflunomide|LEF|arava)\s*(\d+)/i);if(lf){$('lef').value=lf[1];f.push('LEF '+lf[1]);}
+  const pr=t.match(/\bpred(?:nisolone|nisone)?\s*(\d+(?:\.\d+)?)\s*mg/i);if(pr){$('pred').value=pr[1];f.push('pred '+pr[1]);}
+  const BT=[['ada',/adalimumab|humira|amgevita|hyrimoz/i],['eta',/etanercept|enbrel/i],['ifx',/infliximab|remicade|remsima/i],['gol',/golimumab|simponi/i],['czp',/certolizumab|cimzia/i],['tcz',/tocilizumab|actemra/i],['sar',/sarilumab|kevzara/i],['aba',/abatacept|orencia/i],['rtx',/rituximab|mabthera/i],['tofa',/tofacitinib|xeljanz/i],['bari',/baricitinib|olumiant/i],['upa',/upadacitinib|rinvoq/i],['filgo',/filgotinib|jyseleca/i]];
+  const onRe=b=>new RegExp('\\b(?:on|taking|receiving|started|currently)\\b[^.]*?(?:'+b.source+')','i');
+  const failRe=/(failed|failure|intoleran|inadequate response to|stopped|discontinued|previous(?:ly)?|prior)/i;
+  for(const [k,re] of BT){if(onRe(re).test(tS)&&clauses(tS).some(c=>re.test(c)&&!/failed|previous(?:ly)?|prior|stopped|discontinued/i.test(c)||onRe(re).test(c))){$('bts').value=k;f.push($('bts').selectedOptions[0].text.split(' (')[0]);break;}}
+  // prior failures
+  const failCl=clauses(tS.replace(/\band\b/gi,',')).filter(c=>failRe.test(c));
+  const failT=tS.split(/[.;\n]/).filter(s=>failRe.test(s)).join(' . ');
+  if(/\b(MTX|methotrexate)\b/i.test(failT)&&/(failed|intoleran|inadequate response to)[^.]*\b(MTX|methotrexate)|\b(MTX|methotrexate)\b[^.]*(failed|intoleran)/i.test(tS))setChkF('fMTX','failed MTX');
+  if(/(failed|intoleran|previous(?:ly)?|prior)[^.]*\b(leflunomide|LEF)\b|\b(leflunomide|LEF)\b[^.;]*(failed|previous(?:ly)?|intoleran)/i.test(tS))setChkF('fLEF','failed LEF');
+  if(/(failed|intoleran|previous(?:ly)?|prior)[^.]*\b(SSZ|sulfasalazine|sulphasalazine)\b/i.test(tS))setChkF('fSSZ','failed SSZ');
+  const tnfF=(tS.match(/(failed|previous(?:ly)?|prior|stopped)[^.]*?\b(adalimumab|etanercept|infliximab|golimumab|certolizumab|TNFi|anti-?TNF)/gi)||[]).length;
+  if(/two|2|multiple|≥2/.test((tS.match(/(\w+)\s*(TNFi|anti-?TNF)s?\b[^.]*failed|failed\s*(\w+)\s*(TNFi|anti-?TNF)/i)||[''])[0]))setChkF('fTNF2','≥2 TNFi failed');
+  else if(tnfF)setChkF('fTNF1','TNFi failed');
+  if(/(failed|previous(?:ly)?|prior)[^.]*\b(tofacitinib|baricitinib|upadacitinib|filgotinib|JAKi?)\b/i.test(tS))setChkF('fJAK','JAKi failed');
+  if(/(failed|previous(?:ly)?|prior)[^.]*\b(tocilizumab|sarilumab|abatacept|rituximab)\b/i.test(tS))setChkF('fNonTNF','non-TNF failed');
+  function setChkF(id,l){$(id).checked=true;f.push(l);}
+  void failCl;
+  // checkboxes
+  const C=[['erosion',/erosion|erosive/i,'erosions'],['nodules',/nodule/i,'nodules'],['ild',/\bILD\b|interstitial lung|UIP|lung fibrosis/i,'ILD'],['vasc',/rheumatoid vasculitis|vasculitic ulcer|mononeuritis/i,'vasculitis'],['scler',/scleritis/i,'scleritis'],['felty',/felty/i,'Felty'],['sicca',/sj[oö]gren|sicca|dry eyes/i,'sicca'],['cspine',/atlanto|C1-?C2|neck pain/i,'C-spine'],
+    ['antihbc',/anti-?HBc\s*(?:pos|\+|positive)/i,'anti-HBc+'],['hcv',/HCV\s*(RNA)?\s*(pos|\+|positive)|hepatitis C/i,'HCV'],['ltbi',/latent TB|LTBI|IGRA\s*(pos|\+|positive)|QuantiFERON\s*(pos|\+|positive)/i,'LTBI'],['activeTB',/active TB|pulmonary TB|on TB treatment/i,'active TB'],['infect',/sepsis|pneumonia|cellulitis|septic|febrile|fever/i,'infection'],['recInf',/recurrent (?:serious )?infection/i,'recurrent infection'],['zosterHx',/zoster|shingles/i,'zoster hx'],
+    ['hf',/heart failure|HFrEF|NYHA\s*(III|IV|3|4)/i,'HF'],['malig',/cancer|malignan|lymphoma|carcinoma/i,'malignancy'],['demyel',/multiple sclerosis|demyelinat|optic neuritis/i,'demyelination'],['vte',/\b(VTE|DVT|PE|pulmonary embol|thrombosis)\b/i,'VTE'],['ascvd',/\b(CAD|MI|stroke|ASCVD|IHD|coronary)\b/i,'ASCVD'],['smoke',/smok/i,'smoker'],['liver',/NAFLD|MASLD|cirrhosis|fatty liver|alcohol/i,'liver'],['divert',/diverticul/i,'diverticulitis'],['g6pd',/G6PD/i,'G6PD'],['sulfa',/sulfa allergy|sulphonamide allergy|sulfonamide allergy/i,'sulfa allergy'],['retina',/maculopathy|retinopathy/i,'retina'],['dm',/\b(diabetes|DM|T2DM)\b/i,'DM'],['osteo',/osteoporosis|fragility fracture/i,'osteoporosis'],['pud',/peptic ulcer|GI bleed|PUD/i,'PUD'],
+    ['folate',/folic|folate/i,'folate'],['mtxGI',/nausea|GI intoleran/i,'MTX GI'],['nsaid',/\b(NSAID|naproxen|ibuprofen|diclofenac|celecoxib|etoricoxib|meloxicam)\b/i,'NSAID'],['adherence',/non-?adheren|poor adherence|missed doses/i,'adherence?']];
+  C.forEach(([id,re,l])=>{
+    if(id==='smoke'){if(/ex-?smoker|former smoker|current smoker|smoker|smokes/i.test(t)&&!/non-?smoker|never smok/i.test(t))setChk(id,true,f,l);return;}
+    setChk(id,pos(tS,re),f,l);
+  });
+  if(/HBsAg\s*(?:is\s*)?(pos|\+|positive)/i.test(t))setChk('hbsag',true,f,'HBsAg+');
+  if(/(TB|IGRA|HBsAg|HBV)[^.]*negative/i.test(t)&&/(IGRA|TST|QuantiFERON)/i.test(t)&&/HBsAg/i.test(t))setChk('screenDone',true,f,'screen done');
+  // reproductive
+  if(/planning (a )?pregnancy|wants? (to )?(conceive|pregnan)|trying to conceive/i.test(t)){$('preg').value='plan';f.push('planning pregnancy');}
+  else if(/\bpregnant\b|gestation|\bGA\s*\d+/i.test(t)&&!/not pregnant/i.test(t)){$('preg').value='preg';f.push('pregnant');}
+  else if(/breast-?feeding|lactating/i.test(t)){$('preg').value='bf';f.push('breastfeeding');}
+  // joints
+  const nj=parseJoints(tS);if(nj)f.push(nj+' joints');
+  $('found').innerHTML=f.length?f.map(x=>`<span class="tag">${esc(x)}</span>`).join(''):'<span class="tag m">nothing recognised</span>';
+  render();
+}
+
+/* joints from free text */
+const JRE=/\b(swollen|swelling|synovitis|effusion|tender(?:ness)?|painful|pain)\b|\b(right|left|bilateral|both|bil|b\/l|R|L|Rt|Lt)\b|\b(MCPs?|PIPs?|DIPs?|MTPs?|wrists?|elbows?|shoulders?|knees?|ankles?|hips?|TMJs?|thumb IPs?|toes?|midfoot|tarsus)(?:\s*(\d(?:\s*(?:-|–|,|&|and|to)\s*\d)*))?/gi;
+function expandNums(s,def){if(!s)return def;const out=new Set();s.replace(/\s/g,'').split(/,|&|and/).forEach(p=>{const m=p.match(/(\d)(?:(?:-|–|to)(\d))?/);if(m){const a=+m[1],b=m[2]?+m[2]:a;for(let i=Math.min(a,b);i<=Math.max(a,b);i++)out.add(i);}});return [...out];}
+function parseJoints(t){
+  let n=0;const marks={};
+  t.split(/[.;\n]/).forEach(sent=>{
+    if(/\bno\b[^,]*\b(tender|swollen|synovitis)|\b(tender|swollen)[^,]*\bjoints?\b/i.test(sent)&&!/\b(MCP|PIP|wrist|knee|MTP|elbow|shoulder|ankle)/i.test(sent))return;
+    let st=0,side='B',pend=[],explicitSide=false;
+    const apply=(ids,bits)=>ids.forEach(id=>{marks[id]=(marks[id]||0)|bits;});
+    const toks=[...sent.matchAll(JRE)];
+    for(let i=0;i<toks.length;i++){
+      const m=toks[i];
+      if(m[1]){
+        const w=m[1].toLowerCase();let b=/swoll|swell|synov|effus/.test(w)?2:1;
+        const nxt=toks[i+1];
+        if(nxt&&nxt[1]&&nxt.index-(m.index+m[0].length)<=6){const w2=nxt[1].toLowerCase();b|=/swoll|swell|synov|effus/.test(w2)?2:1;i++;}
+        if(pend.length&&!st){apply(pend,b);pend=[];}
+        st=b;continue;
+      }
+      if(m[2]){const s=m[2].toLowerCase();side=/^(r|rt|right)$/.test(s)?'R':/^(l|lt|left)$/.test(s)?'L':'B';explicitSide=true;continue;}
+      if(m[3]){
+        const nm=m[3].toLowerCase().replace(/s$/,'');const plural=/s$/i.test(m[3]);
+        let sides=side==='B'||(!explicitSide&&plural)?['R','L']:[side];
+        let ids=[];
+        const D=(pre,def)=>expandNums(m[4],def).forEach(d=>sides.forEach(s=>ids.push(`${s}_${pre}${d}`)));
+        if(nm==='mcp')D('MCP',[1,2,3,4,5]);
+        else if(nm==='pip')D('PIP',[1,2,3,4,5]);
+        else if(nm==='dip')D('DIP',[2,3,4,5]);
+        else if(nm==='mtp')D('MTP',[1,2,3,4,5]);
+        else if(nm==='thumb ip')sides.forEach(s=>ids.push(s+'_PIP1'));
+        else if(nm==='toe')D('TIP',[1,2,3,4,5]);
+        else{const map={wrist:'WR',elbow:'EL',shoulder:'SH',knee:'KN',ankle:'AN',hip:'HIP',tmj:'TMJ',midfoot:'TAR',tarsu:'TAR',tarsus:'TAR'};const k=map[nm];if(k)sides.forEach(s=>ids.push(s+'_'+k));}
+        ids=ids.filter(id=>A.JI[id]);
+        if(st)apply(ids,st);else pend.push(...ids);
+      }
+    }
+    if(pend.length)apply(pend,1);
+  });
+  const ids=Object.keys(marks);
+  if(ids.length){
+    A.clearJoints();
+    ids.forEach(id=>{A.setJ(id,marks[id]);n++;});
+    if(ids.some(id=>!A.JI[id].d28)){document.querySelector('input[name="jset"][value="68"]').checked=true;A.applySet();}
+  }
+  return n;
+}
+
+/* ---------- examples ---------- */
+const EX=[
+  'OPD. 38F with 10 weeks of symmetric hand pain, morning stiffness 90 min. Swollen and tender bilateral MCP2-3, bilateral wrists; tender bilateral PIP2-4, R MTP2-4. ESR 52, CRP 28. RF and anti-CCP high positive. PtGA 7, EvGA 6. HAQ 1.25. Wt 52 kg, Cr 0.7, ALT 22. Hb 11.2, WBC 7.8, platelets 410. HBsAg negative, IGRA negative. Not yet on any DMARD.',
+  '54F with RA for 1 year, RF and anti-CCP high positive, erosions on hand X-ray. On MTX 15 mg/week oral with folic acid and prednisolone 7.5 mg for 16 weeks. Swollen R MCP2-3, L wrist, R knee; tender bilateral PIP2-3, bilateral MCP2, R shoulder. ESR 46, CRP 18. PtGA 6, EvGA 5. Baseline CDAI 34. Wt 60 kg, Cr 0.8, ALT 30. HBsAg negative, anti-HBc negative, IGRA negative. Ex-smoker.',
+  '78M RA 6 years on MTX 20 mg/week, HCQ 400 mg/day. Wt 50 kg, Cr 1.9. ALT 135 (ULN 40). WBC 3.1, ANC 1.4, platelets 95,000, Hb 10.1. Mouth ulcers. Tender L wrist, R MCP2. ESR 30, CRP 6. PtGA 3, EvGA 2. Takes naproxen.',
+  'OPD. 46F seropositive RA 8 years, in remission for 14 months on MTX 15 mg/week SC, adalimumab 40 mg every 2 weeks and folic acid. No tender or swollen joints. ESR 12, CRP 1.5. PtGA 1, EvGA 0.5. Wt 62 kg, Cr 0.7, ALT 24. Prednisolone stopped last year.',
+  '52F RA for 5 years, anti-CCP high positive. Failed MTX and leflunomide previously. Currently on etanercept 50 mg weekly plus MTX 20 mg/week for 24 weeks, inadequate response. Baseline DAS28-ESR 6.1. HBsAg positive, HBV DNA undetectable. Swollen bilateral wrists, bilateral MCP2-3, L knee; tender bilateral PIP2-3, bilateral shoulders. ESR 60, CRP 35. PtGA 8, EvGA 7. Wt 58 kg, Cr 0.9, ALT 28, lymphocytes 1.1. History of DVT.',
+  '32F RA for 3 years, planning pregnancy within 6 months. On MTX 15 mg/week, leflunomide 20 mg/day, prednisolone 5 mg. Tender R wrist, L MCP3; swollen L MCP3. ESR 28, CRP 8. PtGA 4, EvGA 3. RF positive. Wt 55 kg, Cr 0.6, ALT 25.'
+];
+function loadEx(i){resetAll(true);$('hx').value=EX[i];parseHx();if(i===4)setMeas('desr');render();setView('plan');}
+function setMeas(v){const e=document.querySelector(`input[name="meas"][value="${v}"]`);if(e)e.checked=true;}
+const mobile=()=>window.matchMedia('(max-width:980px)').matches;
+function setView(v,noScroll){
+  document.body.dataset.view=v;
+  document.querySelectorAll('.mtabs [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  if(!noScroll&&mobile()) window.scrollTo(0,0);
+}
+function resetAll(quiet){$('f').reset();$('found').innerHTML='';A.clearJoints();A.applySet();if(!quiet)render();}
+
+/* ---------- copy ---------- */
+function planText(){
+  const L=['RA CARE PLAN (EULAR 2022 / ACR 2021)'];
+  const hx=$('hx').value.trim(); if(hx) L.push('History: '+hx);
+  const S=A.calc();
+  if(S.sl.length)L.push('Swollen: '+S.sl.map(j=>j.lab).join(', '));
+  if(S.tl.length)L.push('Tender: '+S.tl.map(j=>j.lab).join(', '));
+  L.push('Summary: '+[...document.querySelectorAll('#tiles .tile')].map(t=>t.querySelector('.k').textContent+' '+t.querySelector('.v').textContent.replace(/\s+/g,' ').trim()).join(' · '));
+  document.querySelectorAll('#plan > .alert, #plan > .sec').forEach(el=>{
+    if(el.classList.contains('alert')){L.push('','!! '+el.innerText.replace(/\s*\n+\s*/g,' — '));return;}
+    L.push('','== '+el.querySelector('h3').textContent.toUpperCase()+' ==');
+    el.querySelectorAll('.bd > *').forEach(ch=>{
+      if(ch.classList.contains('minimap'))return;
+      if(ch.tagName==='H4') L.push('','-- '+ch.textContent);
+      else if(ch.classList.contains('verdict')) L.push('> '+ch.innerText.replace(/\s+/g,' ').trim());
+      else if(ch.classList.contains('stepper')) L.push('  Phase: '+[...ch.children].filter(x=>x.classList.contains('on')).map(x=>x.innerText.replace(/\s*\n\s*/g,' — ')).join(''));
+      else if(ch.tagName==='UL') ch.querySelectorAll('li').forEach(x=>{const c=x.querySelector('.cls').textContent;L.push('  - '+(c!=='•'?'['+c+'] ':'')+x.querySelector('.tx').innerText.replace(/\s*\n+\s*/g,' — '));});
+      else if(ch.classList.contains('tblwrap')) ch.querySelectorAll('tbody tr').forEach(tr=>L.push('  - '+[...tr.cells].map(td=>td.innerText.replace(/\s*\n+\s*/g,' — ').trim()).join(' | ')));
+      else if(ch.classList.contains('brk')) L.push('  ('+[...ch.children].filter(x=>x.classList.contains('on')).map(x=>x.textContent).join(', ')+')');
+      else if(ch.innerText.trim()) L.push(ch.innerText.trim());
+    });
+  });
+  return L.join('\n');
+}
+let toastTimer;
+function toast(m,action,ms){const t=$('toast');t.textContent=m;if(action){const b=document.createElement('button');b.type='button';b.textContent=action.label;b.onclick=()=>{t.classList.remove('on');action.fn();};t.appendChild(b);}t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),ms||1600);}
+$('copyBtn').addEventListener('click',()=>{
+  const txt=planText();
+  const done=()=>toast('Plan copied');
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done,()=>fallback(txt));
+  else fallback(txt);
+  function fallback(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){toast('Copy failed');}a.remove();}
+});
+
+/* ---------- wiring ---------- */
+const skip=e=>e.target.id==='hx'||e.target.name==='jmode'||e.target.name==='jset';
+$('f').addEventListener('input',e=>{if(!skip(e))render();});
+$('f').addEventListener('change',e=>{if(!skip(e))render();});
+$('parseBtn').addEventListener('click',()=>{parseHx();if(mobile()&&$('hx').value.trim())toast('Filled — check the joints and boxes, then tap Plan');});
+document.querySelectorAll('.mtabs [data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+setView('inputs',true);
+function formEls(){return [...$('f').elements].filter(e=>e.name||e.id);}
+function snapshot(){return {v:formEls().map(e=>(e.type==='checkbox'||e.type==='radio')?e.checked:e.value),found:$('found').innerHTML,j:{...A.ST}};}
+function restore(snap){formEls().forEach((e,i)=>{if(e.type==='checkbox'||e.type==='radio')e.checked=snap.v[i];else e.value=snap.v[i];});$('found').innerHTML=snap.found;Object.keys(snap.j).forEach(id=>A.setJ(id,snap.j[id]));A.applySet();render();}
+function isDirty(){return Object.values(A.ST).some(Boolean)||formEls().some(e=>(e.type==='checkbox'||e.type==='radio')?e.checked!==e.defaultChecked:e.tagName==='SELECT'?[...e.options].some(o=>o.selected!==o.defaultSelected):e.value!==e.defaultValue);}
+function newCase(){
+  const dirty=isDirty(), snap=dirty?snapshot():null;
+  resetAll(false);
+  setView('inputs');
+  window.scrollTo(0,0); $('f').scrollTop=0;
+  try{$('hx').focus({preventScroll:true});}catch(e){}
+  if(dirty) toast('All details cleared — ready for a new case',{label:'Undo',fn:()=>{restore(snap);toast('Previous case restored');}},6000);
+  else toast('Ready for a new case');
+}
+document.querySelectorAll('[data-new]').forEach(b=>b.addEventListener('click',newCase));
+document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>loadEx(+b.dataset.ex)));
+
+/* theme */
+const root=document.documentElement;
+function setTheme(v){
+  if(v==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',v);
+  document.querySelectorAll('[data-theme-set]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-theme-set')===v));
+  try{localStorage.setItem('racare-theme',v);}catch(e){}
+}
+document.querySelectorAll('[data-theme-set]').forEach(b=>b.addEventListener('click',()=>setTheme(b.getAttribute('data-theme-set'))));
+try{const v=localStorage.getItem('racare-theme');if(v)setTheme(v);}catch(e){}
+render();
+})();
+</script>
+
+<div class="zcl-modal" id="zclModal" hidden role="dialog" aria-modal="true" aria-labelledby="zclTitle"><div class="zcl-sheet"><header><h2 id="zclTitle">What's new<small>Version history</small></h2><button type="button" class="zcl-x" data-zcl-close aria-label="Close">×</button></header><div class="zcl-bd" id="zclBody"></div></div></div>
+<script>
+/* ---------- changelog (newest first; bump on every update) ---------- */
+(function(){
+const changelogData=[
+ {"version":"v1.1.0","date":"December 14, 2026","features":["Every block can be folded: tap its header to open or close it, or use Collapse all / Expand all at the top. Blocks start folded except the first one, and the app remembers what you opened."],"bugs":[]},
+ {"version":"v1.0.3","date":"October 7, 2026","features":["Plan blocks are colour-coded: disease activity and assessment in blue, treatment-step and drug-dosing blocks in green, monitoring in orange."],"bugs":[]},
+ {"version":"v1.0.2","date":"October 6, 2026","features":["Theme switch is now a single sun/moon button, as in the Bronchodilator Guide: it follows your device setting until you tap it, then remembers your choice."],"bugs":[]},
+ {
+  "version": "v1.0.1",
+  "date": "October 6, 2026",
+  "features": [
+   "In-app changelog — tap the version badge next to the title."
+  ],
+  "bugs": []
+ },
+ {
+  "version": "v1.0.0",
+  "date": "October 1, 2026",
+  "features": [
+   "First release: tap-to-mark joint homunculus (28 or 68/66 joints) with live TJC/SJC; DAS28-ESR/CRP, CDAI, SDAI and Boolean remission; ACR/EULAR 2010 classification; treat-to-target checkpoints; DMARD, biologic and JAK dose adjustment for kidney, liver and blood-count limits; biologic/JAK choice against comorbidities; monitoring, vaccines and pregnancy; free-text auto-fill, copy and print."
+  ],
+  "bugs": []
+ }
+];
+const APP_VERSION=changelogData[0].version;
+const modal=document.getElementById('zclModal'),body=document.getElementById('zclBody');
+const btn=document.createElement('button');btn.type='button';btn.className='zcl-ver';btn.title="What's new";btn.textContent=APP_VERSION;
+function place(){if(btn.isConnected)return;const a=document.querySelector("h1");if(a)a.appendChild(btn);}
+place();setInterval(place,1500);
+let back=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function open(){back=document.activeElement;
+  body.innerHTML=changelogData.map(l=>'<div class="zcl-item"><h3>'+esc(l.version)+'<span>'+esc(l.date)+'</span></h3>'+(l.features.length?'<h5>New</h5><ul>'+l.features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+(l.bugs.length?'<h5>Fixed</h5><ul>'+l.bugs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>').join('');
+  modal.hidden=false;document.documentElement.style.overflow='hidden';try{modal.querySelector('[data-zcl-close]').focus();}catch(e){}}
+function close(){modal.hidden=true;document.documentElement.style.overflow='';try{back&&back.focus();}catch(e){}}
+btn.addEventListener('click',open);
+modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-zcl-close]'))close();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close();});
+})();
+</script>
+
+<script>
+/* ---------- sun/moon theme button (drives the app's own light/dark controls, kept hidden) ---------- */
+(function(){
+var C={"hide":".seg-theme","light":"[data-theme-set=\"light\"]","dark":"[data-theme-set=\"dark\"]"},root=document.documentElement;
+var old=document.querySelector(C.hide);if(old&&C.parent)old=old.parentElement;if(!old)return;
+var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+var btn=document.createElement('button');btn.type='button';btn.className='zth';
+old.classList.add('zth-hidden');old.insertAdjacentElement('afterend',btn);
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+function cur(){var a=root.getAttribute('data-theme');if(a==='light'||a==='dark')return a;return mq&&mq.matches?'dark':'light';}
+function thai(){return (root.getAttribute('lang')||'').slice(0,2)==='th';}
+function paint(){var d=cur()==='dark';btn.innerHTML=d?SUN:MOON;
+  var l=d?(thai()?'เปลี่ยนเป็นโหมดสว่าง':'Switch to light mode'):(thai()?'เปลี่ยนเป็นโหมดมืด':'Switch to dark mode');
+  btn.setAttribute('aria-label',l);btn.title=l;}
+btn.addEventListener('click',function(){var t=document.querySelector(cur()==='dark'?C.light:C.dark);if(t)t.click();paint();});
+new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-theme','lang']});
+if(mq){if(mq.addEventListener)mq.addEventListener('change',paint);else if(mq.addListener)mq.addListener(paint);}
+paint();
+})();
+</script>
+<script id="zfold">
+/* ---------- collapsible blocks ---------- */
+(function(){
+  var SEL='.card,.sec,.simple>div.sm-card,section.panel,div.panel,section.section';
+  var KEY='zfold2:'+(document.title||'app'),st={};
+  try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function headOf(b){
+    var h=b.querySelector(':scope>h2,:scope>header,:scope>.sm-h,:scope>.panel-head,:scope>.section-head,:scope>h3');
+    if(h)return h;
+    var x=b.querySelector('h2,h3');if(!x)return null;
+    var k=x;while(k.parentElement&&k.parentElement!==b)k=k.parentElement;
+    if(k.parentElement!==b)return null;
+    return (k===x||k.children.length<=2)?k:null;   /* heading buried in a content wrapper: leave the block alone */
+  }
+  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
+  function setState(b,closed){
+    if(closed)b.setAttribute('data-zf','closed');else b.removeAttribute('data-zf');
+    var h=b.querySelector('.zf-head');if(h)h.setAttribute('aria-expanded',String(!closed));
+  }
+  /* everything starts folded except the main block(s) */
+  function defOpen(b){
+    if(/^(history|consult note|current meds|setting & situation|picbox|dose calculator|new weekly schedule|active joints|skin — modified|muscle strength — mmt|joints — flare)/i.test(b.dataset.zfn))return true;
+    return document.querySelector('[data-zfn]')===b;
+  }
+  function prep(){
+    document.querySelectorAll(SEL).forEach(function(b){
+      if(b.tagName==='DETAILS'||b.closest('details,[role=dialog],dialog,.modal,.zcl-back,.zcl-modal,.sheet,.sheet-doc'))return;
+      var h=headOf(b);if(!h)return;
+      if(!h.classList.contains('zf-head')){
+        h.classList.add('zf-head','zf-keep');h.setAttribute('role','button');h.setAttribute('tabindex','0');
+        var p=h.previousElementSibling;while(p){p.classList.add('zf-keep');p=p.previousElementSibling;}
+        b.dataset.zfn=name(b,h);
+        var s0=st[b.dataset.zfn];setState(b,s0?s0==='c':!defOpen(b));
+      }
+    });
+    paintAll();
+  }
+  function toggle(b,force){
+    var closed=force!=null?force:b.getAttribute('data-zf')!=='closed';
+    setState(b,closed);
+    st[b.dataset.zfn]=closed?'c':'o';
+    save();paintAll();
+    if(!closed)setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},30);
+  }
+  function blocks(){return [].filter.call(document.querySelectorAll(SEL),function(b){return b.dataset.zfn!=null&&b.offsetParent!==null;});}
+  var allBtn=null;
+  function anyOpen(){return blocks().some(function(b){return b.getAttribute('data-zf')!=='closed';});}
+  function paintAll(){if(allBtn)allBtn.textContent=anyOpen()?'Collapse all':'Expand all';}
+  function addAll(){
+    var host=document.querySelector('.top,header.mast,header.masthead,.masthead');if(!host||allBtn)return;
+    allBtn=document.createElement('button');allBtn.type='button';allBtn.className='zf-all btn';
+    allBtn.addEventListener('click',function(){var c=anyOpen();blocks().forEach(function(b){toggle(b,c);});});
+    var anchor=host.querySelector('.zth,[data-new]');
+    if(anchor&&anchor.parentElement)anchor.parentElement.insertBefore(allBtn,anchor);else host.appendChild(allBtn);
+    paintAll();
+  }
+  function act(e){
+    var h=e.target.closest&&e.target.closest('.zf-head');if(!h)return;
+    if(e.target.closest('button,a,input,select,textarea,label,summary')&&e.target.closest('button,a,input,select,textarea,label,summary')!==h)return;
+    var b=h.closest('[data-zfn]');if(!b)return;
+    if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;if(e.target!==h)return;e.preventDefault();}
+    toggle(b);
+  }
+  document.addEventListener('click',act);document.addEventListener('keydown',act);
+  /* Copy / Print read the page text, so unfold everything for a moment */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button');if(!b||b.classList.contains('zf-all'))return;
+    if(!/copy|print|คัดลอก|พิมพ์/i.test((b.textContent||'')+' '+(b.id||'')))return;
+    var c=[].slice.call(document.querySelectorAll('[data-zf="closed"]'));if(!c.length)return;
+    c.forEach(function(x){x.removeAttribute('data-zf');});
+    setTimeout(function(){c.forEach(function(x){if(x.isConnected)x.setAttribute('data-zf','closed');});},1200);
+  },true);
+  window.addEventListener('beforeprint',function(){});
+  var q=0;function later(){if(q)return;q=1;setTimeout(function(){q=0;prep();},0);}
+  function start(){prep();addAll();new MutationObserver(later).observe(document.body,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steroid Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --ground:#EFF1F5; --surface:#FFFFFF; --surface-2:#E7EAF1; --surface-3:#DBE0EA;
+  --ink:#141722; --ink-2:#4B5164; --ink-3:#787F93;
+  --rule:#D6DAE4; --rule-2:#B9BFCE;
+  --acc:#33478C; --acc-wash:#E7EAF6; --acc-line:#C3CAE6; --on-accent:#FFFFFF;
+  --good:#0B7045; --good-wash:#E3F1E9; --good-line:#BADBC9;
+  --warn:#8D6100; --warn-wash:#F7EEDA; --warn-line:#E4D2A8;
+  --bad:#AC2229;  --bad-wash:#FAE9E9;  --bad-line:#EBC4C5;
+  --c-s:#1F6F87; --c-d:#33478C; --c-t:#5B4A9E; --c-x:#AC2229; --c-p:#0B7045; --c-r:#9B2E6B; --c-f:#8A5712;
+  --shadow:0 1px 2px rgba(20,23,34,.07);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --ground:#0E1016; --surface:#161A24; --surface-2:#1E2331; --surface-3:#282E3E;
+    --ink:#ECEFF6; --ink-2:#A6AEC2; --ink-3:#7C8499;
+    --rule:#262C3A; --rule-2:#3A4256;
+    --acc:#8CA5E8; --acc-wash:#1A2340; --acc-line:#2E3B63; --on-accent:#0E1016;
+    --good:#45C585; --good-wash:#102C1E; --good-line:#1F4A33;
+    --warn:#E0A93C; --warn-wash:#2E2412; --warn-line:#50401B;
+    --bad:#EE7A76;  --bad-wash:#301715;  --bad-line:#522522;
+    --c-s:#58B8D2; --c-d:#8CA5E8; --c-t:#A99BE8; --c-x:#EE7A76; --c-p:#45C585; --c-r:#E68AB9; --c-f:#DCA24E;
+    --shadow:0 1px 2px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --ground:#0E1016; --surface:#161A24; --surface-2:#1E2331; --surface-3:#282E3E;
+  --ink:#ECEFF6; --ink-2:#A6AEC2; --ink-3:#7C8499;
+  --rule:#262C3A; --rule-2:#3A4256;
+  --acc:#8CA5E8; --acc-wash:#1A2340; --acc-line:#2E3B63; --on-accent:#0E1016;
+  --good:#45C585; --good-wash:#102C1E; --good-line:#1F4A33;
+  --warn:#E0A93C; --warn-wash:#2E2412; --warn-line:#50401B;
+  --bad:#EE7A76;  --bad-wash:#301715;  --bad-line:#522522;
+  --c-s:#58B8D2; --c-d:#8CA5E8; --c-t:#A99BE8; --c-x:#EE7A76; --c-p:#45C585; --c-r:#E68AB9; --c-f:#DCA24E;
+  --shadow:0 1px 2px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--rule);background:var(--surface)}
+.top h1{margin:0;font:700 19px/1.2 var(--cond);letter-spacing:.2px}
+.top .sub{color:var(--ink-3);font-size:12.5px}
+.top .sp{flex:1}
+.seg-theme{display:inline-flex;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden}
+.seg-theme button{border:0;background:transparent;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--ink-2)}
+.seg-theme button.on{background:var(--acc);color:var(--on-accent)}
+.wrap{display:grid;grid-template-columns:minmax(360px,470px) 1fr;gap:18px;padding:18px 20px 40px;max-width:1500px;margin:0 auto}
+.inputs{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr;padding:14px 16px 40px}
+  .inputs{position:static;max-height:none;overflow:visible;padding-right:0}
+}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);margin-bottom:12px}
+.card>h2{margin:0;padding:10px 14px;font:600 13px/1.3 var(--cond);letter-spacing:.6px;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:8px}
+.card>h2 .n{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.card .bd{padding:12px 14px}
+textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);padding:8px 10px;line-height:1.45}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--acc-line);outline-offset:0;border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--rule-2);background:var(--surface);border-radius:7px;padding:6px 11px;cursor:pointer;font-size:13px;font-weight:500}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:3px 8px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px 10px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld>span{font-size:11.5px;color:var(--ink-3);font-weight:500}
+.fld input,.fld select{width:100%;border:1px solid var(--rule-2);border-radius:7px;background:var(--surface);padding:6px 8px;min-width:0}
+.fld .dual{display:flex;gap:4px}
+.fld .dual input{flex:1}
+.fld .dual select{width:auto;flex:0 0 auto;padding:6px 4px}
+.lbl{font-size:11.5px;color:var(--ink-3);font-weight:600;margin:12px 0 5px;letter-spacing:.3px}
+.lbl:first-child{margin-top:0}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule-2);border-radius:7px;overflow:hidden;background:var(--surface)}
+.seg label{cursor:pointer;position:relative}
+.seg input,.fld .seg input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;opacity:0;pointer-events:none}
+.seg span{display:block;padding:5px 10px;font-size:12.5px;color:var(--ink-2);border-right:1px solid var(--rule)}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:var(--acc);color:var(--on-accent)}
+.seg input:focus-visible+span{outline:2px solid var(--acc-line);outline-offset:-2px}
+.cks{display:flex;flex-wrap:wrap;gap:6px}
+.ck{cursor:pointer;user-select:none;position:relative}
+.ck input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.ck span{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--rule-2);border-radius:999px;font-size:12.5px;color:var(--ink-2);background:var(--surface);line-height:1.3}
+.ck span::before{content:"";width:9px;height:9px;border-radius:3px;border:1.5px solid var(--rule-2);flex:0 0 auto}
+.ck input:checked+span{background:var(--acc-wash);border-color:var(--acc);color:var(--ink)}
+.ck input:checked+span::before{background:var(--acc);border-color:var(--acc)}
+.ck input:focus-visible+span{outline:2px solid var(--acc-line)}
+.ck input:disabled+span{opacity:.45;cursor:not-allowed}
+.ck.danger input:checked+span{background:var(--bad-wash);border-color:var(--bad)}
+.ck.danger input:checked+span::before{background:var(--bad);border-color:var(--bad)}
+.hint{font-size:12px;color:var(--ink-3);margin-top:6px}
+.found{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
+.found .tag{font-size:11.5px;padding:2px 7px;border-radius:5px;background:var(--good-wash);border:1px solid var(--good-line);color:var(--good)}
+.found .tag.m{background:var(--surface-2);border-color:var(--rule);color:var(--ink-3)}
+
+/* plan */
+.plan-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.plan-head h2{margin:0;font:700 17px/1.2 var(--cond);flex:1;min-width:180px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;box-shadow:var(--shadow)}
+.tile .k{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.tile .v{font:600 22px/1.15 var(--mono);margin-top:3px;font-variant-numeric:tabular-nums}
+.tile .v small{font-size:13px;color:var(--ink-3);font-weight:500}
+.tile .s{font-size:12px;color:var(--ink-2);margin-top:2px}
+.tile.bad{border-color:var(--bad-line);background:var(--bad-wash)} .tile.bad .v{color:var(--bad)}
+.tile.warn{border-color:var(--warn-line);background:var(--warn-wash)} .tile.warn .v{color:var(--warn)}
+.tile.good .v{color:var(--good)}
+.alert{border:1px solid var(--bad-line);background:var(--bad-wash);border-left:4px solid var(--bad);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.alert b.h{display:block;color:var(--bad);font-family:var(--cond);font-size:14px;letter-spacing:.3px;margin-bottom:3px}
+.alert.w{border-color:var(--warn-line);background:var(--warn-wash);border-left-color:var(--warn)}
+.alert.w b.h{color:var(--warn)}
+.sec{background:var(--surface);border:1px solid var(--rule);border-radius:10px;margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+.sec>header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--rule)}
+.sec>header .L{width:34px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 15px/1 var(--cond);color:#fff;flex:0 0 auto;letter-spacing:.2px}
+.sec>header .L.sm{font-size:11.5px}
+.sec>header h3{margin:0;font:600 15px/1.25 var(--cond)}
+.sec>header p{margin:0;font-size:12px;color:var(--ink-3)}
+.sec.s .L{background:var(--c-s)} .sec.d .L{background:var(--c-d)} .sec.t .L{background:var(--c-t)} .sec.x .L{background:var(--c-x)} .sec.p .L{background:var(--c-p)} .sec.r .L{background:var(--c-r)} .sec.f .L{background:var(--c-f)}
+:root[data-theme="dark"] .sec>header .L{color:#0E1016}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sec>header .L{color:#0E1016}}
+.sec .bd{padding:6px 14px 12px}
+.sec h4{margin:12px 0 4px;font:600 12.5px/1.3 var(--cond);letter-spacing:.5px;text-transform:uppercase;color:var(--ink-2)}
+.verdict{margin:10px 0 4px;padding:9px 12px;border-radius:8px;background:var(--acc-wash);border:1px solid var(--acc-line);font-weight:500}
+.verdict.none{background:var(--surface-2);border-color:var(--rule)}
+.verdict.bad{background:var(--bad-wash);border-color:var(--bad-line)}
+.verdict.good{background:var(--good-wash);border-color:var(--good-line)}
+ul.it{list-style:none;margin:0;padding:0}
+ul.it li{display:flex;gap:9px;padding:6px 0;border-bottom:1px dashed var(--rule);align-items:flex-start}
+ul.it li:last-child{border-bottom:0}
+ul.it li .tx{flex:1;min-width:0}
+ul.it li .tx small{display:block;color:var(--ink-3);font-size:12px;margin-top:1px}
+ul.it li.flag .tx{color:var(--warn)}
+.cls{flex:0 0 auto;min-width:46px;text-align:center;font:600 10.5px/1 var(--mono);padding:4px 4px;border-radius:5px;margin-top:1px;border:1px solid;letter-spacing:.3px}
+.cls.NOW{color:#fff;background:var(--bad);border-color:var(--bad)}
+:root[data-theme="dark"] .cls.NOW{color:#0E1016}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cls.NOW{color:#0E1016}}
+.cls.DO{color:var(--good);background:var(--good-wash);border-color:var(--good-line)}
+.cls.CONS{color:var(--acc);background:var(--acc-wash);border-color:var(--acc-line)}
+.cls.MON{color:var(--warn);background:var(--warn-wash);border-color:var(--warn-line)}
+.cls.AVOID{color:var(--bad);background:var(--bad-wash);border-color:var(--bad-line)}
+.cls.dot{color:var(--ink-3);background:transparent;border-color:transparent}
+table.dose{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0}
+table.dose th,table.dose td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+table.dose th{font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+table.dose td.d{font-family:var(--mono);font-weight:600;font-size:12.5px}
+table.dose tr.pick td{background:var(--acc-wash)}
+table.dose td b.on{font:600 10px/1 var(--mono);color:var(--acc);border:1px solid var(--acc-line);border-radius:4px;padding:2px 4px;margin-left:4px;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+.brk{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.brk span{font:500 11.5px/1 var(--mono);padding:4px 6px;border-radius:5px;border:1px solid var(--rule);color:var(--ink-3)}
+.brk span.on{border-color:var(--acc);background:var(--acc-wash);color:var(--acc)}
+.legend{font-size:12px;color:var(--ink-3);display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 14px}
+.legend .cls{margin:0}
+.foot{font-size:12px;color:var(--ink-3);margin-top:14px;line-height:1.55}
+.muted{color:var(--ink-3)}
+details.lib{background:var(--surface);border:1px solid var(--rule);border-radius:10px;margin-bottom:8px;box-shadow:var(--shadow);overflow:hidden}
+details.lib>summary{cursor:pointer;padding:9px 14px;font:600 14px/1.3 var(--cond);display:flex;gap:10px;align-items:center;list-style:none}
+details.lib>summary::-webkit-details-marker{display:none}
+details.lib>summary::after{content:"+";margin-left:auto;font:600 16px/1 var(--mono);color:var(--ink-3)}
+details.lib[open]>summary::after{content:"–"}
+details.lib>summary .L{width:34px;height:24px;border-radius:6px;display:grid;place-items:center;font:700 11px/1 var(--cond);color:var(--c-x);border:1.5px solid var(--c-x);flex:0 0 auto}
+details.lib>summary small{font:400 12px/1.3 var(--sans);color:var(--ink-3)}
+details.lib .sec{border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none;margin:0}
+details.lib .sec>header{display:none}
+.libhead{font:700 15px/1.2 var(--cond);margin:22px 0 4px}
+.libsub{font-size:12px;color:var(--ink-3);margin:0 0 10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--ground);padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1;pointer-events:auto}
+.toast button{margin-left:10px;border:0;background:transparent;color:var(--acc-line);font:600 13px/1 var(--sans);text-decoration:underline;cursor:pointer;padding:4px 2px}
+.btn.new{border-color:var(--acc);color:var(--acc);font-weight:600}
+.btn.new:hover{background:var(--acc-wash)}
+.card>h2 .btn{margin-left:auto;text-transform:none;letter-spacing:0;font-family:var(--sans)}
+
+/* mobile */
+.mtabs{display:none}
+@media (max-width:980px){
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  body[data-view="plan"] .inputs{display:none}
+  body[data-view="inputs"] #out{display:none}
+  .mtabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--rule);box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+  .mtabs button{flex:1;min-height:46px;border:1px solid var(--rule-2);border-radius:10px;background:var(--surface);color:var(--ink-2);font:600 14px/1.2 var(--cond);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 6px}
+  .mtabs button small{font:500 11px/1.2 var(--mono);color:inherit;opacity:.85}
+  .mtabs button.on{background:var(--acc);border-color:var(--acc);color:var(--on-accent)}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+@media (max-width:640px){
+  .top{padding:10px 16px;gap:8px}
+  .top h1{font-size:17px}
+  .top .sub{font-size:11.5px;line-height:1.4}
+  .top .sp{display:none}
+  .wrap{padding:12px 16px 24px;gap:12px}
+  input,select,textarea{font-size:16px!important}
+  .fld input,.fld select{padding:9px 10px}
+  .card .bd{padding:12px}
+  .grid{grid-template-columns:1fr 1fr}
+  .seg{display:flex;width:100%}
+  .seg label{flex:1 1 auto}
+  .seg span{padding:10px 10px;text-align:center;font-size:13.5px;height:100%;display:flex;align-items:center;justify-content:center}
+  .ck span{padding:8px 12px;font-size:13.5px}
+  .cks{gap:7px}
+  .btn{min-height:40px;padding:8px 12px}
+  .btn.sm{min-height:36px;padding:6px 10px}
+  .plan-head h2{flex-basis:100%}
+  .plan-head .btn{flex:1}
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .tile{padding:9px 10px}
+  .tile .v{font-size:19px}
+  .legend{font-size:11.5px;gap:6px 8px}
+  .sec>header{padding:10px 12px}
+  .sec .bd{padding:4px 12px 10px}
+  ul.it li{gap:8px;padding:8px 0}
+  .cls{min-width:40px;padding:4px 2px;font-size:10px}
+  .verdict{padding:9px 10px}
+  .alert{padding:10px}
+  table.dose thead{display:none}
+  table.dose,table.dose tbody{display:block}
+  table.dose tr{display:grid;grid-template-columns:1fr;gap:2px;padding:8px 0;border-bottom:1px solid var(--rule)}
+  table.dose td{border:0;padding:0}
+  table.dose td:first-child{font-weight:600}
+  table.dose td:last-child{font-size:12.5px;color:var(--ink-2)}
+  .brk span{font-size:11px}
+}
+@media print{
+  .mtabs{display:none!important}
+  .top .seg-theme,.top .btn,.inputs,.plan-head .btn,.toast,#lib{display:none!important}
+  .wrap{display:block;padding:0}
+  body{background:#fff}
+  .sec,.tile{box-shadow:none;break-inside:avoid}
+}
+
+/* ---------- block category colours: activity = blue, treatment/dosing = green, monitoring = orange ---------- */
+:root{--cb:#2459B8;--cb-wash:#EAF1FC;--cb-line:#B9CDEE;--cg:#0B7045;--cg-wash:#E6F3EB;--cg-line:#B3D8C2;--co:#B4520C;--co-wash:#FDF0E5;--co-line:#EFC7A6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cb:#7EA8F2;--cb-wash:#15233B;--cb-line:#2A4470;--cg:#4CC98A;--cg-wash:#11291D;--cg-line:#24503A;--co:#F29A5C;--co-wash:#33210F;--co-line:#5E3A1A}}
+:root[data-theme="dark"]{--cb:#7EA8F2;--cb-wash:#15233B;--cb-line:#2A4470;--cg:#4CC98A;--cg-wash:#11291D;--cg-line:#24503A;--co:#F29A5C;--co-wash:#33210F;--co-line:#5E3A1A}
+.sec.cat-b{border-color:var(--cb-line);border-left:4px solid var(--cb)}
+.sec.cat-b>header{background:var(--cb-wash);border-bottom-color:var(--cb-line)}
+.sec.cat-b>header h3{color:var(--cb)}
+.sec.cat-b .L{background:var(--cb)}
+.sec.cat-g{border-color:var(--cg-line);border-left:4px solid var(--cg)}
+.sec.cat-g>header{background:var(--cg-wash);border-bottom-color:var(--cg-line)}
+.sec.cat-g>header h3{color:var(--cg)}
+.sec.cat-g .L{background:var(--cg)}
+.sec.cat-o{border-color:var(--co-line);border-left:4px solid var(--co)}
+.sec.cat-o>header{background:var(--co-wash);border-bottom-color:var(--co-line)}
+.sec.cat-o>header h3{color:var(--co)}
+.sec.cat-o .L{background:var(--co)}
+@media print{.sec.cat-b>header,.sec.cat-g>header,.sec.cat-o>header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<style id="zth-style">
+.zth{width:32px;height:32px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:999px;border:1px solid var(--rule-2,#c9ced8);background:var(--surface,#fff);color:var(--ink-2,#4b5164);box-shadow:0 1px 2px rgba(0,0,0,.08);cursor:pointer;vertical-align:middle;transition:background .15s,color .15s}
+.zth:hover{background:var(--surface-2,#eef1f6);color:var(--ink,#141722)}
+.zth:focus-visible{outline:2px solid var(--acc,#33478c);outline-offset:2px}
+.zth svg{width:16px;height:16px;display:block}
+.zth-hidden{display:none!important}
+@media print{.zth{display:none!important}}
+</style>
+<style id="zcl-style">
+.zcl-ver{display:inline-block;border:1px solid var(--rule-2,#b9bfce);background:var(--surface-2,#e7eaf1);color:var(--ink-3,#787f93);font:600 11px/1 var(--mono,ui-monospace,Menlo,monospace);padding:4px 8px;border-radius:999px;cursor:pointer;margin-left:8px;vertical-align:3px;letter-spacing:0;text-transform:none;white-space:nowrap}
+.zcl-ver:hover{color:var(--acc,#33478c);border-color:var(--acc,#33478c)}
+.zcl-modal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,12,20,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
+.zcl-modal[hidden]{display:none}
+.zcl-sheet{background:var(--ground,#eff1f5);color:var(--ink,#141722);border:1px solid var(--rule,#d6dae4);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.3);width:100%;max-width:620px;margin:auto 0;font:14px/1.5 var(--sans,-apple-system,"Segoe UI",sans-serif);text-align:left}
+.zcl-sheet>header{position:sticky;top:0;background:var(--surface,#fff);border-bottom:1px solid var(--rule,#d6dae4);border-radius:14px 14px 0 0;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.zcl-sheet h2{margin:0;font:700 18px/1.2 var(--cond,var(--sans,sans-serif));flex:1;color:var(--ink,#141722)}
+.zcl-sheet h2 small{display:block;font:400 12px/1.4 var(--sans,sans-serif);color:var(--ink-3,#787f93);margin-top:2px}
+.zcl-x{border:1px solid var(--rule-2,#b9bfce);background:var(--surface,#fff);border-radius:8px;width:36px;height:36px;font-size:20px;line-height:1;cursor:pointer;color:var(--ink-2,#4b5164)}
+.zcl-bd{padding:14px 16px 18px}
+.zcl-item{background:var(--surface,#fff);border:1px solid var(--rule,#d6dae4);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.zcl-item h3{margin:0;font:700 15px/1.2 var(--mono,ui-monospace,monospace);display:flex;justify-content:space-between;gap:10px;color:var(--ink,#141722)}
+.zcl-item h3 span{font:500 12px/1.2 var(--sans,sans-serif);color:var(--ink-3,#787f93)}
+.zcl-item h5{margin:8px 0 2px;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-3,#787f93)}
+.zcl-item ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink,#141722)}
+@media (max-width:640px){.zcl-modal{padding:0}.zcl-sheet{border-radius:0;min-height:100%;max-width:none;border:0}.zcl-sheet>header{border-radius:0;padding:10px 12px}.zcl-bd{padding:12px}}
+@media print{.zcl-ver,.zcl-modal{display:none!important}}
+</style>
+<style id="zfold-style">
+.zf-head{cursor:pointer;position:relative;padding-right:38px!important;-webkit-tap-highlight-color:transparent;user-select:none}
+.zf-head::after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;margin-top:-7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.55;transform:rotate(45deg);transition:transform .15s}
+[data-zf="closed"]>.zf-head::after,[data-zf="closed"]>.zf-keep .zf-head::after,[data-zf="closed"]>.zf-keep.zf-head::after{transform:rotate(-45deg);margin-top:-5px}
+.zf-head:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.zf-head:hover::after{opacity:1}
+@media screen{
+  [data-zf="closed"]>*:not(.zf-keep){display:none!important}
+  [data-zf="closed"]>.zf-keep{border-bottom-color:transparent!important;margin-bottom:0!important}
+  [data-zf="closed"]{align-self:start!important;height:auto!important;min-height:0!important}
+}
+.zf-all{border:1px solid currentColor;background:transparent;color:inherit;opacity:.75;border-radius:999px;padding:5px 11px;font:500 12px/1.2 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.zf-all:hover{opacity:1}
+@media print{.zf-all{display:none!important}.zf-head::after{display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>Steroid Guide</h1>
+    <div class="sub">Convert any systemic glucocorticoid dose → prednisolone · hydrocortisone · dexamethasone equivalents, where it sits against the physiologic dose, HPA-axis risk, sick-day and peri-operative stress dosing, adrenal crisis and a taper plan · ESE/Endocrine Society 2024 · Endocrine Society 2016 · EULAR</div>
+  </div>
+  <div class="sp"></div>
+  <button type="button" class="btn new" data-new>+ New case</button>
+  <div class="seg-theme" role="group" aria-label="Theme">
+    <button data-theme-set="light">Light</button><button data-theme-set="auto" class="on">Auto</button><button data-theme-set="dark">Dark</button>
+  </div>
+</div>
+
+<div class="wrap">
+<form class="inputs" id="f" autocomplete="off" onsubmit="return false">
+
+  <section class="card">
+    <h2><span class="n">01</span> Steroid converter</h2>
+    <div class="bd">
+      <div class="grid">
+        <label class="fld" style="grid-column:span 2"><span>Glucocorticoid</span>
+          <select id="drug">
+            <option value="pred" selected>Prednisolone</option>
+            <option value="prednisone">Prednisone</option>
+            <option value="hc">Hydrocortisone</option>
+            <option value="cort">Cortisone acetate</option>
+            <option value="mp">Methylprednisolone</option>
+            <option value="tri">Triamcinolone</option>
+            <option value="defl">Deflazacort</option>
+            <option value="dex">Dexamethasone</option>
+            <option value="beta">Betamethasone</option>
+          </select></label>
+        <label class="fld"><span>Total daily dose (mg)</span><input id="dose" type="number" min="0" max="5000" step="0.25" inputmode="decimal" placeholder="e.g. 20"></label>
+      </div>
+      <div class="lbl">Equivalence table</div>
+      <div class="seg" role="group" aria-label="Equivalence table">
+        <label><input type="radio" name="tbl" value="ese" checked><span>ESE/ES 2024</span></label>
+        <label><input type="radio" name="tbl" value="liu"><span>Liu 2013 / NICE</span></label>
+      </div>
+      <div class="hint">The two tables differ for dexamethasone (0.5 vs 0.75 mg per 5 mg prednisolone) and betamethasone (0.5 vs 0.6 mg). Equivalence applies to oral / IV dosing; IM and intra-ocular potency can differ considerably.</div>
+      <div class="lbl">Quick doses</div>
+      <div class="row" id="quick"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">02</span> Course &amp; patient</h2>
+    <div class="bd">
+      <div class="lbl">Why is the steroid given?</div>
+      <div class="seg" role="group" aria-label="Purpose">
+        <label><input type="radio" name="purpose" value="anti" checked><span>Anti-inflammatory / immunosuppressive</span></label>
+        <label><input type="radio" name="purpose" value="pai"><span>Primary AI replacement</span></label>
+        <label><input type="radio" name="purpose" value="sai"><span>Secondary AI replacement</span></label>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <label class="fld"><span>Duration so far (weeks)</span><input id="weeks" type="number" min="0" max="2000" inputmode="numeric" placeholder="e.g. 8"></label>
+        <label class="fld"><span>Route</span>
+          <select id="route">
+            <option value="sys" selected>Oral / IV / IM</option>
+            <option value="ia">Intra-articular</option>
+            <option value="inh">Inhaled</option>
+            <option value="nasal">Nasal / topical / eye</option>
+          </select></label>
+        <label class="fld"><span>Age (y)</span><input id="age" type="number" min="0" max="110" inputmode="numeric"></label>
+        <label class="fld"><span>Weight (kg)</span><input id="wt" type="number" min="1" max="300" step="0.1" inputmode="decimal"></label>
+      </div>
+      <div class="cks" style="margin-top:10px">
+        <label class="ck"><input type="checkbox" id="controlled"><span>Disease controlled · steroid no longer needed (plan to stop)</span></label>
+        <label class="ck"><input type="checkbox" id="multi"><span>Steroid by another route as well</span></label>
+        <label class="ck danger"><input type="checkbox" id="prevCrisis"><span>Previous adrenal crisis</span></label>
+        <label class="ck"><input type="checkbox" id="inducer"><span>Strong CYP3A4 inducer (rifampicin, carbamazepine, phenytoin, phenobarbital…)</span></label>
+        <label class="ck"><input type="checkbox" id="obese"><span>Obese</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">03</span> Stress &amp; sick day</h2>
+    <div class="bd">
+      <label class="fld"><span>Current situation</span>
+        <select id="stress">
+          <option value="" selected>None — routine</option>
+          <optgroup label="Minor stress (oral)">
+            <option value="minorIll">Illness with fever / bed rest / oral antibiotics at home, major emotional stress</option>
+            <option value="minorProc">Minor surgery or procedure under local anaesthesia</option>
+            <option value="bowel">Bowel procedure without general anaesthesia</option>
+          </optgroup>
+          <optgroup label="Moderate–major stress (parenteral)">
+            <option value="vomitHome">Persistent vomiting / diarrhoea, still well enough for home</option>
+            <option value="admit">Severe illness needing admission / IV antibiotics / trauma</option>
+            <option value="surgShort">Surgery under GA or regional, short recovery, eating soon</option>
+            <option value="surgLong">Surgery under GA or regional with nil by mouth / long recovery (incl. caesarean)</option>
+            <option value="labour">Labour and vaginal delivery</option>
+          </optgroup>
+          <optgroup label="Emergency">
+            <option value="crisis">Suspected adrenal crisis (hypotension / shock + nausea, fatigue, fever or confusion)</option>
+          </optgroup>
+        </select></label>
+    </div>
+  </section>
+
+  <div class="row" style="margin-bottom:24px"><button type="button" class="btn new" data-new>Clear all details — start new case</button></div>
+</form>
+
+<main id="out" aria-live="polite">
+  <div class="plan-head">
+    <h2>Steroid plan</h2>
+    <button type="button" class="btn new" data-new>+ New case</button>
+    <button type="button" class="btn" id="copyBtn">Copy plan as text</button>
+    <button type="button" class="btn" onclick="window.print()">Print</button>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <div class="legend">Action:
+    <span class="cls NOW">NOW</span>urgent / today
+    <span class="cls DO">DO</span>recommended
+    <span class="cls CONS">CONS</span>consider
+    <span class="cls MON">MON</span>monitor
+    <span class="cls AVOID">AVOID</span>avoid / stop
+  </div>
+  <div id="plan"></div>
+  <div class="foot">
+    Sources: ESE/Endocrine Society joint guideline on glucocorticoid-induced adrenal insufficiency (Beuschlein F et al., <i>J Clin Endocrinol Metab</i> 2024, doi 10.1210/clinem/dgae250) — equivalence table (Table 1), physiologic dose, risk factors (Table 3), taper (Table 4), stress dosing (Table 8), adrenal crisis; Endocrine Society primary adrenal insufficiency guideline (Bornstein SR et al., <i>J Clin Endocrinol Metab</i> 2016;101:364–89); Liu D et al., <i>Allergy Asthma Clin Immunol</i> 2013;9:30 (equivalence after NICE 2012, mineralocorticoid footnote, bone monitoring); EULAR medium-to-high-dose glucocorticoid recommendations (Duru N et al., <i>Ann Rheum Dis</i> 2013;72:1905–13); ACR/Vasculitis Foundation 2021 dose definitions; EULAR 2025 PMR / large-vessel vasculitis recommendations (starting doses). No Thai guideline on glucocorticoid dosing or adrenal insufficiency was found, so these international sources are the main ones.
+    <br>Teaching and decision-support aid. Conversions are approximate; check the patient, route, formulation and local protocol before prescribing.
+  </div>
+</main>
+</div>
+<nav class="mtabs" aria-label="View">
+  <button type="button" data-view="inputs">Inputs<small id="mJ">drug &amp; dose</small></button>
+  <button type="button" data-view="plan">Plan<small id="mSum">—</small></button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:NaN;};
+const has=v=>isFinite(v);
+const chk=id=>$(id).checked;
+const rad=n=>{const e=document.querySelector(`input[name="${n}"]:checked`);return e?e.value:'';};
+const r=(v,d)=>{if(!has(v))return '—';const p=Math.pow(10,d==null?2:d);return String(Math.round(v*p)/p);};
+function li(cls,html,small){return `<li><span class="cls ${cls||'dot'}">${cls||'•'}</span><div class="tx">${html}${small?`<small>${small}</small>`:''}</div></li>`;}
+const SEC_CAT=t=>/monitor|education/i.test(t)?'cat-o':/level|assessment|risk/i.test(t)?'cat-b':/conversion|stress|taper|replacement|anti-inflammatory|crisis/i.test(t)?'cat-g':'';
+function sec(k,L,title,sub,body){return `<section class="sec ${k} ${SEC_CAT(title)}"><header><span class="L${L.length>2?' sm':''}">${L}</span><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div></header><div class="bd">${body}</div></section>`;}
+function tile(k,v,s,cls){return `<div class="tile ${cls||''}"><div class="k">${k}</div><div class="v">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`;}
+
+/* ---------- data (each value from the named table) ---------- */
+// ESE/ES 2024 Table 1: equivalent dose, GC potency vs hydrocortisone, plasma t½ (min), biological t½ (h)
+const ESE={hc:[20,'1.0','90–120','8–12'],cort:[25,'0.8','80–120','8–12'],defl:[7.5,'1.0','70–120','not defined'],prednisone:[5,'4.0','60','12–36'],pred:[5,'4.0','115–200','12–36'],tri:[4,'5.0','30','12–36'],mp:[4,'5.0','180','12–36'],dex:[0.5,'30–60','200','36–72'],beta:[0.5,'25–40','300','36–72']};
+// Liu 2013 Table 3 (after NICE 2012): equivalent dose, GC activity, mineralocorticoid activity, duration (h); deflazacort not listed
+const LIU={hc:[20,'1','1','8–12'],cort:[25,'0.8','0.8','8–12'],prednisone:[5,'4','0.8','12–36'],pred:[5,'4','0.8','12–36'],mp:[4,'5','minimal','12–36'],tri:[4,'5','0','12–36'],dex:[0.75,'30','minimal','36–72'],beta:[0.6,'30','negligible','36–72']};
+const NAME={pred:'Prednisolone',prednisone:'Prednisone',hc:'Hydrocortisone',cort:'Cortisone acetate',mp:'Methylprednisolone',tri:'Triamcinolone',defl:'Deflazacort',dex:'Dexamethasone',beta:'Betamethasone'};
+const ORDER=['hc','cort','pred','prednisone','mp','tri','defl','dex','beta'];
+// ESE/ES 2024 definitions: physiologic daily dose equivalent
+const PHYS={hc:[15,25],pred:[4,6],prednisone:[4,6],mp:[3,5],dex:[0.25,0.5]};
+// ESE/ES 2024 Table 3 potency groups
+const POT={hc:0,cort:0,defl:0,pred:1,prednisone:1,mp:1,tri:1,dex:2,beta:2};
+const QUICK={pred:[5,10,20,40,60],prednisone:[5,10,20,40,60],hc:[10,20,40,100,200],cort:[25,37.5],mp:[4,16,40,125,500,1000],tri:[4,8,16],defl:[6,30],dex:[0.5,4,6,8,16],beta:[0.5,4]};
+
+/* ---------- calculation ---------- */
+function calc(){
+  const S={drug:$('drug').value,dose:num('dose'),tbl:rad('tbl'),purpose:rad('purpose'),weeks:num('weeks'),route:$('route').value,age:num('age'),wt:num('wt'),stress:$('stress').value};
+  const T=S.tbl==='liu'?LIU:ESE;
+  S.T=T;S.eq=T[S.drug]?T[S.drug][0]:NaN;
+  S.predEq=has(S.dose)&&has(S.eq)?S.dose/S.eq*5:NaN;
+  S.conv=ORDER.map(k=>({k,mg:has(S.predEq)&&T[k]?S.predEq/5*T[k][0]:NaN,row:T[k]}));
+  S.hcEq=has(S.predEq)?S.predEq*4:NaN;
+  S.dexEq=has(S.predEq)?S.predEq/5*T.dex[0]:NaN;
+  S.physLo=4;S.physHi=6;
+  S.level=!has(S.predEq)?'':S.predEq<4?'sub':S.predEq<=6?'phys':S.predEq<=7.5?'low':S.predEq<=100?'medhigh':'above';
+  S.supra=has(S.predEq)&&S.predEq>6;
+  S.longTerm=S.supra&&has(S.weeks)&&S.weeks>=3;
+  S.shortCourse=has(S.weeks)&&S.weeks<3;
+  // ESE Table 3 factors: 0 low, 1 moderate, 2 high (summary only; ESE gives no score)
+  const f=[];
+  f.push(['Potency',POT[S.drug],['hydrocortisone / cortisone / deflazacort','prednis(ol)one / methylprednisolone / triamcinolone','dexamethasone / betamethasone'][POT[S.drug]]]);
+  const rt=chk('multi')?2:{sys:2,ia:2,inh:1,nasal:0}[S.route];f.push(['Route',rt,chk('multi')?'more than one route':{sys:'systemic',ia:'intra-articular',inh:'inhaled',nasal:'nasal / topical / eye'}[S.route]]);
+  if(has(S.weeks))f.push(['Duration',S.weeks<3?0:S.weeks<=13?1:2,S.weeks<3?'<3–4 weeks':S.weeks<=13?'3–4 weeks to 3 months':'>3 months']);
+  if(chk('obese'))f.push(['Body mass index',2,'obese']);
+  if(has(S.age)&&S.age>=65)f.push(['Age',2,'older adult']);
+  S.factors=f;
+  const highs=f.filter(x=>x[1]===2).length,mods=f.filter(x=>x[1]===1).length;
+  S.risk=!has(S.predEq)?'':(!S.supra&&S.purpose==='anti')?'low':S.shortCourse&&S.route!=='ia'&&!chk('multi')?'low':highs>=2?'high':(highs||mods)?'moderate':'low';
+  if(S.purpose!=='anti')S.risk='established AI';
+  return S;
+}
+
+/* ---------- plan blocks ---------- */
+function secLevel(S){
+  if(!has(S.predEq))return sec('a','LVL','Dose level assessment','',`<div class="verdict none">Pick a glucocorticoid and enter the total daily dose.</div>`);
+  const lv={sub:['good','Below the physiologic range (prednisolone-equivalent <4 mg/day)'],phys:['good','Within the physiologic daily dose (prednisolone-equivalent 4–6 mg/day)'],low:['','Supraphysiologic, low dose (≤7.5 mg/day prednisolone-equivalent)'],medhigh:['bad','Medium to high dose (>7.5 to ≤100 mg/day prednisolone-equivalent)'],above:['bad','Above 100 mg/day prednisolone-equivalent (beyond the EULAR medium-to-high range; pulse-type dosing)']}[S.level];
+  let b=`<div class="verdict ${lv[0]}"><b>${r(S.dose)} mg ${esc(NAME[S.drug])}</b> ≈ <b>${r(S.predEq,1)} mg prednisolone</b> · ${lv[1]}</div><ul class="it">`;
+  const p=PHYS[S.drug];
+  b+=li('',`Physiologic daily dose equivalent: hydrocortisone 15–25 mg = prednis(ol)one 4–6 mg = methylprednisolone 3–5 mg = dexamethasone 0.25–0.5 mg`+(p?` · for ${esc(NAME[S.drug])}: ${p[0]}–${p[1]} mg`:''),'ESE/ES 2024 definitions. Any dose above this can suppress the HPA axis.');
+  if(S.supra)b+=li('MON',`This dose is about ${r(S.predEq/5,1)}× the physiologic prednisolone dose (5 mg mid-range)`);
+  b+=`</ul><h4>HPA-axis risk factors (ESE/ES 2024 Table 3)</h4><div class="tblwrap"><table class="dose"><thead><tr><th>Factor</th><th>This patient</th><th>Risk</th></tr></thead><tbody>`;
+  S.factors.forEach(x=>b+=`<tr><td>${x[0]}</td><td>${esc(x[2])}</td><td class="d">${['Low','Moderate','High'][x[1]]}</td></tr>`);
+  b+=`</tbody></table></div><div class="hint">Summary of the guideline's risk-factor table; the guideline gives no points score. Overall in this app: <b>${S.risk}</b>.</div><ul class="it">`;
+  if(S.purpose==='anti'&&S.shortCourse)b+=li('DO','Course under 3–4 weeks: can be stopped without taper or testing, whatever the dose','ESE/ES 2024 R 2.1');
+  if(S.purpose==='anti'&&S.longTerm)b+=li('MON','Long-term supraphysiologic therapy (>3–4 weeks): assume possible HPA suppression — taper when stopping and give stress cover during illness or surgery','ESE/ES 2024 R 3.1');
+  if(chk('inducer'))b+=li('MON','Strong CYP3A4 inducer: speeds glucocorticoid metabolism and can trigger adrenal insufficiency / crisis','ESE/ES 2024 Table 9');
+  if(chk('prevCrisis'))b+=li('NOW','Previous adrenal crisis: highest-risk group — check the emergency injection kit and sick-day plan today','ESE/ES 2024 Table 9');
+  b+=`</ul>`;
+  return sec('a','LVL','Dose level assessment','Physiologic vs anti-inflammatory · HPA-axis risk',b);
+}
+
+function secConv(S){
+  if(!has(S.predEq))return '';
+  const liu=S.tbl==='liu';
+  let b=`<div class="tblwrap"><table class="dose"><thead><tr><th>Glucocorticoid</th><th>Equivalent dose</th><th>${liu?'GC / MC activity':'Potency'}</th><th>${liu?'Duration':'Biological t½'}</th></tr></thead><tbody>`;
+  S.conv.forEach(c=>{
+    const sel=c.k===S.drug;
+    if(!c.row){b+=`<tr${sel?' class="pick"':''}><td>${NAME[c.k]}</td><td class="d">N/A</td><td colspan="2">not in this table — switch to ESE/ES 2024</td></tr>`;return;}
+    b+=`<tr${sel?' class="pick"':''}><td><b>${NAME[c.k]}</b>${sel?'<b class="on">entered</b>':''}</td><td class="d">${r(c.mg,c.mg<2?2:1)} mg</td><td>${liu?c.row[1]+' / '+c.row[2]:c.row[1]+'×'}</td><td>${c.row[3]} h</td></tr>`;
+  });
+  b+=`</tbody></table></div><ul class="it">`;
+  b+=li('',liu?'Table: Liu et al. 2013 (adapted from NICE 2012) — dexamethasone 0.75 mg and betamethasone 0.6 mg per 5 mg prednisolone':'Table: ESE/Endocrine Society 2024 — dexamethasone and betamethasone 0.5 mg per 5 mg prednisolone','Both tables are approximate; the two differ for the long-acting drugs. Toggle the table in the input card.');
+  b+=li('MON','Equivalence applies to oral / IV dosing — potency by IM or intra-ocular routes can differ considerably','Liu 2013 Table 3 footnote');
+  b+=li('','Mineralocorticoid effect ≈ fludrocortisone 0.1 mg: prednis(ol)one 50 mg or hydrocortisone 20 mg; methylprednisolone and dexamethasone have minimal mineralocorticoid activity','Liu 2013 Table 3');
+  if(S.drug==='dex'||S.drug==='beta')b+=li('DO','When the long-acting drug is no longer needed, switch to a shorter-acting one (prednis(ol)one or hydrocortisone) before tapering — long-acting drugs suppress the HPA axis more, even at physiologic doses','ESE/ES 2024 R 2.5');
+  b+=`</ul>`;
+  return sec('m','EQ','Dose conversion','Equivalent doses of every systemic glucocorticoid',b);
+}
+
+function secReplace(S){
+  if(S.purpose==='anti')return '';
+  let b=`<ul class="it">`;
+  b+=li('DO','Hydrocortisone 15–25 mg/day (or cortisone acetate 20–35 mg/day) in 2–3 doses, largest dose on waking','Endocrine Society 2016 (primary AI)');
+  if(S.purpose==='pai')b+=li('DO','Fludrocortisone once daily, median 0.1 mg','Endocrine Society 2016 (primary AI)');
+  b+=li('DO','Steroid card, injectable hydrocortisone for emergencies, and sick-day education','Endocrine Society 2016; ESE/ES 2024');
+  if(has(S.predEq)&&S.predEq>6)b+=li('MON',`Current dose (${r(S.predEq,1)} mg prednisolone-equivalent) is above the physiologic range — check whether this is intentional (stress cover) or over-replacement`);
+  b+=`</ul>`;
+  return sec('v','AI','Physiologic replacement','Adrenal insufficiency',b);
+}
+
+function stressPlan(S){
+  const on=has(S.dose)&&S.dose>0,pe=S.predEq,d=S.drug,mg=S.dose;
+  const viaPE=!(d==='hc'||d==='pred'||d==='prednisone'||d==='dex');
+  const minorOK=on&&(d==='hc'?mg>=40:d==='dex'?mg>=1:pe>=10);
+  const majorOK=on&&(d==='hc'?mg>=200:d==='dex'?mg>=8:pe>=50);
+  const note=viaPE&&on?' (threshold judged by prednisolone equivalent — ESE gives it for hydrocortisone, prednis(ol)one and dexamethasone)':'';
+  const minorRaise=!on?'Not on daily glucocorticoids: hydrocortisone 40 mg/day in three doses (e.g. 20 mg on rising, 10 mg midday, 10 mg 5 pm)':d==='hc'?'Increase hydrocortisone to 40 mg/day in three doses (20 / 10 / 10 mg)':d==='dex'?'Increase dexamethasone to 1 mg once daily':(d==='pred'||d==='prednisone')?'Increase prednis(ol)one to 10 mg/day in one or two doses':'Raise to the equivalent of prednisolone 10 mg/day (or hydrocortisone 40 mg/day in three doses)';
+  const post='Afterwards resume oral glucocorticoids at an increased dose for 48 h (hydrocortisone 40 mg/day in three doses, prednis(ol)one 10 mg/day, or dexamethasone 1 mg/day), then the usual dose; keep the higher dose or IV cover if complications (pain, infection) occur';
+  const ivHC='Hydrocortisone 100 mg IV (or IM) bolus, then a continuous infusion of 200 mg / 24 h; if an infusion is not feasible, 50 mg IV every 6 h';
+  const P={
+    minorIll:[minorOK?['DO','No increase needed — current dose already covers minor stress'+note]:['DO',minorRaise+'; continue 2–5 days until well (or for the length of the antibiotic course)'+note]],
+    minorProc:[minorOK?['DO','No increase needed for the procedure'+note+'; keep usual dose']:['DO',(!on?'Not on daily glucocorticoids: oral hydrocortisone 40 mg/day — 20 mg 1 h before, 10 mg 6 h after, 10 mg after a further 6 h':minorRaise+', with the first (or only) dose 1 h before the procedure')+note],['MON','Continue the higher dose if the patient remains unwell until clinically stable']],
+    bowel:[[ 'DO',!on?'Not on daily glucocorticoids: hydrocortisone 20 mg/day in three doses (10 mg 1 h before, 5 mg 6 h after, 5 mg after a further 6 h)':'Continue the usual glucocorticoid dose; give the IV equivalent if nil by mouth is prolonged']],
+    vomitHome:[majorOK?['DO','Current dose already exceeds major-stress replacement'+note+' — but if vomiting, the oral dose is not absorbed: give it parenterally']:['NOW','Hydrocortisone 100 mg IM now; may repeat after 6 h'],['NOW','If symptoms persist or blood pressure falls: admit for IV hydrocortisone and fluids']],
+    admit:[majorOK?['DO','Current dose already covers major stress'+note+'; give it IV/IM if absorption is uncertain']:['NOW',ivHC],['MON','Duration and taper afterwards individualised to the illness and clinical state; consider higher doses with very high body weight']],
+    surgShort:majorOK?[['DO','Current dose already covers major stress'+note+'; give the usual dose IV peri-operatively, then resume it orally']]:[['NOW','At induction: '+ivHC],['DO',post]],
+    surgLong:majorOK?[['DO','Current dose already covers major stress'+note+'; keep it IV while nil by mouth, then resume it orally']]:[['NOW','At induction: '+ivHC+'; continue the infusion (or 50 mg IV every 6 h) while nil by mouth'],['DO','Once eating after an uncomplicated course: '+post.charAt(0).toLowerCase()+post.slice(1)]],
+    labour:[majorOK?['DO','Current dose already covers major stress'+note]:['NOW','At onset of labour: '+ivHC]],
+    crisis:[['NOW','Hydrocortisone 100 mg IV or IM immediately — do not wait for blood tests'],['NOW','Rapid IV 0.9% saline resuscitation'],['NOW','Then hydrocortisone 200 mg / 24 h by continuous IV infusion (or 50 mg IV/IM every 6 h) until recovery; consider higher doses with very high body weight'],['DO','Treat the trigger (infection, trauma …); involve endocrinology. Short-term parenteral glucocorticoid is safe even if crisis is later excluded']]
+  };
+  return P[S.stress]||[];
+}
+
+function secStress(S){
+  const needs=S.purpose!=='anti'||S.longTerm||(S.supra&&!has(S.weeks));
+  let b='';
+  if(S.stress){
+    const lbl=$('stress').selectedOptions[0].text;
+    b+=`<div class="verdict ${S.stress==='crisis'?'bad':''}"><b>${esc(lbl)}</b></div><ul class="it">`;
+    stressPlan(S).forEach(x=>b+=li(x[0],x[1]));
+    b+=`</ul><div class="hint">ESE/Endocrine Society 2024, Table 8${S.stress==='crisis'?' and adrenal crisis section':''}. Stress doses are given in addition to — not instead of — the usual daily glucocorticoid.</div>`;
+  } else {
+    b+=`<div class="verdict none">${needs?'At risk: give stress cover for illness, procedures and surgery — pick a situation in card 03 to see the regimen.':'Stress cover is needed when the patient has, or may have, adrenal insufficiency (long-term supraphysiologic use or replacement). Pick a situation in card 03 to see the regimen.'}</div><ul class="it">`;
+    b+=li('','Minor stress (oral): fever, bed rest, oral antibiotics, procedures under local anaesthesia — hydrocortisone 40 mg/day, prednis(ol)one 10 mg/day or dexamethasone 1 mg/day for 2–5 days');
+    b+=li('','Moderate–major stress (parenteral): admission, sepsis, trauma, GA / regional surgery, labour — hydrocortisone 100 mg IV then 200 mg / 24 h');
+    b+=li('','Already on ≥ hydrocortisone 40 / prednis(ol)one 10 / dexamethasone 1 mg/day: no increase for minor stress; ≥ 200 / 50 / 6–8 mg/day: no increase for major stress','ESE/ES 2024 Table 8');
+    b+=`</ul>`;
+  }
+  return sec('k','SD','Stress dose &amp; sick-day rules','Peri-operative and intercurrent illness',b);
+}
+
+const TAPER=[[40,[10,5],[1,1],'5–10 mg every week'],[20,[5,5],[1,1],'5 mg every week'],[10,[2.5,2.5],[1,4],'2.5 mg every 1–4 weeks'],[5,[1,1],[1,4],'1 mg every 1–4 weeks']];
+function taperRows(start,slow){
+  const rows=[];let d=start,w=0,i=0;
+  while(d>5&&i<60){
+    const band=TAPER.find(t=>d>t[0])||TAPER[3];
+    const step=slow?band[1][1]:band[1][0],iv=slow?band[2][1]:band[2][0];
+    let n=Math.max(d-step,5);
+    if(d>40&&n<40)n=40;else if(d>20&&n<20)n=20;else if(d>10&&n<10)n=10;
+    w+=iv;rows.push([w,Math.round(n*10)/10,band[3]]);d=n;i++;
+  }
+  return rows;
+}
+function secTaper(S){
+  if(S.purpose!=='anti'||!has(S.predEq))return '';
+  let b='';
+  if(S.shortCourse){b=`<div class="verdict good">Short course (&lt;3–4 weeks): stop without tapering — low concern for HPA suppression.</div><div class="hint">ESE/ES 2024 R 2.1</div>`;return sec('n','TP','Taper plan','',b);}
+  if(!S.supra){b=`<div class="verdict">At or below the physiologic dose: either keep tapering slowly with clinical monitoring for adrenal insufficiency, or check a morning cortisol (see below).</div>`;}
+  else if(!chk('controlled')){b=`<div class="verdict none">Taper only when the underlying disease is controlled and the glucocorticoid is no longer needed — tick “Disease controlled” in card 02 to build a taper.</div><div class="hint">ESE/ES 2024 R 2.2</div>`;}
+  else {
+    const slow=rad('pace')==='slow';
+    const start=S.predEq;
+    b+=`<div class="row" style="margin:8px 0"><span class="muted" style="font-size:12px">Pace:</span><div class="seg" role="group" aria-label="Taper pace"><label><input type="radio" name="pace" value="fast"${slow?'':' checked'}><span>Faster end</span></label><label><input type="radio" name="pace" value="slow"${slow?' checked':''}><span>Slower end</span></label></div></div>`;
+    if(S.drug==='dex'||S.drug==='beta')b+=`<div class="verdict">First switch ${esc(NAME[S.drug])} to prednisolone ${r(start,1)} mg/day (ESE/ES 2024 R 2.5), then taper:</div>`;
+    const rows=taperRows(start,slow);
+    b+=`<div class="tblwrap"><table class="dose"><thead><tr><th>From week</th><th>Prednisolone / day</th><th>Step at this level</th></tr></thead><tbody>`;
+    b+=`<tr><td class="d">now</td><td class="d">${r(start,1)} mg</td><td>start</td></tr>`;
+    rows.forEach(x=>b+=`<tr${x[1]===5?' class="pick"':''}><td class="d">+${x[0]}</td><td class="d">${x[1]} mg</td><td>${x[2]}</td></tr>`);
+    b+=`</tbody></table></div><div class="hint">Steps from ESE/ES 2024 Table 4 (prednisone-equivalent): &gt;40 mg −5–10 mg weekly · 20–40 mg −5 mg weekly · 10–20 mg −2.5 mg every 1–4 weeks · 5–10 mg −1 mg every 1–4 weeks. Glucocorticoid withdrawal symptoms are common below 15 mg — if severe, return briefly to the last tolerated dose (R 2.3).</div>`;
+  }
+  b+=`<h4>Below 5 mg (near-physiologic)</h4><ul class="it">`;
+  b+=li('DO','Either continue 1 mg every 4 weeks while watching for adrenal insufficiency, or switch to hydrocortisone 20 mg/day and reduce by 5 mg','ESE/ES 2024 Table 4, R 2.6');
+  b+=li('CONS','Or check an 8–9 am serum cortisol after holding the glucocorticoid ≥24 h: ≥300 nmol/L (10 µg/dL) favours HPA recovery — treat the value as a continuum, higher = more likely recovered','ESE/ES 2024 R 2.7');
+  b+=li('MON','No HPA recovery after 1 year on physiologic dosing → refer to endocrinology','ESE/ES 2024 R 2.11');
+  b+=li('AVOID','Do not routinely do dynamic (ACTH) testing during a taper','ESE/ES 2024 R 2.8');
+  b+=`</ul>`;
+  return sec('n','TP','Taper plan','When stopping long-term glucocorticoid',b);
+}
+
+function secAnti(){
+  let b=`<div class="tblwrap"><table class="dose"><thead><tr><th>Label</th><th>Dose (prednisone / prednisolone)</th><th>Source</th></tr></thead><tbody>`;
+  [['Physiologic','4–6 mg/day (hydrocortisone 15–25 mg)','ESE/ES 2024'],
+   ['Low','≤7.5 mg/day (EULAR) · ≤10 mg/day (ACR/VF)','EULAR 2013 · ACR/VF 2021'],
+   ['Medium to high','>7.5 to ≤100 mg/day','EULAR 2013'],
+   ['Moderate','0.5 mg/kg/day, generally 10–40 mg/day','ACR/VF 2021'],
+   ['High oral','1 mg/kg/day, generally up to 80 mg/day','ACR/VF 2021'],
+   ['Pulse IV','Methylprednisolone 500–1000 mg/day for 3–5 days','ACR/VF 2021']].forEach(x=>b+=`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td></tr>`);
+  b+=`</tbody></table></div><h4>Disease starting doses (from the rheum guides)</h4><ul class="it">`;
+  b+=li('','Polymyalgia rheumatica: 15–25 mg/day','EULAR 2025 PMR / large-vessel vasculitis');
+  b+=li('','Giant cell arteritis / Takayasu: 40–60 mg/day; IV pulse if threatened vision loss','EULAR 2025; ACR/VF 2021');
+  b+=li('','ANCA vasculitis (severe): pulse then reduced-dose weight-banded taper (PEXIVAS)','ACR/VF 2021; EULAR 2022');
+  b+=`</ul><div class="hint">The EULAR 2002 nomenclature also splits medium/high/very-high/pulse bands; its full text could not be checked, so those cut-offs are not shown.</div>`;
+  return sec('p','AI','Anti-inflammatory dose reference','Dose labels used in guidelines',b);
+}
+
+function secMon(S){
+  let b='<ul class="it">';
+  b+=li('DO','Explain to the patient: Cushingoid effects, risk of adrenal insufficiency, sick-day / stress dosing (especially once near physiologic dose), the emergency injection, and withdrawal symptoms when tapering','ESE/ES 2024 Table 2');
+  if(has(S.predEq)&&S.predEq>=5&&(!has(S.weeks)||S.weeks>=1))b+=li('MON','Bone: BMD at baseline and after 1 year if prednisone ≥5 mg/day is expected for >3 months; annual height and fracture questions','Liu 2013');
+  b+=li('MON','Glucose: check after starting (on morning prednisolone, an afternoon glucose); lipids at baseline, 1 month, then every 6–12 months','Liu 2013');
+  b+=li('','Adrenal crisis triggers: infection, fever, trauma, surgery, labour, dental work, severe stress, abrupt stop, taper below physiologic, switching inhaled products, CYP3A4 inducers','ESE/ES 2024 Table 9');
+  b+='</ul>';
+  return sec('c','MON','Monitoring &amp; education','',b);
+}
+
+function alerts(S){
+  if(S.stress==='crisis')return `<div class="alert"><b class="h">Adrenal crisis — treat now</b>Hydrocortisone 100 mg IV/IM immediately + rapid 0.9% saline, then 200 mg / 24 h. Do not delay for tests.</div>`;
+  return '';
+}
+
+function render(){
+  const S=calc();
+  $('quick').innerHTML=(QUICK[S.drug]||[]).map(v=>`<button type="button" class="btn sm" data-q="${v}">${v} mg</button>`).join('');
+  let t='';
+  t+=tile('Prednisolone eq.',has(S.predEq)?`${r(S.predEq,1)}<small> mg</small>`:'—',has(S.predEq)?`${r(S.dose)} mg ${NAME[S.drug].toLowerCase()}`:'enter a dose',S.level==='medhigh'||S.level==='above'?'bad':S.level==='low'?'warn':S.level?'good':'');
+  t+=tile('Hydrocortisone eq.',has(S.hcEq)?`${r(S.hcEq,0)}<small> mg</small>`:'—','');
+  t+=tile('Dexamethasone eq.',has(S.dexEq)?`${r(S.dexEq,2)}<small> mg</small>`:'—',S.tbl==='liu'?'Liu / NICE':'ESE/ES 2024');
+  t+=tile('Methylpred. eq.',has(S.predEq)?`${r(S.predEq/5*4,1)}<small> mg</small>`:'—','');
+  t+=tile('Dose level',{sub:'Sub-physiologic',phys:'Physiologic',low:'Low',medhigh:'Medium–high',above:'>100 mg'}[S.level]||'—',has(S.predEq)?'vs physiologic 4–6 mg':'',S.level==='medhigh'||S.level==='above'?'bad':'');
+  t+=tile('HPA risk',S.risk||'—',has(S.weeks)?`${S.weeks} wk`:'enter duration',S.risk==='high'||S.risk==='established AI'?'bad':S.risk==='moderate'?'warn':S.risk==='low'?'good':'');
+  $('tiles').innerHTML=t;
+  $('mSum').textContent=has(S.predEq)?`Pred ${r(S.predEq,1)} mg`:'—';
+  $('mJ').textContent=has(S.dose)?`${r(S.dose)} mg ${NAME[S.drug]}`:'drug & dose';
+  $('plan').innerHTML=alerts(S)+secLevel(S)+secConv(S)+secReplace(S)+secStress(S)+secTaper(S)+secAnti()+secMon(S);
+}
+
+/* ---------- wiring ---------- */
+$('f').addEventListener('input',render);$('f').addEventListener('change',render);
+$('plan').addEventListener('change',e=>{if(e.target.name==='pace')render();});
+$('quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('dose').value=b.dataset.q;render();});
+const mobile=()=>window.matchMedia('(max-width:980px)').matches;
+function setView(v,noScroll){document.body.dataset.view=v;document.querySelectorAll('.mtabs [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(!noScroll&&mobile())window.scrollTo(0,0);}
+document.querySelectorAll('.mtabs [data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+setView('inputs',true);
+let toastTimer;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),1600);}
+document.querySelectorAll('[data-new]').forEach(b=>b.addEventListener('click',()=>{$('f').reset();render();setView('inputs');window.scrollTo(0,0);toast('Ready for a new case');}));
+function planText(){
+  const L=['STEROID PLAN (ESE/ES 2024 · Endocrine Society 2016 · EULAR)'];
+  L.push('Summary: '+[...document.querySelectorAll('#tiles .tile')].map(t=>t.querySelector('.k').textContent+' '+t.querySelector('.v').textContent.replace(/\s+/g,' ').trim()).join(' · '));
+  document.querySelectorAll('#plan > .alert, #plan > .sec').forEach(el=>{
+    if(el.classList.contains('alert')){L.push('','!! '+el.innerText.replace(/\s*\n+\s*/g,' — '));return;}
+    L.push('','== '+el.querySelector('h3').textContent.toUpperCase()+' ==');
+    el.querySelectorAll('.bd > *').forEach(ch=>{
+      if(ch.tagName==='H4')L.push('','-- '+ch.textContent);
+      else if(ch.classList.contains('verdict'))L.push('> '+ch.innerText.replace(/\s+/g,' ').trim());
+      else if(ch.tagName==='UL')ch.querySelectorAll('li').forEach(x=>{const c=x.querySelector('.cls').textContent;L.push('  - '+(c!=='•'?'['+c+'] ':'')+x.querySelector('.tx').innerText.replace(/\s*\n+\s*/g,' — '));});
+      else if(ch.classList.contains('tblwrap'))ch.querySelectorAll('tbody tr').forEach(tr=>L.push('  - '+[...tr.cells].map(td=>td.innerText.replace(/\s*\n+\s*/g,' ').trim()).join(' | ')));
+      else if(ch.innerText.trim())L.push(ch.innerText.trim());
+    });
+  });
+  return L.join('\n');
+}
+$('copyBtn').addEventListener('click',()=>{const txt=planText();const done=()=>toast('Plan copied');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>fb(txt));else fb(txt);function fb(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){toast('Copy failed');}a.remove();}});
+
+/* theme */
+const root=document.documentElement;
+function setTheme(v){
+  if(v==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',v);
+  document.querySelectorAll('[data-theme-set]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-theme-set')===v));
+  try{localStorage.setItem('stercare-theme',v);}catch(e){}
+}
+document.querySelectorAll('[data-theme-set]').forEach(b=>b.addEventListener('click',()=>setTheme(b.getAttribute('data-theme-set'))));
+try{const v=localStorage.getItem('stercare-theme');if(v)setTheme(v);}catch(e){}
+render();
+})();
+</script>
+
+<div class="zcl-modal" id="zclModal" hidden role="dialog" aria-modal="true" aria-labelledby="zclTitle"><div class="zcl-sheet"><header><h2 id="zclTitle">What's new<small>Version history</small></h2><button type="button" class="zcl-x" data-zcl-close aria-label="Close">×</button></header><div class="zcl-bd" id="zclBody"></div></div></div>
+<script>
+/* ---------- changelog (newest first; bump on every update) ---------- */
+(function(){
+const changelogData=[
+ {"version":"v1.0.0","date":"December 14, 2026","features":["First release: convert any systemic glucocorticoid (hydrocortisone, cortisone, prednis(ol)one, methylprednisolone, triamcinolone, deflazacort, dexamethasone, betamethasone) using the ESE/Endocrine Society 2024 or Liu 2013 / NICE table; physiologic vs anti-inflammatory dose level; HPA-axis risk factors; sick-day, peri-operative and labour stress dosing; adrenal crisis; taper plan from ESE/ES 2024 Table 4; physiologic replacement for adrenal insufficiency; anti-inflammatory dose labels."],"bugs":[]}
+];
+const APP_VERSION=changelogData[0].version;
+const modal=document.getElementById('zclModal'),body=document.getElementById('zclBody');
+const btn=document.createElement('button');btn.type='button';btn.className='zcl-ver';btn.title="What's new";btn.textContent=APP_VERSION;
+function place(){if(btn.isConnected)return;const a=document.querySelector("h1");if(a)a.appendChild(btn);}
+place();setInterval(place,1500);
+let back=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function open(){back=document.activeElement;
+  body.innerHTML=changelogData.map(l=>'<div class="zcl-item"><h3>'+esc(l.version)+'<span>'+esc(l.date)+'</span></h3>'+(l.features.length?'<h5>New</h5><ul>'+l.features.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+(l.bugs.length?'<h5>Fixed</h5><ul>'+l.bugs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+'</div>').join('');
+  modal.hidden=false;document.documentElement.style.overflow='hidden';try{modal.querySelector('[data-zcl-close]').focus();}catch(e){}}
+function close(){modal.hidden=true;document.documentElement.style.overflow='';try{back&&back.focus();}catch(e){}}
+btn.addEventListener('click',open);
+modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-zcl-close]'))close();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close();});
+})();
+</script>
+
+<script>
+/* ---------- sun/moon theme button (drives the app's own light/dark controls, kept hidden) ---------- */
+(function(){
+var C={"hide":".seg-theme","light":"[data-theme-set=\"light\"]","dark":"[data-theme-set=\"dark\"]"},root=document.documentElement;
+var old=document.querySelector(C.hide);if(old&&C.parent)old=old.parentElement;if(!old)return;
+var SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+var MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+var btn=document.createElement('button');btn.type='button';btn.className='zth';
+old.classList.add('zth-hidden');old.insertAdjacentElement('afterend',btn);
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+function cur(){var a=root.getAttribute('data-theme');if(a==='light'||a==='dark')return a;return mq&&mq.matches?'dark':'light';}
+function thai(){return (root.getAttribute('lang')||'').slice(0,2)==='th';}
+function paint(){var d=cur()==='dark';btn.innerHTML=d?SUN:MOON;
+  var l=d?(thai()?'เปลี่ยนเป็นโหมดสว่าง':'Switch to light mode'):(thai()?'เปลี่ยนเป็นโหมดมืด':'Switch to dark mode');
+  btn.setAttribute('aria-label',l);btn.title=l;}
+btn.addEventListener('click',function(){var t=document.querySelector(cur()==='dark'?C.light:C.dark);if(t)t.click();paint();});
+new MutationObserver(paint).observe(root,{attributes:true,attributeFilter:['data-theme','lang']});
+if(mq){if(mq.addEventListener)mq.addEventListener('change',paint);else if(mq.addListener)mq.addListener(paint);}
+paint();
+})();
+</script>
+<script id="zfold">
+/* ---------- collapsible blocks ---------- */
+(function(){
+  var SEL='.card,.sec,.simple>div.sm-card,section.panel,div.panel,section.section';
+  var KEY='zfold2:'+(document.title||'app'),st={};
+  try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  function headOf(b){
+    var h=b.querySelector(':scope>h2,:scope>header,:scope>.sm-h,:scope>.panel-head,:scope>.section-head,:scope>h3');
+    if(h)return h;
+    var x=b.querySelector('h2,h3');if(!x)return null;
+    var k=x;while(k.parentElement&&k.parentElement!==b)k=k.parentElement;
+    if(k.parentElement!==b)return null;
+    return (k===x||k.children.length<=2)?k:null;   /* heading buried in a content wrapper: leave the block alone */
+  }
+  function name(b,h){var t=h.querySelector('h1,h2,h3,h4')||h;return (t.textContent||'').replace(/\s+/g,' ').trim().replace(/^[0-9]+[a-z]?\s+/i,'').slice(0,48);}
+  function setState(b,closed){
+    if(closed)b.setAttribute('data-zf','closed');else b.removeAttribute('data-zf');
+    var h=b.querySelector('.zf-head');if(h)h.setAttribute('aria-expanded',String(!closed));
+  }
+  /* everything starts folded except the main block(s) */
+  function defOpen(b){
+    if(/^(history|consult note|current meds|setting & situation|picbox|dose calculator|new weekly schedule|active joints|skin — modified|muscle strength — mmt|joints — flare|steroid converter|dose level assessment|dose conversion)/i.test(b.dataset.zfn))return true;
+    return document.querySelector('[data-zfn]')===b;
+  }
+  function prep(){
+    document.querySelectorAll(SEL).forEach(function(b){
+      if(b.tagName==='DETAILS'||b.closest('details,[role=dialog],dialog,.modal,.zcl-back,.zcl-modal,.sheet,.sheet-doc'))return;
+      var h=headOf(b);if(!h)return;
+      if(!h.classList.contains('zf-head')){
+        h.classList.add('zf-head','zf-keep');h.setAttribute('role','button');h.setAttribute('tabindex','0');
+        var p=h.previousElementSibling;while(p){p.classList.add('zf-keep');p=p.previousElementSibling;}
+        b.dataset.zfn=name(b,h);
+        var s0=st[b.dataset.zfn];setState(b,s0?s0==='c':!defOpen(b));
+      }
+    });
+    paintAll();
+  }
+  function toggle(b,force){
+    var closed=force!=null?force:b.getAttribute('data-zf')!=='closed';
+    setState(b,closed);
+    st[b.dataset.zfn]=closed?'c':'o';
+    save();paintAll();
+    if(!closed)setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},30);
+  }
+  function blocks(){return [].filter.call(document.querySelectorAll(SEL),function(b){return b.dataset.zfn!=null&&b.offsetParent!==null;});}
+  var allBtn=null;
+  function anyOpen(){return blocks().some(function(b){return b.getAttribute('data-zf')!=='closed';});}
+  function paintAll(){if(allBtn)allBtn.textContent=anyOpen()?'Collapse all':'Expand all';}
+  function addAll(){
+    var host=document.querySelector('.top,header.mast,header.masthead,.masthead');if(!host||allBtn)return;
+    allBtn=document.createElement('button');allBtn.type='button';allBtn.className='zf-all btn';
+    allBtn.addEventListener('click',function(){var c=anyOpen();blocks().forEach(function(b){toggle(b,c);});});
+    var anchor=host.querySelector('.zth,[data-new]');
+    if(anchor&&anchor.parentElement)anchor.parentElement.insertBefore(allBtn,anchor);else host.appendChild(allBtn);
+    paintAll();
+  }
+  function act(e){
+    var h=e.target.closest&&e.target.closest('.zf-head');if(!h)return;
+    if(e.target.closest('button,a,input,select,textarea,label,summary')&&e.target.closest('button,a,input,select,textarea,label,summary')!==h)return;
+    var b=h.closest('[data-zfn]');if(!b)return;
+    if(e.type==='keydown'){if(e.key!=='Enter'&&e.key!==' ')return;if(e.target!==h)return;e.preventDefault();}
+    toggle(b);
+  }
+  document.addEventListener('click',act);document.addEventListener('keydown',act);
+  /* Copy / Print read the page text, so unfold everything for a moment */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button');if(!b||b.classList.contains('zf-all'))return;
+    if(!/copy|print|คัดลอก|พิมพ์/i.test((b.textContent||'')+' '+(b.id||'')))return;
+    var c=[].slice.call(document.querySelectorAll('[data-zf="closed"]'));if(!c.length)return;
+    c.forEach(function(x){x.removeAttribute('data-zf');});
+    setTimeout(function(){c.forEach(function(x){if(x.isConnected)x.setAttribute('data-zf','closed');});},1200);
+  },true);
+  window.addEventListener('beforeprint',function(){});
+  var q=0;function later(){if(q)return;q=1;setTimeout(function(){q=0;prep();},0);}
+  function start(){prep();addAll();new MutationObserver(later).observe(document.body,{childList:true,subtree:true});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+</body>
+</html>
