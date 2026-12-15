@@ -365,18 +365,6 @@ details.lib .sec>header{display:none}
 .zf-all:hover{opacity:1}
 @media print{.zf-all{display:none!important}.zf-head::after{display:none}}
 </style>
-<style id="vas-style">
-.omap{position:relative;border:1px solid var(--rule);border-radius:9px;background:var(--surface-2);padding:6px 4px 2px}
-.omap svg{display:block;width:100%;height:auto;max-height:560px;margin:0 auto;touch-action:manipulation;user-select:none}
-.og{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.4;cursor:pointer}
-.og.sev{stroke:var(--bad);stroke-width:2}
-.og.on{fill:var(--warn)}
-.og.sev.on{fill:var(--bad)}
-.og:hover,.og:focus-visible{outline:none;stroke:var(--acc);stroke-width:2.6}
-.minimap .og{pointer-events:none}
-.jleg i.o1{background:var(--warn);border-color:var(--ink-3)}
-.jleg i.o2{border:2px solid var(--bad)}
-</style>
 <style id="bedside-skin">
 /* Bedside UI skin for the rheum guides — Bronchodilator Guide tokens (shared/bedside-ui/BEDSIDE-UI.md):
    Tailwind slate neutrals, indigo-600 "on" state, soft-tint controls, Fluent two-layer shadow,
@@ -445,13 +433,28 @@ input[type=number],input[type=date],input[type=text],select,textarea{border-radi
 :root[data-theme="dark"] :focus-visible{outline-color:#a5b4fc}
 button{transition-duration:.1s}
 button:active:not(:disabled){filter:brightness(.93)}
+/* Header subtitle: guideline pills (soft tint, Bronchodilator chip style) */
+.sub.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sub.gl span{display:inline-flex;align-items:center;border:1px solid var(--acc-line);background:var(--acc-wash);color:var(--acc);border-radius:999px;padding:2px 9px;font:600 11.5px/1.5 var(--sans);white-space:nowrap}
 </style><!--/bedside-skin-->
+<style id="vas-style">
+.omap{position:relative;border:1px solid var(--rule);border-radius:9px;background:var(--surface-2);padding:6px 4px 2px}
+.omap svg{display:block;width:100%;height:auto;max-height:560px;margin:0 auto;touch-action:manipulation;user-select:none}
+.og{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.4;cursor:pointer}
+.og.sev{stroke:var(--bad);stroke-width:2}
+.og.on{fill:var(--warn)}
+.og.sev.on{fill:var(--bad)}
+.og:hover,.og:focus-visible{outline:none;stroke:var(--acc);stroke-width:2.6}
+.minimap .og{pointer-events:none}
+.jleg i.o1{background:var(--warn);border-color:var(--ink-3)}
+.jleg i.o2{border:2px solid var(--bad)}
+</style>
 </head>
 <body>
 <div class="top">
   <div>
     <h1>Vasculitis Care Planner</h1>
-    <div class="sub">ANCA vasculitis (GPA · MPA · EGPA), GCA / PMR and Takayasu — tap involved organs → severity, 2022 ACR/EULAR classification, Five-Factor Score, induction / maintenance with doses, PEXIVAS steroid taper · ACR/VF 2021 · EULAR 2022 · EULAR 2025</div>
+    <div class="sub gl" aria-label="Guidelines used"><span>ACR/VF 2021 AAV · GCA · TAK · PAN</span><span>EULAR 2022 AAV</span><span>EULAR 2025 PMR / LVV</span><span>KDIGO 2021 IgAV</span><span>SHARE 2019 IgAV (children)</span><span>ACR/EULAR 2022 criteria</span></div>
   </div>
   <div class="sp"></div>
   <button type="button" class="btn new" data-new>+ New case</button>
@@ -473,6 +476,8 @@ button:active:not(:disabled){filter:brightness(.93)}
         <label><input type="radio" name="dx" value="gca"><span>GCA</span></label>
         <label><input type="radio" name="dx" value="pmr"><span>PMR</span></label>
         <label><input type="radio" name="dx" value="tak"><span>Takayasu</span></label>
+        <label><input type="radio" name="dx" value="pan"><span>PAN</span></label>
+        <label><input type="radio" name="dx" value="igav"><span>IgA vasculitis (HSP)</span></label>
       </div>
       <div class="lbl">Phase</div>
       <div class="seg" role="group" aria-label="Phase">
@@ -547,6 +552,20 @@ button:active:not(:disabled){filter:brightness(.93)}
         <label class="ck"><input type="checkbox" id="petAorta"><span>FDG-PET activity throughout aorta</span></label>
         <label class="ck"><input type="checkbox" id="carotid"><span>Critical vertebral / carotid involvement</span></label>
       </div>
+      <div class="lbl">IgA vasculitis (KDIGO 2021 · SHARE 2019 for children)</div>
+      <div class="cks">
+        <label class="ck"><input type="checkbox" id="iRash"><span>Typical vasculitic rash</span></label>
+        <label class="ck"><input type="checkbox" id="iProt05"><span>Proteinuria &gt;0.5 g/day</span></label>
+        <label class="ck"><input type="checkbox" id="iProt1"><span>Proteinuria &gt;1 g/day</span></label>
+        <label class="ck"><input type="checkbox" id="iRas3"><span>Still &gt;1 g/day after ≥3 months max ACEi/ARB at BP target</span></label>
+        <label class="ck danger"><input type="checkbox" id="iRpgn"><span>Rapidly progressive GN</span></label>
+        <label class="ck"><input type="checkbox" id="iLowGfr"><span>Impaired kidney function / eGFR &lt;50</span></label>
+        <label class="ck"><input type="checkbox" id="iNephrotic"><span>Nephrotic-range proteinuria</span></label>
+        <label class="ck"><input type="checkbox" id="iGfr80"><span>Child: eGFR &lt;80</span></label>
+        <label class="ck danger"><input type="checkbox" id="iSevProt"><span>Child: UP:UC &gt;250 mg/mmol ≥4 weeks</span></label>
+        <label class="ck"><input type="checkbox" id="iAbd"><span>Severe abdominal pain / rectal bleeding</span></label>
+        <label class="ck danger"><input type="checkbox" id="iOrg"><span>Orchitis, cerebral vasculitis, pulmonary haemorrhage or other severe organ disease</span></label>
+      </div>
       <div class="lbl">Takayasu features (2022 ACR/EULAR)</div>
       <div class="cks">
         <label class="ck"><input type="checkbox" id="tImg"><span>Vasculitis on imaging of aorta / branches (required)</span></label>
@@ -600,7 +619,7 @@ button:active:not(:disabled){filter:brightness(.93)}
   </div>
   <div id="plan"></div>
   <div class="foot">
-    Sources: 2021 ACR/Vasculitis Foundation guidelines for ANCA-associated vasculitis (Chung SA et al., <i>Arthritis Rheumatol</i> 2021;73:1366–83) and for GCA / Takayasu (Maz M et al., 2021;73:1349–65), including their dose tables; EULAR 2022 AAV recommendations (Hellmich B et al., <i>Ann Rheum Dis</i> 2024;83:30–47, abstract); PEXIVAS (Walsh M et al., <i>N Engl J Med</i> 2020) and its protocol (<i>Trials</i> 2013;14:73, Table 1 steroid regimens); 2022 ACR/EULAR classification criteria for GPA, MPA, EGPA and GCA; 2009 Five-Factor Score (Guillevin L et al., 2011); GiACTA (Stone JH et al., <i>N Engl J Med</i> 2017); 2025 EULAR PMR / large-vessel vasculitis recommendations (abstract); ACR/VF 2021 Takayasu recommendations 1–20; 2022 ACR/EULAR Takayasu criteria (Grayson PC, <i>Ann Rheum Dis</i> 2022, Figure 1). No Thai guideline for these diseases was found.
+    Sources: European consensus-based recommendations for diagnosis and treatment of IgA vasculitis — the SHARE initiative (Ozen S et al., <i>Rheumatology</i> 2019;58:1607–16, doi:10.1093/rheumatology/kez041), Tables 1–3. 2021 ACR/Vasculitis Foundation guidelines for ANCA-associated vasculitis (Chung SA et al., <i>Arthritis Rheumatol</i> 2021;73:1366–83) and for GCA / Takayasu (Maz M et al., 2021;73:1349–65), including their dose tables; EULAR 2022 AAV recommendations (Hellmich B et al., <i>Ann Rheum Dis</i> 2024;83:30–47, abstract); PEXIVAS (Walsh M et al., <i>N Engl J Med</i> 2020) and its protocol (<i>Trials</i> 2013;14:73, Table 1 steroid regimens); 2022 ACR/EULAR classification criteria for GPA, MPA, EGPA and GCA; 2009 Five-Factor Score (Guillevin L et al., 2011); GiACTA (Stone JH et al., <i>N Engl J Med</i> 2017); 2025 EULAR PMR / large-vessel vasculitis recommendations (abstract); ACR/VF 2021 Takayasu recommendations 1–20; ACR/VF 2021 polyarteritis nodosa guideline (Chung SA, <i>Arthritis Care Res</i> 2021;73:1061–70), recommendations 1–16 and Table 1; KDIGO 2021 glomerular diseases guideline, IgA vasculitis section 2.5–2.8 (Kidney Int 2021;100(4S):S1–S276); 2022 ACR/EULAR Takayasu criteria (Grayson PC, <i>Ann Rheum Dis</i> 2022, Figure 1). No Thai guideline for these diseases was found.
     <br>Teaching and decision-support aid. Check the patient, local formulary and specialist advice before prescribing.
   </div>
 </main>
@@ -688,7 +707,7 @@ function calc(){
 function secAssess(S){
   const aav=S.dx==='gpa'||S.dx==='mpa'||S.dx==='egpa';
   let b=`<div class="minimap" id="miniMap"></div>`;
-  if(aav)b+=`<div class="verdict ${S.severe?'bad':''}">${S.severe?'<b>Severe</b> (life / organ-threatening): '+S.sevSites.map(s=>s.lab).join(', '):S.on.length?'<b>Non-severe</b> — no life- or organ-threatening site marked':'Mark involved organs on the map'}</div><ul class="it">`;
+  if(aav||S.dx==='pan'||S.dx==='igav')b+=`<div class="verdict ${S.severe?'bad':''}">${S.severe?'<b>Severe</b> (life / organ-threatening): '+S.sevSites.map(s=>s.lab).join(', '):S.on.length?'<b>Non-severe</b> — no life- or organ-threatening site marked':'Mark involved organs on the map'}</div><ul class="it">`;
   else if(S.dx==='tak')b+=`<div class="verdict ${chk('tSevere')?'bad':''}">Takayasu arteritis${chk('tSevere')?' — <b>severe active</b>':''}</div><ul class="it">`;
   else b+=`<div class="verdict ${chk('vision')?'bad':''}">${S.dx==='gca'?(chk('vision')?'<b>GCA with threatened / lost vision</b> — emergency':'Giant cell arteritis'):'Polymyalgia rheumatica'+(chk('jaw')||chk('headache')||chk('vision')||chk('scalp')?' — <b>cranial symptoms: assess for GCA</b>':'')}</div><ul class="it">`;
   if(aav){
@@ -701,6 +720,8 @@ function secAssess(S){
 }
 
 function secClass(S){
+  if(S.dx==='igav')return sec('k','CL','Classification','IgA vasculitis',`<div class="hint">N/A for adults — there are no internationally agreed diagnostic criteria for adult IgA vasculitis; diagnosis is often made with the paediatric criteria (KDIGO 2021 practice point 2.5.1).</div>`);
+  if(S.dx==='pan')return sec('k','CL','Classification','PAN',`<div class="hint">N/A — the 2022 ACR/EULAR project did not publish PAN classification criteria; diagnosis rests on vascular imaging (aneurysms / stenoses of medium arteries) and deep tissue biopsy (ACR/VF 2021 R1–4).</div>`);
   const rows=[];
   if(S.dx==='tak')rows.push(['TAK',S.tak,5]);
   else if(S.dx!=='gca'&&S.dx!=='pmr'){rows.push(['GPA',S.gpa,5],['MPA',S.mpa,5],['EGPA',S.egpa,6]);}
@@ -754,6 +775,59 @@ function secAav(S){
   return sec('n','Tx','Induction &amp; maintenance','ACR/VF 2021 · EULAR 2022',b);
 }
 
+function secIgav(S){
+  if(S.dx!=='igav')return '';const child=has(S.age)&&S.age<18;let b='<ul class="it">';
+  if(child){
+    b+=li('MON','Child (<18): monitor urine for ≥6 months, ideally 12 months — most nephritis appears within 3 months','KDIGO 2021 PP 2.8.1.1');
+    b+=li('AVOID','No glucocorticoid to prevent nephritis when kidney involvement is mild or absent','KDIGO 2021 PP 2.8.1.1');
+    if(chk('iProt05')||chk('iProt1'))b+=li('DO','Proteinuria persisting >3 months: ACEi or ARB; involve a paediatric nephrologist','KDIGO 2021 PP 2.8.1.1');
+    if(chk('iNephrotic')||chk('iLowGfr')||chk('iProt1'))b+=li('DO','Kidney biopsy: nephrotic-range proteinuria, impaired GFR or persistent proteinuria >1 g/day','KDIGO 2021 PP 2.8.1.1');
+    b+=li('CONS','Mild or moderate IgAV nephritis: oral prednisolone or pulsed IV methylprednisolone; nephrotic syndrome or rapidly falling function: treat as rapidly progressive IgA nephropathy','KDIGO 2021 PP 2.8.1.1');
+    b+=li('','Classify with the EULAR/PRINTO/PReS Ankara 2008 criteria; skin biopsy (with IgA immunofluorescence) only for an atypical rash — negative IgA staining does not exclude IgAV','SHARE 2019 diagnosis R1–3');
+    b+=li('MON','Kidney work-up: eGFR and urinalysis (haematuria, early-morning UP:UC or UA:UC); UP:UC 100 mg/mmol ≈ 1 g/day','SHARE 2019 diagnosis R4, Table 2');
+    if(chk('iProt1')||chk('iGfr80')||chk('iLowGfr'))b+=li('DO','Moderate proteinuria (UP:UC 100–250 mg/mmol) or eGFR <80: consult a paediatric nephrologist','SHARE 2019 diagnosis R5');
+    if(chk('iSevProt')||chk('iGfr80')||chk('iLowGfr'))b+=li('DO','Kidney biopsy: UP:UC >250 mg/mmol for ≥4 weeks (relative indication sooner), persistent moderate proteinuria or eGFR <80','SHARE 2019 diagnosis R6');
+    b+=li('','Analgesia for joint and abdominal pain; NSAIDs are not contraindicated when kidney function is normal (keep fluids up)','SHARE 2019 treatment R1–3');
+    b+=li('AVOID','No prophylactic glucocorticoid to prevent nephritis','SHARE 2019 treatment R8 (1B/A)');
+    if(chk('iAbd'))b+=li('DO','Severe abdominal pain: ultrasound by a paediatric-experienced sonographer to exclude intussusception; then glucocorticoid could be considered','SHARE 2019 diagnosis R7, treatment R5');
+    if(chk('iOrg'))b+=li('NOW','Glucocorticoid indicated: prednisolone 1–2 mg/kg/day orally; for severe cases pulse IV methylprednisolone 10–30 mg/kg (max 1 g/day) for 3 days','SHARE 2019 treatment R4, R6–7');
+    if(chk('iProt05')||chk('iProt1')||chk('iSevProt')||chk('iGfr80')||chk('iLowGfr')){
+      b+=li('DO','Nephritis: involve a paediatric nephrologist; ACE inhibitor for persistent proteinuria (UP:UC >250 for 4 weeks, >100 for 3 months or >50 for 6 months)','SHARE 2019 treatment R9, R11; Table 2');
+      b+=li('','Mild (normal GFR, mild or moderate proteinuria): oral prednisolone first line; after biopsy, azathioprine, mycophenolate and/or pulse methylprednisolone second line','SHARE 2019 treatment R12–13');
+      b+=li('','Moderate (<50% crescents with impaired GFR or severe persistent proteinuria): oral prednisolone and/or pulse methylprednisolone; azathioprine, mycophenolate or IV cyclophosphamide first or second line; ciclosporin or oral cyclophosphamide not routine','SHARE 2019 treatment R14–16');
+      b+=li('','Severe (>50% crescents with impaired GFR or severe persistent proteinuria): IV cyclophosphamide with pulse methylprednisolone and/or oral prednisolone; maintenance azathioprine or mycophenolate with steroid','SHARE 2019 treatment R17–18');
+    }
+  } else {
+    if(chk('iRash')&&(chk('iRpgn')||chk('iProt1')||chk('iLowGfr')))b+=li('DO','Kidney biopsy: vasculitic rash with persistent / significant nephritis, RPGN, proteinuria >1 g/day or impaired kidney function','KDIGO 2021 PP 2.5.1');
+    b+=li('DO','Look for secondary causes, and screen for cancer with age- and sex-appropriate tests','KDIGO 2021 PP 2.5.1');
+    b+=li('AVOID','Glucocorticoid to prevent nephritis when only extrarenal disease','KDIGO 2021 R 2.7.1.1 (1B)');
+    if(!chk('iRpgn')&&(chk('iProt05')||OS.kidR||OS.kidL)){b+=li('DO','Nephritis without RPGN: cardiovascular risk and lifestyle care, blood pressure to target (KDIGO suggests SBP <120 mmHg)','KDIGO 2021 PP 2.7.1.1');
+      if(chk('iProt05'))b+=li('DO','Proteinuria >0.5 g/day: maximally tolerated ACEi or ARB','KDIGO 2021 PP 2.7.1.1');}
+    if(chk('iRas3'))b+=li('CONS','High risk despite ≥3 months maximal supportive care: discuss immunosuppression risks and benefits (more adverse effects if eGFR <50); crescents alone are not an indication; glucocorticoid as for IgA nephropathy (regimen: N/A here)','KDIGO 2021 PP 2.7.2.1');
+    if(chk('iRpgn'))b+=li('NOW','IgAV with RPGN: weigh immunosuppression individually; if agreed, treat as for ANCA-associated vasculitis (see the induction section for GPA / MPA)','KDIGO 2021 PP 2.8.1');
+    if(OS.gut||OS.dah)b+=li('NOW','Gut vasculitis or pulmonary haemorrhage can be life-threatening and need immunosuppression regardless of the kidney — KDIGO makes no specific recommendation','KDIGO 2021 IgAV introduction');
+    b+=li('MON','Poor kidney outcome predictors: uncontrolled hypertension and proteinuria at presentation and during follow-up','KDIGO 2021 PP 2.6.1');
+  }
+  b+='</ul>';return sec('n','Tx','Treatment',child?'KDIGO 2021 · SHARE 2019 IgA vasculitis':'KDIGO 2021 IgA vasculitis',b);
+}
+function secPan(S){
+  if(S.dx!=='pan')return '';let b='<ul class="it">';
+  b+=li('MON','Test for hepatitis B: HBV-associated PAN is outside this guideline (management: N/A here — antiviral-based, discuss with hepatology)','ACR/VF 2021 PAN scope: non-HBV PAN');
+  b+=li('DO','Diagnosis: abdominal vascular imaging (aneurysms / stenoses); deep skin biopsy rather than punch; combined nerve + muscle biopsy if neuropathy','ACR/VF 2021 PAN R1, R3–4');
+  if(S.ph==='new'||S.ph==='rel'){
+    if(S.severe){b+=li('NOW','Severe PAN (life / organ-threatening: kidney, mononeuritis multiplex, muscle, mesenteric, coronary, limb / digit ischaemia): pulse IV methylprednisolone 500–1000 mg/day × 3–5 days, then high-dose prednisone 1 mg/kg/day (generally ≤80 mg)','ACR/VF 2021 PAN R6; Table 1 doses');
+      b+=li('DO','Add cyclophosphamide (rather than rituximab, rather than glucocorticoid alone)','ACR/VF 2021 PAN R7–8');
+      b+=li('AVOID','Plasma exchange not added to cyclophosphamide + glucocorticoid','ACR/VF 2021 PAN R11');}
+    else b+=li('DO','Non-severe PAN: glucocorticoid plus a non-glucocorticoid immunosuppressant (azathioprine, methotrexate or mycophenolate) rather than glucocorticoid alone','ACR/VF 2021 PAN R10; Table 1');
+  }
+  if(S.ph==='ref')b+=li('DO','Severe, refractory on a non-cyclophosphamide agent: switch to cyclophosphamide rather than only raising glucocorticoid','ACR/VF 2021 PAN R13');
+  if(S.ph==='rem'){b+=li('DO','In remission after cyclophosphamide: switch to another immunosuppressant (azathioprine, methotrexate, mycophenolate)','ACR/VF 2021 PAN R14');
+    b+=li('CONS','Stop the immunosuppressant after 18 months in remission rather than continuing indefinitely; glucocorticoid duration individualised','ACR/VF 2021 PAN R12, statement A');}
+  if(OS.nerve)b+=li('DO','Nerve / muscle involvement: physical therapy; follow motor neuropathy with serial neurological examination rather than repeated EMG / NCS','ACR/VF 2021 PAN R5, R15');
+  b+=li('MON','After severe abdominal PAN, repeat abdominal vascular imaging even when asymptomatic','ACR/VF 2021 PAN R2');
+  b+=li('','PAN-like disease in the young, with stroke or family history: consider DADA2 — TNF inhibitor rather than glucocorticoid alone','ACR/VF 2021 PAN R16 (strong)');
+  b+='</ul>';return sec('n','Tx','Treatment','ACR/VF 2021 PAN',b);
+}
 function secTak(S){
   if(S.dx!=='tak')return '';let b='<ul class="it">';
   if(S.ph==='new'||S.ph==='rel'){
@@ -813,13 +887,15 @@ function render(){
   if(aav){t+=tile('Severity',S.severe?'Severe':S.on.length?'Non-severe':'—',S.sevSites.length?S.sevSites.length+' threatening site'+(S.sevSites.length>1?'s':''):'',S.severe?'bad':'');
     t+=tile('FFS 2009',S.ffs,S.ffs>=2?'5-y mortality ~40%':S.ffs===1?'~21%':'~9%',S.ffs>=2?'bad':S.ffs===1?'warn':'good');
     const cs={gpa:S.gpa,mpa:S.mpa,egpa:S.egpa}[S.dx],th=S.dx==='egpa'?6:5;t+=tile(S.dx.toUpperCase()+' 2022',cs,`classifies at ≥${th}`,cs>=th?'good':'');}
+  else if(S.dx==='igav'){t+=tile('Kidney',chk('iRpgn')?'RPGN':chk('iProt1')?'Proteinuria >1 g':chk('iProt05')?'Proteinuria >0.5 g':'—','',chk('iRpgn')?'bad':chk('iProt1')?'warn':'');}
+  else if(S.dx==='pan'){t+=tile('Severity',S.severe?'Severe':S.on.length?'Non-severe':'—',S.sevSites.length?S.sevSites.length+' threatening site'+(S.sevSites.length>1?'s':''):'',S.severe?'bad':'');t+=tile('FFS 2009',S.ffs,S.ffs>=2?'5-y mortality ~40%':S.ffs===1?'~21%':'~9%',S.ffs>=2?'bad':S.ffs===1?'warn':'good');}
   else if(S.dx==='tak'){t+=tile('TAK 2022',S.tak,S.takReq?'classifies at ≥5':'needs age ≤60 + imaging',S.tak>=5&&S.takReq?'good':'');}
   else{t+=tile('GCA 2022',S.gca,S.gcaAge?'classifies at ≥6':'needs age ≥50',S.gca>=6&&S.gcaAge?'good':'');t+=tile('Vision',chk('vision')?'At risk':'—','',chk('vision')?'bad':'');}
   t+=tile('Organs',S.on.length,'marked on map');
   $('tiles').innerHTML=t;
   $('mSum').textContent=aav?(S.severe?'Severe ':'')+S.dx.toUpperCase():S.dx.toUpperCase();
   $('mJ').textContent=S.on.length+' organs';
-  $('plan').innerHTML=secAssess(S)+secClass(S)+secAav(S)+secLvv(S)+secTak(S)+secMon(S);
+  $('plan').innerHTML=secAssess(S)+secClass(S)+secAav(S)+secLvv(S)+secPan(S)+secIgav(S)+secTak(S)+secMon(S);
   const mm=$('miniMap');if(mm){const cl=svg.cloneNode(true);cl.removeAttribute('aria-label');cl.querySelectorAll('[tabindex]').forEach(e=>e.removeAttribute('tabindex'));cl.querySelectorAll('[role]').forEach(e=>e.removeAttribute('role'));mm.appendChild(cl);}
 }
 
@@ -871,6 +947,8 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+ {"version":"v1.2.0","date":"December 16, 2026","features":["IgA vasculitis in children: SHARE 2019 recommendations — classification, biopsy, kidney work-up and nephrologist / biopsy thresholds (UP:UC, eGFR <80), analgesia and NSAIDs, glucocorticoid indications and doses (prednisolone 1–2 mg/kg/day, methylprednisolone 10–30 mg/kg max 1 g × 3), no prophylactic steroid, and mild / moderate / severe nephritis treatment."],"bugs":[]},
+ {"version":"v1.1.0","date":"December 15, 2026","features":["Polyarteritis nodosa added: severity from the organ map (ACR/VF 2021 definition), Five-Factor Score, diagnosis by vascular imaging and deep biopsy, pulse then high-dose glucocorticoid with cyclophosphamide for severe disease, a non-glucocorticoid agent for non-severe disease, maintenance switch and stopping after 18 months in remission, DADA2 note (ACR/VF 2021 PAN guideline, recommendations 1–16). Hepatitis B-associated PAN is outside that guideline and shows N/A.","IgA vasculitis (HSP) added from the KDIGO 2021 glomerular diseases guideline: kidney biopsy indications, secondary-cause and cancer screening in adults, no glucocorticoid to prevent nephritis, supportive care with ACEi / ARB, high-risk and RPGN pathways, and the paediatric practice points. Adult classification criteria: N/A."],"bugs":[]},
  {"version":"v1.0.0","date":"December 14, 2026","features":["First release: ANCA vasculitis (GPA, MPA, EGPA), GCA and PMR planner. Tap involved organs on a body map; severity by ACR/VF 2021 definitions, Five-Factor Score, 2022 ACR/EULAR classification scores, induction and maintenance with weight / BSA-based doses, PEXIVAS reduced-dose prednisolone table, GCA and PMR steps from EULAR 2025 and ACR/VF 2021. Avacopan carries a note that its pivotal trial was retracted. Takayasu arteritis added (2022 ACR/EULAR criteria and ACR/VF 2021 recommendations 1–20)."],"bugs":[]}
 ];
 const APP_VERSION=changelogData[0].version;

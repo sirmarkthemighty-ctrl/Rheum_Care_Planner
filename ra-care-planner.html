@@ -433,13 +433,16 @@ input[type=number],input[type=date],input[type=text],select,textarea{border-radi
 :root[data-theme="dark"] :focus-visible{outline-color:#a5b4fc}
 button{transition-duration:.1s}
 button:active:not(:disabled){filter:brightness(.93)}
+/* Header subtitle: guideline pills (soft tint, Bronchodilator chip style) */
+.sub.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sub.gl span{display:inline-flex;align-items:center;border:1px solid var(--acc-line);background:var(--acc-wash);color:var(--acc);border-radius:999px;padding:2px 9px;font:600 11.5px/1.5 var(--sans);white-space:nowrap}
 </style><!--/bedside-skin-->
 </head>
 <body>
 <div class="top">
   <div>
     <h1>RA Care Planner</h1>
-    <div class="sub">Tap active joints on the homunculus → TJC/SJC, DAS28 · CDAI · SDAI · Boolean remission, ACR/EULAR 2010 classification, treat-to-target step and DMARD dose adjustment with renal / hepatic / cytopenia rules · EULAR 2022 · ACR 2021</div>
+    <div class="sub gl" aria-label="Guidelines used"><span>EULAR 2022 RA</span><span>ACR 2021 RA</span><span>ACR/EULAR 2010 criteria</span></div>
   </div>
   <div class="sp"></div>
   <button type="button" class="btn new" data-new>+ New case</button>

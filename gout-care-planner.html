@@ -416,13 +416,16 @@ input[type=number],input[type=date],input[type=text],select,textarea{border-radi
 :root[data-theme="dark"] :focus-visible{outline-color:#a5b4fc}
 button{transition-duration:.1s}
 button:active:not(:disabled){filter:brightness(.93)}
+/* Header subtitle: guideline pills (soft tint, Bronchodilator chip style) */
+.sub.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sub.gl span{display:inline-flex;align-items:center;border:1px solid var(--acc-line);background:var(--acc-wash);color:var(--acc);border-radius:999px;padding:2px 9px;font:600 11.5px/1.5 var(--sans);white-space:nowrap}
 </style><!--/bedside-skin-->
 </head>
 <body>
 <div class="top">
   <div>
     <h1>Gout Care Planner</h1>
-    <div class="sub">Tap flaring joints and tophi → flare treatment safe for this patient's kidneys, drugs and comorbidity, ACR/EULAR 2015 classification, urate-lowering indication, treat-to-target titration (allopurinol · febuxostat · uricosurics) with HLA-B*58:01, renal and interaction rules · ACR 2020 · EULAR 2016</div>
+    <div class="sub gl" aria-label="Guidelines used"><span>TRA 2026 gout & hyperuricaemia (Thai)</span><span>ACR 2020 gout</span><span>EULAR 2016 gout</span><span>ACR/EULAR 2015 criteria</span></div>
   </div>
   <div class="sp"></div>
   <button type="button" class="btn new" data-new>+ New case</button>
@@ -613,7 +616,7 @@ button:active:not(:disabled){filter:brightness(.93)}
   </div>
   <div id="plan"></div>
   <div class="foot">
-    Based on the 2020 ACR guideline for the management of gout (FitzGerald JD et al., <i>Arthritis Care Res</i> 2020;72:744–60), 2016 updated EULAR recommendations (Richette P et al., <i>Ann Rheum Dis</i> 2017;76:29–42), 2015 ACR/EULAR gout classification criteria (Neogi T et al.), CARES and FAST febuxostat CV-safety trials, allopurinol dose-escalation data (Stamp; 2020 ACR), HLA-B*58:01 pharmacogenetic guidance (CPIC) and colchicine labelling for renal impairment and CYP3A4/P-gp interactions. eGFR by CKD-EPI 2021.
+    Main source: 2026 Thai Rheumatism Association guideline for the treatment of gout and hyperuricaemia (endorsed by the Royal College of Physicians of Thailand, 29 April 2026), recommendations 1–21 and Tables 3–4. Also based on the 2020 ACR guideline for the management of gout (FitzGerald JD et al., <i>Arthritis Care Res</i> 2020;72:744–60), 2016 updated EULAR recommendations (Richette P et al., <i>Ann Rheum Dis</i> 2017;76:29–42), 2015 ACR/EULAR gout classification criteria (Neogi T et al.), CARES and FAST febuxostat CV-safety trials, allopurinol dose-escalation data (Stamp; 2020 ACR), HLA-B*58:01 pharmacogenetic guidance (CPIC) and colchicine labelling for renal impairment and CYP3A4/P-gp interactions. eGFR by CKD-EPI 2021.
     <br>Teaching and decision-support aid. Doses are typical adult ranges — check local formulary, labelling, renal/hepatic function and interactions for the individual patient.
   </div>
 </main>
@@ -796,7 +799,7 @@ function calc(){
   if(chk('dialysis'))S.egfr=Math.min(has(S.egfr)?S.egfr:10,10);
   S.ckd3=has(S.egfr)&&S.egfr<60;
   S.tophi=S.nToph>0;
-  S.target=S.tophi||(has(S.fpy)&&S.fpy>=2&&chk('erosion'))?5:6;
+  S.target=6; // TRA 2026: <6 mg/dL for all (strong)
   S.onULT=S.allo>0||S.febx>0||S.benz>0||S.prob>0;
   S.atTarget=has(S.su)&&S.su<S.target;
   S.activeFlare=S.nFlare>0||(has(S.hrs)&&S.hrs<14*24);
@@ -814,11 +817,11 @@ function calc(){
   S.sufficient=S.sf==='pos';
   // ULT indication (ACR 2020)
   S.ultStrong=[];S.ultCond=[];
-  if(S.tophi)S.ultStrong.push('tophi');if(chk('erosion'))S.ultStrong.push('radiographic damage');if(has(S.fpy)&&S.fpy>=2)S.ultStrong.push('≥2 flares/year');
+  if(S.tophi)S.ultStrong.push('tophi');if(has(S.fpy)&&S.fpy>=2)S.ultStrong.push('≥2 flares/year');
   if(!S.ultStrong.length){
-    if(!chk('first')&&has(S.fpy)&&S.fpy>=1)S.ultCond.push('>1 flare but <2/year');
+    if(chk('erosion'))S.ultCond.push('radiographic joint damage');
     if(chk('first')&&S.ckd3)S.ultCond.push('first flare + CKD ≥3');
-    if(chk('first')&&has(S.su)&&S.su>9)S.ultCond.push('first flare + SU >9');
+    if(chk('first')&&has(S.su)&&S.su>=9)S.ultCond.push('first flare + SU ≥9');
     if(chk('first')&&chk('stones'))S.ultCond.push('first flare + urolithiasis');
   }
   S.ultInd=S.ultStrong.length?'strong':S.ultCond.length?'conditional':'not yet';
@@ -833,15 +836,16 @@ function colch(S){
   if(cyp)return {flare:'0.5 mg once, then 0.25 mg 1 h later; do not repeat within 3 days',ppx:'0.25–0.5 mg every other day',cls:'CONS',why:'strong CYP3A4/P-gp inhibitor'};
   if(has(e)&&e<30)return {flare:'usual dose, but do not repeat the course within 2 weeks; not for a patient already on colchicine prophylaxis',ppx:'start 0.3 mg/day; increase only with close monitoring',cls:'CONS',why:`eGFR ${fmt(e,0)} <30 — Colcrys label (severe impairment)`};
   if(has(e)&&e<60)return {flare:'usual low-dose regimen — no adjustment, monitor closely',ppx:'usual dose — no adjustment, monitor closely for diarrhoea / myopathy',cls:'DO',why:`eGFR ${fmt(e,0)} — Colcrys label: no adjustment at CrCl 30–80`};
-  return {flare:'1 mg, then 0.5 mg 1 h later (1.5 mg day 1); then 0.5 mg once–twice daily from 12 h until resolved',ppx:'0.5 mg once–twice daily',cls:'DO',why:'low-dose regimen (AGREE)'};
+  return {flare:'day 1: 1.2 mg, then 0.6 mg 1 h later (or 0.6 mg at 1 h and 12 h); then 0.5–0.6 mg every 8–12 h until resolved',ppx:'0.5–0.6 mg once–twice daily',cls:'DO',why:'TRA 2026 Table 3 (AGREE; Laosuksri 2023 Thai RCT)'};
 }
 function nsaidOK(S){const r=[];if(has(S.egfr)&&S.egfr<30)r.push('eGFR <30');else if(has(S.egfr)&&S.egfr<60)r.push('CKD 3 (short course only)');if(chk('hf'))r.push('heart failure');if(chk('pud'))r.push('peptic ulcer / GI bleed');if(chk('anticoag'))r.push('anticoagulant');if(chk('cvd'))r.push('CVD');return r;}
 function hardNoNsaid(S){return (has(S.egfr)&&S.egfr<30)||chk('hf')||chk('pud')||chk('anticoag');}
 
 /* ---------- dose rules ---------- */
 function alloPlan(S){
-  const e=S.egfr,start=has(e)&&e<30?50:has(e)&&e<60?50:100,step=has(e)&&e<30?50:100;
-  return {start,step,max:800};
+  const e=S.egfr;// TRA 2026 Table 4 (Stamp 2012 / 2017)
+  const start=has(e)&&e<30?Math.max(25,Math.round(1.5*e/25)*25):has(e)&&e<60?50:100,step=has(e)&&e<60?50:100;
+  return {start,step,max:'800–900',lowGfr:has(e)&&e<30};
 }
 function doseRows(S){
   const rows=[];const add=(drug,now,cls,rec,why)=>rows.push({drug,now,cls,rec,why});
@@ -900,7 +904,7 @@ function doseRows(S){
     else if(S.onULT&&S.atTarget&&has(S.sinceFlare)&&S.sinceFlare>=3&&has(S.ultMo)&&S.ultMo>=3) add('Colchicine',now,'DO','Stop prophylaxis — at target and flare-free ≥3 months (≥3–6 months of ULT)','ACR 2020');
     else add('Colchicine',now,c.cls,'Prophylaxis: '+c.ppx+(chk('statinD')?' — statin/fibrate: watch for myopathy (CK if weakness)':''),c.why);
   } else if(S.onULT||needULT){
-    if(!(S.onULT&&S.atTarget&&has(S.sinceFlare)&&S.sinceFlare>=3))add('Colchicine','not on',c.cls==='AVOID'?'AVOID':'DO',c.cls==='AVOID'?'Avoid as prophylaxis — use prednisolone ≤10 mg or low-dose NSAID if allowed':'Prophylaxis '+c.ppx+' for 3–6 months after starting / up-titrating ULT',c.why);
+    if(!(S.onULT&&S.atTarget&&has(S.sinceFlare)&&S.sinceFlare>=6))add('Colchicine','not on',c.cls==='AVOID'?'AVOID':'DO',c.cls==='AVOID'?'Avoid as prophylaxis — use prednisolone ≤10 mg or low-dose NSAID if allowed':'Prophylaxis '+c.ppx+' until SU at target and no flare for ≥6 months (TRA 2026 R17)',c.why);
   }
   /* NSAID */
   if(S.nsaid){
@@ -961,13 +965,14 @@ function secFlare(S){
   const early=!has(S.hrs)||S.hrs<=36;
   b+=li(c.cls==='AVOID'?'AVOID':early?c.cls:'CONS','Colchicine: '+c.flare,(early?'':'less effective >36 h after onset · ')+c.why);
   b+=li(hard?'AVOID':nb.length?'MON':'DO','NSAID: naproxen 500 mg BID or etoricoxib 120 mg daily × 5–7 days + PPI',nb.length?(hard?'contraindicated: ':'caution: ')+nb.join(', '):'full dose, short course');
-  b+=li(chk('dm')?'MON':'DO',`Prednisolone ${has(S.wt)?Math.min(35,Math.round(S.wt*0.5/5)*5):30} mg/day × 5 days (0.5 mg/kg)`,chk('dm')?'diabetes: monitor glucose':'equally effective; preferred when colchicine/NSAID unsuitable');
-  if(S.nFlare&&S.nFlare<=2&&!S.septic)b+=li('DO','Intra-articular triamcinolone 40 mg (knee) / 10–20 mg (ankle, wrist) / 5–10 mg (1st MTP) — after excluding infection',S.largeFlare.length?'large joint: IA is highly effective':'');
-  if(sev)b+=li('CONS','Severe / polyarticular: combine colchicine + NSAID, or colchicine + steroid');
+  b+=li(chk('dm')?'MON':'DO','Prednisolone 30–35 mg/day for 4–5 days, or IM triamcinolone acetonide 40 mg or betamethasone 7 mg once',(chk('dm')?'diabetes: monitor glucose · ':'')+'TRA 2026 R1, Table 3');
+  if(S.nFlare&&S.nFlare<=2&&!S.septic)b+=li('DO','Intra-articular triamcinolone acetonide 20–40 mg (by joint size) — after excluding infection','TRA 2026 Table 3');
+  if(sev)b+=li('CONS','Combination of drugs with different mechanisms may be used for efficacy or fewer side effects','TRA 2026 R3');
+  if(hard&&c.cls==='AVOID')b+=li('CONS','First-line drugs contraindicated: ACTH 100 IU IM once','TRA 2026 R2, Table 3');
   if(hard&&c.cls==='AVOID')b+=li('CONS','All first-line options limited → IL-1 blockade: anakinra 100 mg SC daily × 3 days (renal: alternate days if eGFR <30), or canakinumab 150 mg SC once (no infection)');
-  b+=li('DO','Rest, elevation and ice packs; continue current urate-lowering therapy during the flare (do not stop)');
+  b+=li('DO','Cold packs on the joint with the drugs; treat until the flare has resolved; continue current urate-lowering therapy','TRA 2026 R4–5');
   b+=`</ul>`;
-  return sec('m','FL','Acute flare','ACR 2020 · EULAR 2016',b);
+  return sec('m','FL','Acute flare','TRA 2026 R1–6',b);
 }
 
 function secClass(S){
@@ -989,19 +994,22 @@ function secClass(S){
 
 function secULT(S){
   let b=`<div class="verdict ${S.ultInd==='strong'?'bad':S.ultInd==='conditional'?'':'none'}">Urate-lowering therapy: <b>${S.ultInd==='strong'?'strongly indicated':S.ultInd==='conditional'?'conditionally indicated':'not indicated yet'}</b>${S.ultStrong.concat(S.ultCond).length?' — '+S.ultStrong.concat(S.ultCond).join(', '):''} · target SU <b>&lt;${S.target} mg/dL</b> (${S.target===5?'300':'360'} µmol/L)</div><ul class="it">`;
-  if(S.ultInd==='not yet'&&!S.onULT)b+=li('','First flare without CKD, SU >9 or stones: ULT conditionally not recommended — educate, treat flares, recheck SU, revisit if a 2nd flare occurs');
+  if(S.ultInd==='not yet'&&!S.onULT)b+=li('','First flare without kidney stones, CKD ≥3 or SU ≥9: no ULT yet — educate, treat flares, recheck SU, revisit if flares recur','TRA 2026 R8');
+  if(!S.onULT&&!S.tophi&&!S.activeFlare&&!(has(S.fpy)&&S.fpy>0)&&has(S.su)&&S.su>6.8)b+=li('AVOID','Asymptomatic hyperuricaemia (SU >6.8 mg/dL without arthritis or tophi): urate-lowering drugs not recommended','TRA 2026 R20–21');
   if(S.ultInd!=='not yet'||S.onULT){
-    b+=li('DO','Treat-to-target: titrate every 2–5 weeks until SU <'+S.target+', then lifelong; check SU every 6 months');
-    const drug=S.hla==='pos'||chk('ahs')?'febuxostat (or benzbromarone if no stones and eGFR ≥20)':'allopurinol';
-    if(!S.onULT)b+=li('DO','Agent: '+drug+(chk('hlaRisk')&&S.hla===''?' — test HLA-B*58:01 first':''),'start low, go slow; ACR 2020 prefers allopurinol, including in CKD ≥3');
+    b+=li('DO','Treat to target: start low, go up slowly (Table 4 steps) until SU <6 mg/dL; check SU, creatinine, AST and ALT at least every 3–6 months','TRA 2026 R12–15 (strong: treat to target, <6)');
+    const drug=S.hla==='pos'||chk('ahs')?'febuxostat or a uricosuric (benzbromarone, probenecid, dotinurad, sulfinpyrazone) — not allopurinol':'a xanthine oxidase inhibitor (allopurinol, febuxostat) or a uricosuric (benzbromarone, probenecid, dotinurad, sulfinpyrazone) — any, if not contraindicated';
+    if(!S.onULT)b+=li('DO','Agent: '+drug,'TRA 2026 R9 (strong)');
+    if(!S.onULT&&S.hla==='')b+=li('CONS','Consider HLA-B*58:01 before allopurinol (Thai UC benefit for new gout); if not tested, record the reason in the chart','TRA 2026 R11');
+    b+=li('CONS','Not at target on one drug: two classes together (XOI + uricosuric) may be used','TRA 2026 R10');
     if(S.onULT&&!S.atTarget&&has(S.su))b+=li('DO',`Not at target (SU ${fmt(S.su)}) — up-titrate (see dose table); check adherence first`);
-    if(S.onULT&&S.atTarget)b+=li('DO','At target — continue at current dose'+(S.tophi?'; keep <5 until tophi resolve, then <6':''));
-    b+=li('DO','Anti-inflammatory prophylaxis for 3–6 months after starting (longer if flares continue)');
-    b+=li('','Starting ULT during a flare is acceptable (ACR 2020) with good flare cover');
+    if(S.onULT&&S.atTarget)b+=li('DO','At target — continue urate-lowering therapy; if SU stays <6 with no flares and no tophi, the dose may be reduced slowly with SU monitoring','TRA 2026 R16');
+    b+=li('DO','Flare prophylaxis from the start of ULT until SU is at target AND no flares for at least 6 months (low-dose colchicine; prednisolone if colchicine unsuitable)','TRA 2026 R17');
+    b+=li('','Starting ULT during a flare is acceptable, with good flare cover','TRA 2026 R6');
     if(chk('stones'))b+=li('AVOID','Avoid uricosurics with urolithiasis; alkalinise urine if uric acid stones');
   }
   b+=`</ul>`;
-  return sec('n','ULT','Urate-lowering therapy','ACR 2020 treat-to-target',b);
+  return sec('n','ULT','Urate-lowering therapy','TRA 2026 treat-to-target',b);
 }
 
 function secDose(S){
@@ -1010,8 +1018,8 @@ function secDose(S){
   rows.forEach(r=>{b+=`<tr><td><b>${esc(r.drug)}</b></td><td class="d">${esc(r.now)}</td><td><span class="cls ${r.cls}" style="display:inline-block;margin-right:6px">${r.cls}</span>${r.rec}${r.why?`<br><small class="muted">${r.why}</small>`:''}</td></tr>`;});
   const ap=alloPlan(S),c=colch(S);
   b+=`</tbody></table></div><h4>Dose limits for this patient</h4><ul class="it">`;
-  b+=li('',`Allopurinol: start ${ap.start} mg, step +${ap.step} mg every 2–5 wk, max ${ap.max} mg/day`,has(S.egfr)?`eGFR ${fmt(S.egfr,0)}`:'enter age + creatinine');
-  b+=li('','Febuxostat: 20–40 → 80 mg/day · benzbromarone 50–100 mg (eGFR ≥20) · probenecid 250 mg BID → 1 g BID (eGFR ≥30)');
+  b+=li('',`Allopurinol: start ${ap.start} mg/day${ap.lowGfr?' (1.5 mg × eGFR)':''}, step +${ap.step} mg, max ${ap.max} mg/day`,(has(S.egfr)?`eGFR ${fmt(S.egfr,0)} · `:'enter age + creatinine · ')+'TRA 2026 Table 4');
+  b+=li('','Febuxostat 40 → +40 → max 80–120 mg/day · benzbromarone 50 → +50 → max 200 mg/day · dotinurad 0.5 → +0.5 → max 4 mg/day · probenecid 500 → +500 → max 2,000 mg/day (twice daily) · sulfinpyrazone 100 → +100 → max 800 mg/day (twice daily)','TRA 2026 Table 4; febuxostat ≤40 mg in severe renal impairment (Uloric label); probenecid may not work at GFR ≤30 (label)');
   b+=li(c.cls==='AVOID'?'AVOID':'',`Colchicine — flare: ${c.flare}; prophylaxis: ${c.ppx}`,c.why);
   b+=`</ul>`;
   return sec('m','Rx','Dose adjustment','ULT, colchicine, NSAID, steroid and co-medication — renal / HLA / interaction rules',b);
@@ -1020,10 +1028,10 @@ function secDose(S){
 function secComorb(S){
   let b='<ul class="it">';
   b+=li('DO','Screen and treat: BP, lipids, HbA1c, eGFR, BMI — gout is a cardiometabolic disease');
-  if(chk('alcohol'))b+=li('DO','Limit alcohol, especially beer and spirits');
-  if(chk('fructose'))b+=li('DO','Avoid sugar-sweetened drinks / high-fructose corn syrup');
-  if(chk('purine'))b+=li('','Limit organ meats and shellfish; plant purines and dairy are fine (low-fat dairy may help)');
-  if(chk('obese'))b+=li('DO','Weight loss (gradual) lowers urate and flare rate');
+  b+=li(chk('alcohol')?'DO':'','Avoid all alcoholic drinks','TRA 2026 R18');
+  b+=li(chk('fructose')||chk('purine')?'DO':'','Limit red meat, seafood, sugar-sweetened drinks and fruit juice','TRA 2026 R18');
+  if(chk('obese'))b+=li('DO','Lose weight if overweight','TRA 2026 R19');
+  b+=li('','Losartan if a co-morbidity needs an antihypertensive (lowers urate); diuretics and aspirin may be used when indicated; avoid thiazide diuretics','TRA 2026 R19–20');
   b+=li('','Hydration; no need for strict low-purine diet — diet alone lowers SU by only ~1 mg/dL');
   b+=li('','Patient education: flares may increase early in ULT; keep a "pill-in-pocket" flare plan (colchicine or prednisolone)');
   b+='</ul>';
@@ -1212,6 +1220,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+ {"version":"v1.2.0","date":"December 16, 2026","features":["Main source is now the 2026 Thai Rheumatism Association gout and hyperuricaemia guideline (recommendations 1–21, Tables 3–4). ACR 2020 and EULAR 2016 stay as background.","Flare: ACTH 100 IU IM once when first-line drugs are contraindicated; IM triamcinolone 40 mg or betamethasone 7 mg; cold packs; drug combinations.","Urate-lowering: any xanthine oxidase inhibitor or uricosuric (allopurinol, febuxostat, benzbromarone, probenecid, dotinurad, sulfinpyrazone); two classes together if not at target; HLA-B*58:01 before allopurinol is a consider, with a chart note if not tested.","Asymptomatic hyperuricaemia (SU >6.8 mg/dL, no arthritis or tophi): urate-lowering drugs not recommended."],"bugs":["Target SU is <6 mg/dL for everyone (TRA 2026); the <5 target for tophi was removed.","Radiographic joint damage is now a conditional (not strong) reason to start ULT; first flare + SU ≥9 (was >9).","Allopurinol: start 1.5 mg × eGFR at eGFR <30, 50 mg at <60, 100 mg at ≥60; step 50 mg below eGFR 60; max 800–900 mg/day (TRA Table 4).","Doses from TRA Table 4: febuxostat 40 → max 80–120 mg, benzbromarone 50 → max 200 mg, probenecid 500 → max 2,000 mg/day, dotinurad and sulfinpyrazone added.","Colchicine flare dose 1.2 mg then 0.6 mg (TRA Table 3); prednisolone 30–35 mg/day for 4–5 days; IA triamcinolone 20–40 mg by joint size.","Flare prophylaxis now runs until SU is at target AND no flares for at least 6 months (was 3–6 months).","Lifestyle follows TRA: avoid all alcohol; limit red meat, seafood, sugary drinks and fruit juice; avoid thiazides."]},
  {"version":"v1.1.0","date":"December 14, 2026","features":["Every block can be folded: tap its header to open or close it, or use Collapse all / Expand all at the top. Blocks start folded except the first one, and the app remembers what you opened."],"bugs":["Colchicine in kidney disease now follows the Colcrys label: no change at CrCl 30–80 (monitor); severe — flare dose unchanged but not repeated within 2 weeks, prophylaxis from 0.3 mg/day; dialysis — single 0.6 mg for a flare, prophylaxis 0.3 mg twice a week.","Febuxostat is capped at 40 mg/day at eGFR <30 (Uloric label); probenecid \"may not be effective\" at GFR ≤30 (label wording)."]},
  {"version":"v1.0.3","date":"October 7, 2026","features":["Plan blocks are colour-coded: disease activity and assessment in blue, treatment-step and drug-dosing blocks in green, monitoring in orange."],"bugs":[]},
  {"version":"v1.0.2","date":"October 6, 2026","features":["Theme switch is now a single sun/moon button, as in the Bronchodilator Guide: it follows your device setting until you tap it, then remembers your choice."],"bugs":[]},

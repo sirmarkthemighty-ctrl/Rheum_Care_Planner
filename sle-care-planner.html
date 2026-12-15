@@ -373,13 +373,16 @@ input[type=number],input[type=date],input[type=text],select,textarea{border-radi
 :root[data-theme="dark"] :focus-visible{outline-color:#a5b4fc}
 button{transition-duration:.1s}
 button:active:not(:disabled){filter:brightness(.93)}
+/* Header subtitle: guideline pills (soft tint, Bronchodilator chip style) */
+.sub.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sub.gl span{display:inline-flex;align-items:center;border:1px solid var(--acc-line);background:var(--acc-wash);color:var(--acc);border-radius:999px;padding:2px 9px;font:600 11.5px/1.5 var(--sans);white-space:nowrap}
 </style><!--/bedside-skin-->
 </head>
 <body>
 <div class="top">
   <div>
     <h1>SLE Care Planner</h1>
-    <div class="sub">History + organ features → activity &amp; severity, OPD or IPD bundle, induction/maintenance doses, complication protocols, prevention and pregnancy plan · EULAR 2023 · KDIGO 2024 LN · ACR 2024 LN</div>
+    <div class="sub gl" aria-label="Guidelines used"><span>EULAR 2023 SLE</span><span>KDIGO 2024 lupus nephritis</span><span>ACR 2024 lupus nephritis</span><span>EULAR/ACR 2019 criteria</span></div>
   </div>
   <div class="sp"></div>
   <button type="button" class="btn new" data-new>+ New case</button>

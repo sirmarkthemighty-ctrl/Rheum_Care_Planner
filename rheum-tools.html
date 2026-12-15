@@ -433,8 +433,11 @@ input[type=number],input[type=date],input[type=text],select,textarea{border-radi
 :root[data-theme="dark"] :focus-visible{outline-color:#a5b4fc}
 button{transition-duration:.1s}
 button:active:not(:disabled){filter:brightness(.93)}
+/* Header subtitle: guideline pills (soft tint, Bronchodilator chip style) */
+.sub.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sub.gl span{display:inline-flex;align-items:center;border:1px solid var(--acc-line);background:var(--acc-wash);color:var(--acc);border-radius:999px;padding:2px 9px;font:600 11.5px/1.5 var(--sans);white-space:nowrap}
 </style><!--/bedside-skin-->
-<style id="tools-style">.ttabs{max-width:1400px;margin:0 auto 10px;padding:0 16px}.tool[hidden],.ttabs[hidden],.drow[hidden]{display:none!important}.drow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.drow .ck{flex:1 1 220px}.drow .dlast{flex:0 1 170px;min-height:38px;border:1px solid var(--rule-2);border-radius:8px;background:var(--surface);color:var(--ink);padding:4px 8px;font:inherit}.drow .dlast[hidden]{display:none}.sevbox{margin:8px 0;border:1px solid var(--rule);border-radius:8px;padding:6px 10px}.sevbox summary{cursor:pointer;font-weight:600;font-size:13px}.sevbox .cks{margin-top:8px}.catrow td{background:var(--surface-2);font-size:12px;letter-spacing:.02em}main .tblwrap th{text-align:left;vertical-align:top}</style>
+<style id="tools-style">.ttabs{max-width:1400px;margin:0 auto 10px;padding:0 16px}.tool[hidden],.ttabs[hidden],.drow[hidden]{display:none!important}.drow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.drow .ck{flex:1 1 220px}.drow .dlast{flex:0 1 170px;min-height:38px;border:1px solid var(--rule-2);border-radius:8px;background:var(--surface);color:var(--ink);padding:4px 8px;font:inherit}.drow .dlast[hidden]{display:none}.sevbox{margin:8px 0;border:1px solid var(--rule);border-radius:8px;padding:6px 10px}.sevbox summary{cursor:pointer;font-weight:600;font-size:13px}.sevbox .cks{margin-top:8px}.refov{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.7);backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;padding:16px}.refov[hidden]{display:none!important}.refbox{background:var(--surface);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow);width:min(1100px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}.refhd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--rule)}.refhd h2{margin:0;font-size:16px;flex:1 1 220px}.refhd input{flex:1 1 200px;min-height:38px;border:1px solid var(--rule-2);border-radius:10px;background:var(--surface);color:var(--ink);padding:4px 10px}.refbd{overflow:auto;padding:8px 14px 14px}.refbd h4{margin:10px 0 6px}.catrow td{background:var(--surface-2);font-size:12px;letter-spacing:.02em}main .tblwrap th{text-align:left;vertical-align:top}</style>
 </head>
 <body>
 <div class="top">
@@ -452,6 +455,7 @@ button:active:not(:disabled){filter:brightness(.93)}
   <label><input type="radio" name="tool" value="vac"><span>Vaccines</span></label>
   <label><input type="radio" name="tool" value="ana"><span>ANA patterns</span></label>
   <label><input type="radio" name="tool" value="crit"><span>Criteria</span></label>
+  <label><input type="radio" name="tool" value="act"><span>Activity</span></label>
 </nav>
 
 <div class="wrap tool" data-tool="surg">
@@ -550,7 +554,7 @@ button:active:not(:disabled){filter:brightness(.93)}
   </section>
 </form>
 <main aria-live="polite">
-  <div class="plan-head"><h2>Interpretation</h2><button type="button" class="btn" data-copy="aOut">Copy as text</button></div>
+  <div class="plan-head"><h2>Interpretation</h2><button type="button" class="btn new" id="aRefBtn" aria-haspopup="dialog">Reference table</button><button type="button" class="btn" data-copy="aOut">Copy as text</button></div>
   <div id="aOut"></div>
   <div class="foot">Source: Damoiseaux J et al. Clinical relevance of HEp-2 indirect immunofluorescent patterns: the International Consensus on ANA patterns (ICAP) perspective. <i>Ann Rheum Dis</i> 2019;78:879–889, Tables 1–2 (first-level follow-up tests); anapatterns.org pattern pages (AC-0, AC-1, AC-2, AC-3, AC-5). Mitotic patterns AC-24 to AC-28 were not reviewed and are not listed. HEp-2 IFA is not for monitoring disease activity.</div>
 </main>
@@ -571,6 +575,23 @@ button:active:not(:disabled){filter:brightness(.93)}
   <div class="foot">Classification criteria are for research and trial entry, not diagnosis — a patient can have the disease without meeting them. Weights are the same as in each disease guide. Sources: RA — 2010 ACR/EULAR (Aletaha D, <i>Ann Rheum Dis</i> 2010); SLE — 2019 EULAR/ACR (Aringer M, <i>Arthritis Rheumatol</i> 2019); SSc — 2013 ACR/EULAR (van den Hoogen F, <i>Ann Rheum Dis</i> 2013); myositis — 2017 EULAR/ACR (Lundberg IE, <i>Ann Rheum Dis</i> 2017, Table 1); gout — 2015 ACR/EULAR (Neogi T, <i>Ann Rheum Dis</i> 2015); axial SpA — ASAS 2009 (Rudwaleit M); PsA — CASPAR 2006 (Taylor W); GPA, MPA, EGPA, GCA, Takayasu — 2022 ACR/EULAR; Sjögren's — 2016 ACR/EULAR (Shiboski CH, <i>Ann Rheum Dis</i> 2017). APS — 2023 ACR/EULAR (Barbhaiya M, <i>Ann Rheum Dis</i> 2023).</div>
 </main>
 </div>
+<div class="wrap tool" data-tool="act" hidden>
+<form class="inputs" id="fAct" autocomplete="off" onsubmit="return false">
+  <section class="card">
+    <h2><span class="n">01</span> Disease activity score</h2>
+    <div class="bd">
+      <label class="fld"><span>Score</span><select id="actSet"></select></label>
+      <div id="actItems" style="margin-top:10px"></div>
+    </div>
+  </section>
+</form>
+<main aria-live="polite">
+  <div class="plan-head"><h2>Result</h2><button type="button" class="btn" data-copy="actOut">Copy as text</button></div>
+  <div id="actOut"></div>
+  <div class="foot">Formulas and cut-offs are the same as in the disease guides: DAS28 (Prevoo 1995), CDAI / SDAI (Aletaha &amp; Smolen 2005), ASDAS and BASDAI (ASAS), DAPSA (Schoels 2016), SLEDAI-2K, revised EUSTAR activity index (Valentini 2017). ESSDAI is in the Sjögren's guide.</div>
+</main>
+</div>
+<div class="refov" id="aRef" role="dialog" aria-modal="true" aria-labelledby="aRefT" hidden><div class="refbox"><div class="refhd"><h2 id="aRefT">ANA patterns &amp; autoantibodies — reference</h2><input id="aRefQ" type="search" placeholder="Filter (e.g. SLE, Ro, nucleolar)" aria-label="Filter the reference table"><button type="button" class="btn" id="aRefX" aria-label="Close" title="Close">Close</button></div><div class="refbd" id="aRefBody"></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 (function(){
@@ -581,11 +602,11 @@ function li(cls,html,small){return `<li><span class="cls ${cls||'dot'}">${cls||'
 function sec(k,cat,L,title,sub,body){return `<section class="sec ${k} ${cat}"><header><span class="L${L.length>2?' sm':''}">${L}</span><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div></header><div class="bd">${body}</div></section>`;}
 
 /* ---------- tool switch (menu entry may preselect via iframe name) ---------- */
-const TT={surg:['Surgery Periop Management','Which antirheumatic drugs to continue or withhold before elective hip or knee replacement, earliest surgery date and restart · ACR/AAHKS 2022'],vac:['Vaccines on Immunosuppression','Which vaccines to give, steroid-dose and drug timing, and live-vaccine hold times · ACR 2022'],ana:['ANA & Autoantibodies','HEp-2 patterns plus specific autoantibodies → which diseases fit and what to test next · ICAP 2019'],crit:['Classification Criteria','Score 14 classification sets — RA, SLE, SSc, myositis, gout, axial SpA, PsA, GPA, MPA, EGPA, GCA, Takayasu, Sjögren\u2019s, APS']};
+const TT={surg:['Surgery Periop Management','Which antirheumatic drugs to continue or withhold before elective hip or knee replacement, earliest surgery date and restart · ACR/AAHKS 2022'],vac:['Vaccines on Immunosuppression','Which vaccines to give, steroid-dose and drug timing, and live-vaccine hold times · ACR 2022'],ana:['ANA & Autoantibodies','HEp-2 patterns plus specific autoantibodies → which diseases fit and what to test next · ICAP 2019'],act:['Disease Activity Scores','DAS28 · CDAI · SDAI · ASDAS · BASDAI · DAPSA · SLEDAI-2K · EUSTAR-AI — same formulas and cut-offs as the disease guides'],crit:['Classification Criteria','Score 14 classification sets — RA, SLE, SSc, myositis, gout, axial SpA, PsA, GPA, MPA, EGPA, GCA, Takayasu, Sjögren\u2019s, APS']};
 function setTool(t){if(TT[t]){$('tTitle').textContent=TT[t][0];$('tSub').textContent=TT[t][1];document.title=TT[t][0];}document.querySelectorAll('.tool').forEach(w=>w.hidden=w.dataset.tool!==t);const r=document.querySelector(`input[name=tool][value=${t}]`);if(r)r.checked=true;}
 document.querySelectorAll('input[name=tool]').forEach(r=>r.addEventListener('change',()=>setTool(r.value)));
 const want=(window.name||'').replace('tool-','')||(location.hash||'').slice(1);
-setTool(/^(surg|vac|ana|crit)$/.test(want)?want:'surg');if(/^(surg|vac|ana|crit)$/.test(want)){document.querySelector('.ttabs').hidden=!!window.name;}
+setTool(/^(surg|vac|ana|crit|act)$/.test(want)?want:'surg');if(/^(surg|vac|ana|crit|act)$/.test(want)){document.querySelector('.ttabs').hidden=!!window.name;}
 
 /* =========== SURGERY: ACR/AAHKS 2022 Table 2 =========== */
 // [id, name, group, dosing interval, timing label, offset days from last dose to earliest surgery (null = anytime)]
@@ -790,6 +811,19 @@ function renderA(){
   b+=`<h4>This patient's results</h4><div class="tblwrap"><table class="dose"><thead><tr><th>Test</th><th>Result</th><th>Titre / value</th></tr></thead><tbody>${sumRows.map(x=>`<tr><td>${x[0]}</td><td><b>${esc(x[1])}</b></td><td class="d">${esc(x[2])}</td></tr>`).join('')}</tbody></table></div>`;
   $('aOut').innerHTML=sec('a','cat-b','ANA','Which diseases fit',`${pats.length} pattern${pats.length===1?'':'s'} · ${abs.length} antibod${abs.length===1?'y':'ies'}`,b);
 }
+/* reference table pop-up: every pattern and antibody with its linked diseases (ICAP 2019) */
+function refHTML(q){q=(q||'').trim().toLowerCase();const hit=t=>!q||q.split(/\s+/).every(w=>t.toLowerCase().includes(w));
+  const pr=AP.filter(p=>hit(p.join(' '))),ar=AB.filter(a=>hit(a[1]+' '+a[2].join(' ')+' '+a[3]));
+  let h='<h4>HEp-2 patterns ('+pr.length+')</h4><div class="tblwrap"><table class="dose"><thead><tr><th>Pattern</th><th>Antigens</th><th>Related diseases</th><th>Next tests</th></tr></thead><tbody>'+pr.map(p=>'<tr><td><b>'+p[0]+'</b><small style="display:block">'+esc(p[1])+'</small></td><td>'+esc(p[2])+'</td><td>'+esc(p[3])+'</td><td>'+esc(p[4])+'</td></tr>').join('')+'</tbody></table></div>';
+  h+='<h4>Specific autoantibodies ('+ar.length+')</h4><div class="tblwrap"><table class="dose"><thead><tr><th>Antibody</th><th>Related diseases</th><th>Note</th></tr></thead><tbody>'+ar.map(a=>'<tr><td><b>'+esc(a[1])+'</b></td><td>'+(a[2].length?esc(a[2].join(', ')):'— (argues against SARD when alone)')+'</td><td>'+esc(a[3]||'')+'</td></tr>').join('')+'</tbody></table></div><div class="hint">Source: ICAP 2019 (Damoiseaux J, Ann Rheum Dis 2019;78:879–889, Tables 1–2). Criteria notes: SLE 2019, SSc 2013, Sjögren\u2019s 2016, myositis 2017.</div>';
+  return h;}
+let refLast=null;
+function openRef(){refLast=document.activeElement;$('aRefBody').innerHTML=refHTML($('aRefQ').value);$('aRef').hidden=false;document.body.style.overflow='hidden';$('aRefQ').focus();}
+function closeRef(){$('aRef').hidden=true;document.body.style.overflow='';if(refLast)refLast.focus();}
+$('aRefBtn').addEventListener('click',openRef);$('aRefX').addEventListener('click',closeRef);
+$('aRef').addEventListener('click',e=>{if(e.target.id==='aRef')closeRef();});
+$('aRefQ').addEventListener('input',()=>$('aRefBody').innerHTML=refHTML($('aRefQ').value));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aRef').hidden)closeRef();});
 $('fA').addEventListener('input',renderA);$('fA').addEventListener('change',renderA);
 
 /* =========== CRITERIA =========== */
@@ -930,6 +964,47 @@ function renderC(){
 $('cSet').addEventListener('change',buildC);$('fC').addEventListener('change',e=>{if(e.target.id!=='cSet')renderC();});
 buildC();
 
+/* =========== DISEASE ACTIVITY SCORES (same formulas and cut-offs as the disease guides) =========== */
+// input: [id, label, type ('n' number | 'c' checkbox), min, max, step]
+const L=Math.log,R2=x=>Math.round(x*100)/100;
+const AS=[
+ {id:'das28e',name:'DAS28-ESR (RA)',src:'Prevoo 1995; EULAR cut-offs',in:[['t','Tender joints (28)','n',0,28,1],['s','Swollen joints (28)','n',0,28,1],['esr','ESR (mm/h)','n',1,150,1],['pt','Patient global (0–100 mm)','n',0,100,1]],
+  f:v=>0.56*Math.sqrt(v.t)+0.28*Math.sqrt(v.s)+0.70*L(v.esr)+0.014*v.pt,band:x=>x<2.6?['Remission','good']:x<=3.2?['Low','good']:x<=5.1?['Moderate','warn']:['High','bad'],cut:'<2.6 remission · ≤3.2 low · ≤5.1 moderate · >5.1 high'},
+ {id:'das28c',name:'DAS28-CRP (RA)',src:'DAS28-CRP formula; same cut-offs as the RA guide',in:[['t','Tender joints (28)','n',0,28,1],['s','Swollen joints (28)','n',0,28,1],['crp','CRP (mg/L)','n',0,500,0.1],['pt','Patient global (0–100 mm)','n',0,100,1]],
+  f:v=>0.56*Math.sqrt(v.t)+0.28*Math.sqrt(v.s)+0.36*L(v.crp+1)+0.014*v.pt+0.96,band:x=>x<2.6?['Remission','good']:x<=3.2?['Low','good']:x<=5.1?['Moderate','warn']:['High','bad'],cut:'<2.6 remission · ≤3.2 low · ≤5.1 moderate · >5.1 high'},
+ {id:'cdai',name:'CDAI (RA)',src:'Aletaha & Smolen 2005',in:[['t','Tender joints (28)','n',0,28,1],['s','Swollen joints (28)','n',0,28,1],['pt','Patient global (0–10)','n',0,10,0.1],['ev','Evaluator global (0–10)','n',0,10,0.1]],
+  f:v=>v.t+v.s+v.pt+v.ev,band:x=>x<=2.8?['Remission','good']:x<=10?['Low','good']:x<=22?['Moderate','warn']:['High','bad'],cut:'≤2.8 remission · ≤10 low · ≤22 moderate · >22 high'},
+ {id:'sdai',name:'SDAI (RA)',src:'Aletaha & Smolen 2005',in:[['t','Tender joints (28)','n',0,28,1],['s','Swollen joints (28)','n',0,28,1],['pt','Patient global (0–10)','n',0,10,0.1],['ev','Evaluator global (0–10)','n',0,10,0.1],['crp','CRP (mg/L)','n',0,500,0.1]],
+  f:v=>v.t+v.s+v.pt+v.ev+v.crp/10,band:x=>x<=3.3?['Remission','good']:x<=11?['Low','good']:x<=26?['Moderate','warn']:['High','bad'],cut:'≤3.3 remission · ≤11 low · ≤26 moderate · >26 high (CRP in mg/dL)'},
+ {id:'asdas',name:'ASDAS-CRP (axial SpA)',src:'ASAS calculator; CRP <2 mg/L entered as 2',in:[['q2','Back pain — BASDAI Q2 (0–10)','n',0,10,0.1],['q6','Morning stiffness duration — Q6 (0–10)','n',0,10,0.1],['pg','Patient global (0–10)','n',0,10,0.1],['q3','Peripheral pain / swelling — Q3 (0–10)','n',0,10,0.1],['crp','CRP (mg/L)','n',0,500,0.1]],
+  f:v=>0.12*v.q2+0.06*v.q6+0.11*v.pg+0.07*v.q3+0.58*L(Math.max(v.crp,2)+1),band:x=>x<1.3?['Inactive','good']:x<2.1?['Low','good']:x<=3.5?['High','warn']:['Very high','bad'],cut:'<1.3 inactive · <2.1 low · ≤3.5 high · >3.5 very high; change ≥1.1 clinically important, ≥2.0 major'},
+ {id:'basdai',name:'BASDAI (axial SpA)',src:'ASAS handbook; TRA 2024 uses ≥4 as active',in:[['q1','Q1 fatigue','n',0,10,0.1],['q2','Q2 back / neck / hip pain','n',0,10,0.1],['q3','Q3 peripheral pain / swelling','n',0,10,0.1],['q4','Q4 tenderness','n',0,10,0.1],['q5','Q5 morning stiffness severity','n',0,10,0.1],['q6','Q6 morning stiffness duration','n',0,10,0.1]],
+  f:v=>(v.q1+v.q2+v.q3+v.q4+(v.q5+v.q6)/2)/5,band:x=>x>=4?['Active (≥4)','bad']:['Below 4','good'],cut:'(Q1+Q2+Q3+Q4 + mean of Q5, Q6) ÷ 5; ≥4 = active'},
+ {id:'dapsa',name:'DAPSA (PsA)',src:'Schoels 2016',in:[['t','Tender joints (68)','n',0,68,1],['s','Swollen joints (66)','n',0,66,1],['pain','Patient pain (0–10)','n',0,10,0.1],['pg','Patient global (0–10)','n',0,10,0.1],['crp','CRP (mg/L)','n',0,500,0.1]],
+  f:v=>v.t+v.s+v.pain+v.pg+v.crp/10,band:x=>x<=4?['Remission','good']:x<=14?['Low','good']:x<=28?['Moderate','warn']:['High','bad'],cut:'≤4 remission · ≤14 low · ≤28 moderate · >28 high (CRP in mg/dL)'},
+ {id:'sledai',name:'SLEDAI-2K (SLE)',src:'SLEDAI-2K weights; bands as in the SLE guide',in:[
+   ['seiz','Seizure (8)','c',8],['psy','Psychosis (8)','c',8],['obs','Organic brain syndrome (8)','c',8],['vis','Visual disturbance (8)','c',8],['cn','Cranial nerve disorder (8)','c',8],['head','Lupus headache (8)','c',8],['cva','Cerebrovascular accident (8)','c',8],['vasc','Vasculitis (8)','c',8],
+   ['arth','Arthritis (4)','c',4],['myo','Myositis (4)','c',4],['cast','Urinary casts (4)','c',4],['hem','Haematuria (4)','c',4],['prot','Proteinuria (4)','c',4],['pyu','Pyuria (4)','c',4],
+   ['rash','Rash (2)','c',2],['alo','Alopecia (2)','c',2],['muc','Mucosal ulcers (2)','c',2],['pleu','Pleurisy (2)','c',2],['peri','Pericarditis (2)','c',2],['comp','Low complement (2)','c',2],['dna','Increased DNA binding (2)','c',2],
+   ['fev','Fever (1)','c',1],['plt','Thrombocytopenia <100 (1)','c',1],['wbc','Leukopenia <3 (1)','c',1]],
+  f:v=>Object.values(v).reduce((a,b)=>a+b,0),band:x=>x===0?['No activity','good']:x<=5?['Mild','good']:x<=10?['Moderate','warn']:x<=19?['High','bad']:['Very high','bad'],cut:'0 none · 1–5 mild · 6–10 moderate · 11–19 high · ≥20 very high'},
+ {id:'eustar',name:'EUSTAR activity index (SSc)',src:'Valentini 2017 revised EUSTAR-AI',in:[['dsk','Δ-skin (patient-reported worsening)','c',1.5],['mrss','mRSS >18','c',1.5],['du','Active digital ulcers','c',1.5],['tfr','Tendon friction rubs','c',2.25],['crp','CRP >1 mg/dL','c',2.25],['dlco','DLCO <70% predicted','c',1]],
+  f:v=>Object.values(v).reduce((a,b)=>a+b,0),band:x=>x>=2.5?['Active (≥2.5)','bad']:['Not active','good'],cut:'≥2.5 = active disease'}
+];
+$('actSet').innerHTML=AS.map((s,i)=>`<option value="${i}">${s.name}</option>`).join('');
+function buildAct(){const s=AS[+$('actSet').value];
+  const nums=s.in.filter(x=>x[2]==='n'),cks=s.in.filter(x=>x[2]==='c');
+  $('actItems').innerHTML=(nums.length?`<div class="grid">${nums.map(x=>`<label class="fld"><span>${x[1]}</span><input type="number" data-ai="${x[0]}" min="${x[3]}" max="${x[4]}" step="${x[5]}" inputmode="decimal"></label>`).join('')}</div>`:'')+(cks.length?`<div class="cks">${cks.map(x=>`<label class="ck"><input type="checkbox" data-ai="${x[0]}" data-w="${x[3]}"><span>${x[1]}</span></label>`).join('')}</div>`:'');renderAct();}
+function renderAct(){const s=AS[+$('actSet').value];const v={};let miss=[];
+  s.in.forEach(x=>{const e=document.querySelector(`[data-ai="${x[0]}"]`);if(x[2]==='c')v[x[0]]=e.checked?+e.dataset.w:0;else{const n=parseFloat(e.value);if(isFinite(n))v[x[0]]=n;else miss.push(x[1]);}});
+  let b;
+  if(miss.length)b=`<div class="verdict none">Enter: ${esc(miss.join(', '))}</div>`;
+  else{const x=R2(s.f(v));const [lab,cls]=s.band(x);b=`<div class="verdict ${cls==='bad'?'bad':cls==='good'?'good':''}"><b>${s.name.split(' (')[0]} ${x}</b> — ${lab}</div>`;}
+  b+=`<ul class="it">${li('',s.cut,s.src)}</ul>`;
+  $('actOut').innerHTML=sec('a','cat-b','DA',esc(s.name),'Disease activity',b);}
+$('actSet').addEventListener('change',buildAct);$('fAct').addEventListener('input',e=>{if(e.target.id!=='actSet')renderAct();});$('fAct').addEventListener('change',e=>{if(e.target.id!=='actSet')renderAct();});
+buildAct();
+
 /* copy + theme */
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1600);}
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{const txt=$(b.dataset.copy).innerText;const done=()=>toast('Copied');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,()=>toast('Copy failed'));else toast('Copy failed');}));
@@ -947,7 +1022,8 @@ renderS();renderV();renderA();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
- {"version":"v1.0.0","date":"December 14, 2026","features":["First release: surgery periop management (ACR/AAHKS 2022 Table 2 with earliest-surgery and restart dates, drugs grouped by type, disease-activity block with the severe-SLE definition), vaccine planner on immunosuppression (ACR 2022, Tables 3–5) and ANA HEp-2 interpreter (ICAP 2019, AC-0 to AC-23 and AC-29) that takes several patterns and specific autoantibodies together and lists which diseases fit, and a Criteria tab scoring 14 classification sets (RA 2010, SLE 2019, SSc 2013, myositis 2017 with and without biopsy, gout 2015, ASAS axial SpA, CASPAR, GPA, MPA, EGPA, GCA and Takayasu 2022, Sjögren’s 2016, APS 2023)."],"bugs":[]}
+ {"version":"v1.1.0","date":"December 16, 2026","features":["Disease activity tab: DAS28-ESR, DAS28-CRP, CDAI, SDAI, ASDAS-CRP, BASDAI, DAPSA, SLEDAI-2K and the EUSTAR activity index, with the same formulas and cut-offs as the disease guides.","ANA & Autoantibodies: separate pattern and antibody searches, a titre or value for each result, a patient summary, and a pop-up reference table of every pattern and antibody with its related diseases.","Surgery Periop Management: drugs grouped by type, disease-activity block with the severe-SLE definition."],"bugs":[]},
+ {"version":"v1.0.0","date":"December 14, 2026","features":["First release: surgery periop management (ACR/AAHKS 2022 Table 2 with earliest-surgery and restart dates, drugs grouped by type, disease-activity block with the severe-SLE definition), vaccine planner on immunosuppression (ACR 2022, Tables 3–5) and ANA HEp-2 interpreter (ICAP 2019, AC-0 to AC-23 and AC-29) that takes several patterns and specific autoantibodies together and lists which diseases fit, with a pop-up reference table of every pattern and antibody and its related diseases, and a Criteria tab scoring 14 classification sets (RA 2010, SLE 2019, SSc 2013, myositis 2017 with and without biopsy, gout 2015, ASAS axial SpA, CASPAR, GPA, MPA, EGPA, GCA and Takayasu 2022, Sjögren’s 2016, APS 2023)."],"bugs":[]}
 ];
 const APP_VERSION=changelogData[0].version;
 const modal=document.getElementById('zclModal'),body=document.getElementById('zclBody');
@@ -1009,7 +1085,7 @@ paint();
   }
   /* everything starts folded except the main block(s) */
   function defOpen(b){
-    if(/^(history|consult note|current meds|setting & situation|picbox|dose calculator|new weekly schedule|active joints|skin — modified|muscle strength — mmt|joints — flare|patient & surgery|current drugs|hep-2 ifa result|hold or continue|vaccines|ac-[0-9]|which diseases|disease activity|classification criteria|specific autoantibodies|20[0-2][0-9])/i.test(b.dataset.zfn))return true;
+    if(/^(history|consult note|current meds|setting & situation|picbox|dose calculator|new weekly schedule|active joints|skin — modified|muscle strength — mmt|joints — flare|patient & surgery|current drugs|hep-2 ifa result|hold or continue|vaccines|ac-[0-9]|which diseases|disease activity|disease activity score|classification criteria|specific autoantibodies|20[0-2][0-9])/i.test(b.dataset.zfn))return true;
     return document.querySelector('[data-zfn]')===b;
   }
   function prep(){

@@ -373,13 +373,16 @@ input[type=number],input[type=date],input[type=text],select,textarea{border-radi
 :root[data-theme="dark"] :focus-visible{outline-color:#a5b4fc}
 button{transition-duration:.1s}
 button:active:not(:disabled){filter:brightness(.93)}
+/* Header subtitle: guideline pills (soft tint, Bronchodilator chip style) */
+.sub.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sub.gl span{display:inline-flex;align-items:center;border:1px solid var(--acc-line);background:var(--acc-wash);color:var(--acc);border-radius:999px;padding:2px 9px;font:600 11.5px/1.5 var(--sans);white-space:nowrap}
 </style><!--/bedside-skin-->
 </head>
 <body>
 <div class="top">
   <div>
     <h1>Steroid Guide</h1>
-    <div class="sub">Convert any systemic glucocorticoid dose → prednisolone · hydrocortisone · dexamethasone equivalents, where it sits against the physiologic dose, HPA-axis risk, sick-day and peri-operative stress dosing, adrenal crisis and a taper plan · ESE/Endocrine Society 2024 · Endocrine Society 2016 · EULAR</div>
+    <div class="sub gl" aria-label="Guidelines used"><span>ESE/Endocrine Society 2024</span><span>Endocrine Society 2016</span><span>EULAR 2013</span><span>ACR/VF 2021</span></div>
   </div>
   <div class="sp"></div>
   <button type="button" class="btn new" data-new>+ New case</button>
