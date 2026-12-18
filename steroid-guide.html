@@ -173,6 +173,14 @@ table.thr td:nth-child(2){min-width:150px}
 table.thr td.d{white-space:nowrap}
 table.thr td:last-child{min-width:110px}
 @media (max-width:640px){table.dose.thr{min-width:0}table.dose.thr tr{grid-template-columns:1fr 1fr;gap:4px 10px}table.dose.thr td:first-child,table.dose.thr td:nth-child(2),table.dose.thr td:last-child{grid-column:1/-1;min-width:0}table.dose.thr td.d{white-space:normal;font-size:13px;background:var(--surface-2,transparent);border-radius:6px;padding:4px 6px}table.dose.thr td.d::before{content:attr(data-l);display:block;font:600 10.5px/1.2 var(--sans,inherit);color:var(--ink-2);text-transform:none}table.dose.thr td.d small{display:inline!important;margin-left:4px}table.dose.thr tr.met{border-left:4px solid var(--warn,var(--acc));padding-left:8px}table.dose.thr tr.met td:first-child{box-shadow:none}table.dose.thr tr.met td{background:transparent}table.dose.thr tr.met{background:var(--warn-wash,var(--acc-wash))}table.dose.thr tr.met td.d{background:var(--surface)}}
+table.sdx td{width:25%;line-height:1.4}
+table.sdx td:first-child{min-width:170px}
+table.sdx td small{display:block;font-size:11.5px;line-height:1.35;margin-top:3px}
+table.sdx .muted{color:var(--ink-3)}
+table.sdx b.mgd{display:block;font:700 14px/1.3 var(--mono);color:var(--acc);margin-top:3px}
+table.sdx tr.grp th{background:var(--acc-wash);color:var(--acc);font-size:12px;padding:7px 8px}
+table.sdx tr[hidden]{display:none!important}
+@media (max-width:640px){table.sdx,table.sdx tbody{display:block}table.sdx thead{display:none}table.sdx tr{display:block;padding:10px 0;border-bottom:1px solid var(--rule)}table.sdx tr.grp{padding:0;border:0;margin-top:10px}table.sdx tr.grp th{display:block;border-radius:6px}table.sdx td,table.sdx td:first-child{display:block;width:auto;min-width:0;padding:3px 0;border:0}table.sdx td[data-l]::before{content:attr(data-l);display:block;font:600 11px/1.3 var(--sans,inherit);color:var(--ink-2)}table.sdx b.mgd{display:inline-block;margin:0 0 0 8px}}
 table.dose td b.on{font:600 10px/1 var(--mono);color:var(--acc);border:1px solid var(--acc-line);border-radius:4px;padding:2px 4px;margin-left:4px;white-space:nowrap}
 .tblwrap{overflow-x:auto}
 .brk{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
@@ -532,7 +540,7 @@ button:active:not(:disabled){filter:brightness(.93)}
   </div>
   <div id="plan"></div>
   <div class="foot">Teaching and decision-support aid. Conversions are approximate; check the patient, route, formulation and local protocol before prescribing.</div>
-  <details class="srcs"><summary>Sources</summary><div class="foot">ESE/Endocrine Society joint guideline on glucocorticoid-induced adrenal insufficiency (Beuschlein F et al., <i>J Clin Endocrinol Metab</i> 2024, doi 10.1210/clinem/dgae250) — equivalence table (Table 1), physiologic dose, risk factors (Table 3), taper (Table 4), stress dosing (Table 8), adrenal crisis; Endocrine Society primary adrenal insufficiency guideline (Bornstein SR et al., <i>J Clin Endocrinol Metab</i> 2016;101:364–89); Liu D et al., <i>Allergy Asthma Clin Immunol</i> 2013;9:30 (equivalence after NICE 2012, mineralocorticoid footnote, bone monitoring); EULAR medium-to-high-dose glucocorticoid recommendations (Duru N et al., <i>Ann Rheum Dis</i> 2013;72:1905–13); ACR/Vasculitis Foundation 2021 dose definitions; EULAR 2025 PMR / large-vessel vasculitis recommendations (starting doses). No Thai guideline on glucocorticoid dosing or adrenal insufficiency was found, so these international sources are the main ones.</div></details>
+  <details class="srcs"><summary>Sources</summary><div class="foot">ESE/Endocrine Society joint guideline on glucocorticoid-induced adrenal insufficiency (Beuschlein F et al., <i>J Clin Endocrinol Metab</i> 2024, doi 10.1210/clinem/dgae250) — equivalence table (Table 1), physiologic dose, risk factors (Table 3), taper (Table 4), stress dosing (Table 8), adrenal crisis; Endocrine Society primary adrenal insufficiency guideline (Bornstein SR et al., <i>J Clin Endocrinol Metab</i> 2016;101:364–89); Liu D et al., <i>Allergy Asthma Clin Immunol</i> 2013;9:30 (equivalence after NICE 2012, mineralocorticoid footnote, bone monitoring); EULAR medium-to-high-dose glucocorticoid recommendations (Duru N et al., <i>Ann Rheum Dis</i> 2013;72:1905–13); ACR/Vasculitis Foundation 2021 dose definitions; doses by condition: Barcellini W, Fattizzo B, <i>Hematology ASH Educ Program</i> 2025;2025:305–11 (warm AIHA; a review, not a guideline); Mulder FVM et al., <i>Front Immunol</i> 2023;14:1228142 (cold agglutinin disease); ASH 2026 ITP guideline (Cuker A et al., <i>Blood Adv</i> 2026;10:7076–97); critical ITP bleeding guideline (Chowdhury SR et al., <i>Blood Adv</i> 2026;10:5558–75); EULAR SLE 2023 (Fanouriakis A et al., <i>Ann Rheum Dis</i> 2024;83:15–29); KDIGO lupus nephritis 2024; EULAR PMR / large-vessel vasculitis 2025; ACR/Vasculitis Foundation 2021 (GCA/TAK, ANCA, PAN); EULAR ANCA vasculitis 2022 (Hellmich B et al., <i>Ann Rheum Dis</i> 2024;83:30–47); SHARE IgA vasculitis 2019; BSR myositis 2022; IgG4-RD international consensus 2015; EULAR Behçet’s 2018; TRA gout 2026 (Thai); EULAR CPPD 2011; EULAR RA 2025 (Smolen JS et al., <i>Ann Rheum Dis</i> 2026) and ACR RA 2021; EULAR Sjögren’s 2020; EULAR/PReS Still’s 2024; EULAR systemic sclerosis 2023; EULAR APS 2019. Full text of the first AIHA international consensus (2020) could not be reached. No Thai guideline on AIHA, ITP, glucocorticoid dosing or adrenal insufficiency was found; the Thai gout guideline is used for gout, and international sources for the rest.</div></details>
 </main>
 </div>
 <nav class="mtabs" aria-label="View">
@@ -613,6 +621,75 @@ function secLevel(S){
   if(chk('prevCrisis'))b+=li('NOW','Previous adrenal crisis: highest-risk group — check the emergency injection kit and sick-day plan today','ESE/ES 2024 Table 9');
   b+=`</ul>`;
   return sec('a','LVL','Dose level assessment','Physiologic vs anti-inflammatory · HPA-axis risk',b);
+}
+
+/* Starting dose by condition — every number is from the named source; null / 'N/A' where the source gives no dose.
+   kg:[lo,hi] mg/kg/day · max: cap the source states · mg:[lo,hi] mg/day · by: weight-banded dose */
+const DX=[
+  {g:'Blood'},
+  {n:'Warm autoimmune haemolytic anaemia (AIHA)',k:'aiha waiha hemolytic anemia lupus sle',kg:[1,1],p:'Severe: methylprednisolone 250 mg/day × 3 days (or up to 10 mg/kg/day for a few days), or dexamethasone 40 mg/day × 4 days',t:'Response in about 2–3 weeks. Once responding (ideally Hb >10 g/dL) taper slowly and stop over 4–6 months; shorter if mild',s:'ASH Education Program 2025 (review)'},
+  {n:'Cold agglutinin disease',k:'cad cold aiha hemolytic anemia',na:'Not a standard treatment: steroids are largely ineffective',p:'N/A',t:'May be considered in a haemolytic crisis, without delaying more effective treatment',s:'Mulder 2023 (review)'},
+  {n:'Immune thrombocytopenia (ITP), adult, newly diagnosed',k:'itp low platelets thrombocytopenia',kg:[0.5,2],x:'or dexamethasone 40 mg/day × 4 days, 1–3 cycles 2–4 weeks apart',w:'Platelets <30 ×10⁹/L; at ≥30 with no or minor bleeding, observe',p:'See critical bleeding',t:'Total ≤6 weeks including the taper. ASH 2026 suggests adding rituximab or a thrombopoietic agent rather than steroid alone',s:'ASH 2026 (and 2019 R1, R3, R4)'},
+  {n:'ITP with critical bleeding, adult',k:'itp emergency intracranial haemorrhage platelets thrombocytopenia',na:'Use the IV dose',p:'Dexamethasone 40 mg/day × 4 days, or methylprednisolone 1 g/day × 3 days',t:'Give together with IVIG, platelet transfusion, tranexamic acid and a TPO-receptor agonist',s:'McMaster ITP emergency guideline 2026'},
+  {g:'Lupus'},
+  {n:'SLE, moderate to severe',k:'sle lupus flare',na:'By organ and severity; no single dose given',p:'Methylprednisolone 125–1000 mg/day × 1–3 days can be considered',t:'Reduce to ≤5 mg/day, and stop when possible',s:'EULAR 2023 R2'},
+  {n:'SLE, severe thrombocytopenia',k:'sle lupus low platelets itp',kg:[0.5,0.7],w:'Platelets below 20–30 ×10⁹/L',p:'Pulse methylprednisolone first (125–1000 mg/day × 1–3 days)',t:'Taper, with an early steroid-sparing drug; ± IVIG',s:'EULAR 2023 R2, R7'},
+  {n:'Lupus nephritis, reduced-dose scheme',k:'sle ln kidney',kg:[0.5,0.6],max:40,p:'Methylprednisolone 0.25–0.5 g/day, up to 3 days (usually included)',t:'0.3–0.4 mg/kg in weeks 3–4, 15 mg in weeks 5–6, 5 mg in weeks 11–12, then 2.5 mg',s:'KDIGO 2024 Figure 7'},
+  {n:'Lupus nephritis, moderate-dose scheme',k:'sle ln kidney',kg:[0.6,0.7],max:50,p:'Methylprednisolone 0.25–0.5 g/day, up to 3 days (often included)',t:'0.5–0.6 mg/kg in weeks 3–4, 20 mg in weeks 5–6, 10 mg in weeks 11–12, 5 mg in weeks 17–20, then <5 mg',s:'KDIGO 2024 Figure 7'},
+  {n:'Lupus nephritis, high-dose scheme',k:'sle ln kidney',kg:[0.8,1],max:80,p:'None, or methylprednisolone 0.25–0.5 g/day, up to 3 days',t:'0.6–0.7 mg/kg in weeks 3–4, 30 mg in weeks 5–6, 15 mg in weeks 11–12, 5 mg in weeks 21–24, then <5 mg',s:'KDIGO 2024 Figure 7'},
+  {n:'Neuropsychiatric SLE, inflammatory',k:'npsle lupus cns',na:'N/A — steroid recommended, no dose given',p:'N/A',t:'With an immunosuppressant',s:'EULAR 2023 R6'},
+  {g:'Vasculitis & PMR'},
+  {n:'Polymyalgia rheumatica (PMR)',k:'pmr',mg:[15,25],p:'N/A',t:'10 mg/day within 1–2 months; aim to stop within 1 year',s:'EULAR 2025 R3'},
+  {n:'Giant cell arteritis (GCA)',k:'gca temporal arteritis',mg:[40,60],p:'See threatened vision',t:'15–20 mg/day within 2–3 months; aim to stop within 12–18 months',s:'EULAR 2025 R4'},
+  {n:'GCA with threatened or lost vision',k:'gca eye blindness',mg:[40,60],p:'Methylprednisolone 500–1000 mg/day × 3–5 days (ACR/VF); 0.25–1 g/day up to 3 days (EULAR)',t:'Then as for GCA',s:'ACR/VF 2021 · EULAR 2025 R4'},
+  {n:'Takayasu arteritis (TAK)',k:'tak',mg:[40,60],p:'Only if life- or organ-threatening: 500–1000 mg/day × 3–5 days (ACR/VF)',t:'15–20 mg/day within 2–3 months; aim to stop within 12–18 months. Combine with a steroid-sparing drug',s:'EULAR 2025 R5 · ACR/VF 2021'},
+  {n:'GPA / MPA',k:'gpa mpa anca wegener',by:w=>w<50?50:w<=75?60:75,bt:'50 mg if <50 kg, 60 mg if 50–75 kg, 75 mg if >75 kg',p:'Severe (e.g. eGFR <50 or alveolar haemorrhage): methylprednisolone 1–3 g in total over days 1–3',t:'About half the dose in week 2 (25 / 30 / 40 mg), then step down to 5 mg/day by 4–5 months',s:'EULAR 2022 R5, Table 4'},
+  {n:'EGPA, severe',k:'egpa churg strauss anca',kg:[1,1],max:80,p:'Or methylprednisolone 500–1000 mg/day × 3–5 days',t:'N/A — no fixed schedule',s:'ACR/VF 2021'},
+  {n:'Polyarteritis nodosa (PAN), severe',k:'pan',kg:[1,1],max:80,p:'Pulse preferred first: methylprednisolone 500–1000 mg/day × 3–5 days',t:'Best length not established; individualise',s:'ACR/VF 2021'},
+  {n:'IgA vasculitis, child',k:'igav hsp henoch',kg:[1,2],p:'Severe: methylprednisolone 10–30 mg/kg/day (max 1 g) × 3 days',t:'For example 1–2 weeks, then wean over the next 2 weeks',s:'SHARE 2019'},
+  {g:'Muscle, IgG4-RD & Behçet’s'},
+  {n:'Myositis, adult',k:'iim dermatomyositis polymyositis',kg:[0.5,1],x:'usually 40–60 mg/day',p:'To consider, especially if gut absorption is in doubt; adult dose N/A',t:'By clinical response, with a steroid-sparing drug',s:'BSR 2022'},
+  {n:'Myositis, child',k:'jdm juvenile dermatomyositis',kg:[1,2],p:'Methylprednisolone 30 mg/kg/day (max 1 g/day)',t:'By clinical response, with methotrexate in most',s:'BSR 2022'},
+  {n:'IgG4-related disease',k:'igg4 autoimmune pancreatitis aip',mg:[30,40],p:'N/A',t:'Hold 2–4 weeks, then −10 mg every 2 weeks to 20 mg, then −5 mg every 2 weeks; many centres stop at 3–6 months',s:'International consensus 2015'},
+  {n:'Behçet’s, parenchymal brain disease',k:'behcet neuro cns',kg:[1,1],p:'First: methylprednisolone 1 g/day, up to 7 days',t:'Oral dose for 1 month, then −5 to 10 mg every 10–15 days; with azathioprine',s:'EULAR 2018 R9'},
+  {n:'Behçet’s, arterial aneurysm',k:'behcet pulmonary artery vascular',kg:[1,1],p:'First: methylprednisolone pulse × 3 (dose not given)',t:'N/A; with cyclophosphamide',s:'EULAR 2018 (text)'},
+  {n:'Behçet’s, sight-threatening uveitis',k:'behcet eye',na:'N/A — “high dose”, no figure given',p:'N/A',t:'Only together with an immunosuppressant',s:'EULAR 2018 R2'},
+  {g:'Joints, crystals & other'},
+  {n:'Gout flare',k:'gout',mg:[30,35],p:'N/A',t:'4–5 days',s:'TRA 2026 (Thai)'},
+  {n:'CPPD, acute arthritis',k:'cppd pseudogout',na:'N/A — short tapering course, no dose given',p:'N/A',t:'When joint injection is not possible; alternative to colchicine or NSAID',s:'EULAR 2011'},
+  {n:'Rheumatoid arthritis, bridging',k:'ra',na:'N/A — no dose set; different regimens accepted',p:'N/A',t:'Taper and stop as fast as feasible; ACR advises against ≥3 months',s:'EULAR 2025 R5 · ACR 2021'},
+  {n:'Sjögren’s, systemic disease',k:'sjogren',kg:[0,0.5],p:'Severe: methylprednisolone pulse first (dose not given)',t:'Stop, or ≤5 mg/day',s:'EULAR 2020 R8'},
+  {n:'Still’s disease',k:'aosd still',na:'N/A — starting dose not given',p:'N/A',t:'Below 0.1–0.2 mg/kg/day by month 3, none by month 6',s:'EULAR/PReS 2024 R5'},
+  {n:'Systemic sclerosis',k:'ssc scleroderma',na:'N/A — no dose given',p:'N/A',t:'If a steroid is needed, monitor blood pressure regularly (renal crisis)',s:'EULAR 2023'},
+  {n:'Catastrophic APS',k:'caps antiphospholipid',na:'N/A — no dose given',p:'N/A',t:'With heparin and plasma exchange or IVIG',s:'EULAR 2019 R12'}
+];
+let sdxQ='';
+function sdxDose(d,w){
+  const rd=v=>Math.round(v/5)*5,rg=(a,b)=>a===b?`${a}`:`${a}–${b}`;
+  if(d.na)return [d.na,''];
+  if(d.mg)return [`${rg(d.mg[0],d.mg[1])} mg/day`,''];
+  if(d.by)return [d.bt,has(w)&&w>0?`${d.by(w)} mg/day`:''];
+  const [lo,hi]=d.kg,c=v=>Math.min(rd(v*w),d.max||Infinity);
+  return [`${lo?rg(lo,hi):'≤'+hi} mg/kg/day${d.max?` (max ${d.max} mg)`:''}`,has(w)&&w>0?`${lo?rg(c(lo),c(hi)):'≤'+c(hi)} mg/day`:''];
+}
+function sdxFilter(){
+  const t=sdxQ.trim().toLowerCase(),box=$('plan').querySelector('table.sdx');if(!box)return;
+  let g=null,n=0,tot=0;const end=()=>{if(g)g.hidden=!g.dataset.n;};
+  [...box.tBodies[0].rows].forEach(tr=>{
+    if(tr.classList.contains('grp')){end();g=tr;g.dataset.n='';return;}
+    const hit=t.split(/\s+/).every(x=>tr.dataset.k.includes(x));tr.hidden=!hit;if(hit){n++;g.dataset.n='1';}});
+  end();$('sdxNone').hidden=n>0;
+}
+function secStart(S){
+  let b=`<label class="fld"><span>Find a condition</span><input id="sdxQ" type="search" value="${esc(sdxQ)}" placeholder="e.g. AIHA, ITP, lupus nephritis" autocomplete="off"></label>`
+    +`<div class="hint">Prednisolone-equivalent, usual adult starting dose. ${has(S.wt)&&S.wt>0?`Worked out for <b>${r(S.wt,1)} kg</b>, rounded to 5 mg.`:'Enter a weight in card 02 to see mg/day.'} N/A = the source gives no dose.</div>`
+    +`<div class="tblwrap"><table class="dose sdx"><thead><tr><th>Condition</th><th>Oral start</th><th>IV pulse</th><th>Taper and target</th></tr></thead><tbody>`;
+  DX.forEach(d=>{
+    if(d.g){b+=`<tr class="grp"><th colspan="4">${d.g}</th></tr>`;return;}
+    const [a,mg]=sdxDose(d,S.wt),na=x=>/^N\/A/.test(x)?`<span class="muted">${x}</span>`:x;
+    b+=`<tr data-k="${esc((d.n+' '+d.k).toLowerCase())}"><td><b>${d.n}</b>${d.w?`<small>${d.w}</small>`:''}<small class="muted">${d.s}</small></td><td data-l="Oral start">${na(a)}${mg?`<b class="mgd">${mg}</b>`:''}${d.x?`<small>${d.x}</small>`:''}</td><td data-l="IV pulse">${na(d.p)}</td><td data-l="Taper and target">${na(d.t)}</td></tr>`;});
+  b+=`</tbody></table></div><div class="hint" id="sdxNone" hidden>No condition matches. Clear the box to see all of them.</div><div class="hint">No Thai guideline for AIHA or ITP was found (Thai Society of Hematology guideline page checked December 2026). Exclude infection before high-dose steroid, and individualise for diabetes, age and pregnancy.</div>`;
+  return sec('p','RX','Starting dose by condition',`${DX.filter(d=>d.n).length} conditions, each with its source`,b);
 }
 
 /* Thresholds by condition — each from the named source; values in prednisolone-equivalent mg/day unless the source names the drug */
@@ -765,11 +842,8 @@ function secAnti(){
    ['Moderate','0.5 mg/kg/day, generally 10–40 mg/day','ACR/VF 2021'],
    ['High oral','1 mg/kg/day, generally up to 80 mg/day','ACR/VF 2021'],
    ['Pulse IV','Methylprednisolone 500–1000 mg/day for 3–5 days','ACR/VF 2021']].forEach(x=>b+=`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td></tr>`);
-  b+=`</tbody></table></div><h4>Disease starting doses (from the rheum guides)</h4><ul class="it">`;
-  b+=li('','Polymyalgia rheumatica: 15–25 mg/day','EULAR 2025 PMR / large-vessel vasculitis');
-  b+=li('','Giant cell arteritis / Takayasu: 40–60 mg/day; IV pulse if threatened vision loss','EULAR 2025; ACR/VF 2021');
-  b+=li('','ANCA vasculitis (severe): pulse then reduced-dose weight-banded taper (PEXIVAS)','ACR/VF 2021; EULAR 2022');
-  b+=`</ul><div class="hint">The EULAR 2002 nomenclature also splits medium/high/very-high/pulse bands; its full text could not be checked, so those cut-offs are not shown.</div>`;
+  b+=`</tbody></table></div>`;
+  b+=`<div class="hint">Doses for each disease are in Starting dose by condition. The EULAR 2002 nomenclature also splits medium/high/very-high/pulse bands; its full text could not be checked, so those cut-offs are not shown.</div>`;
   return sec('p','AI','Anti-inflammatory dose reference','Dose labels used in guidelines',b);
 }
 
@@ -801,12 +875,14 @@ function render(){
   $('tiles').innerHTML=t;
   $('mSum').textContent=has(S.predEq)?`Pred ${r(S.predEq,1)} mg`:'—';
   $('mJ').textContent=has(S.dose)?`${r(S.dose)} mg ${NAME[S.drug]}`:'drug & dose';
-  $('plan').innerHTML=alerts(S)+secLevel(S)+secThr(S)+secConv(S)+secReplace(S)+secStress(S)+secTaper(S)+secAnti()+secMon(S);
+  $('plan').innerHTML=alerts(S)+secLevel(S)+secStart(S)+secThr(S)+secConv(S)+secReplace(S)+secStress(S)+secTaper(S)+secAnti()+secMon(S);
+  sdxFilter();
 }
 
 /* ---------- wiring ---------- */
 $('f').addEventListener('input',render);$('f').addEventListener('change',render);
 $('plan').addEventListener('change',e=>{if(e.target.name==='pace')render();});
+$('plan').addEventListener('input',e=>{if(e.target.id==='sdxQ'){sdxQ=e.target.value;sdxFilter();}});
 $('quick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('dose').value=b.dataset.q;render();});
 const mobile=()=>window.matchMedia('(max-width:980px)').matches;
 function setView(v,noScroll){document.body.dataset.view=v;document.querySelectorAll('.mtabs [data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(!noScroll&&mobile())window.scrollTo(0,0);}
@@ -814,18 +890,19 @@ document.querySelectorAll('.mtabs [data-view]').forEach(b=>b.addEventListener('c
 setView('inputs',true);
 let toastTimer;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),1600);}
-document.querySelectorAll('[data-new]').forEach(b=>b.addEventListener('click',()=>{$('f').reset();render();setView('inputs');window.scrollTo(0,0);toast('Ready for a new case');}));
+document.querySelectorAll('[data-new]').forEach(b=>b.addEventListener('click',()=>{$('f').reset();sdxQ='';render();setView('inputs');window.scrollTo(0,0);toast('Ready for a new case');}));
 function planText(){
   const L=['STEROID PLAN (ESE/ES 2024 · Endocrine Society 2016 · EULAR)'];
   L.push('Summary: '+[...document.querySelectorAll('#tiles .tile')].map(t=>t.querySelector('.k').textContent+' '+t.querySelector('.v').textContent.replace(/\s+/g,' ').trim()).join(' · '));
   document.querySelectorAll('#plan > .alert, #plan > .sec').forEach(el=>{
     if(el.classList.contains('alert')){L.push('','!! '+el.innerText.replace(/\s*\n+\s*/g,' — '));return;}
+    if(el.querySelector('#sdxQ')&&!sdxQ.trim())return; /* the full dose table is a look-up: copied only when filtered */
     L.push('','== '+el.querySelector('h3').textContent.toUpperCase()+' ==');
     el.querySelectorAll('.bd > *').forEach(ch=>{
       if(ch.tagName==='H4')L.push('','-- '+ch.textContent);
       else if(ch.classList.contains('verdict'))L.push('> '+ch.innerText.replace(/\s+/g,' ').trim());
       else if(ch.tagName==='UL')ch.querySelectorAll('li').forEach(x=>{const c=x.querySelector('.cls').textContent;L.push('  - '+(c!=='•'?'['+c+'] ':'')+x.querySelector('.tx').innerText.replace(/\s*\n+\s*/g,' — '));});
-      else if(ch.classList.contains('tblwrap'))ch.querySelectorAll('tbody tr').forEach(tr=>L.push('  - '+[...tr.cells].map(td=>td.innerText.replace(/\s*\n+\s*/g,' ').trim()).join(' | ')));
+      else if(ch.classList.contains('tblwrap'))ch.querySelectorAll('tbody tr:not([hidden]):not(.grp)').forEach(tr=>L.push('  - '+[...tr.cells].map(td=>td.innerText.replace(/\s*\n+\s*/g,' ').trim()).join(' | ')));
       else if(ch.innerText.trim())L.push(ch.innerText.trim());
     });
   });
@@ -851,7 +928,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
- {"version":"v1.2.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button, in the header; the source list is folded under Sources and the decision-support note stays visible."],"bugs":[]},
+ {"version":"v1.3.0","date":"December 18, 2026","features":["Starting dose by condition: a searchable table of 31 conditions (AIHA, ITP, lupus, vasculitis, PMR, myositis, IgG4-RD, Behçet’s, gout and more) with the oral start, IV pulse, taper and source. Enter a weight to see mg/day with the source’s maximum applied; N/A where the source gives no dose.","Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button, in the header; the source list is folded under Sources and the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.1.0","date":"December 16, 2026","features":["Dose thresholds by condition: a table of guideline triggers (physiologic range, HPA-axis suppression, dose bands, osteoporosis care, PJP prophylaxis, vaccine immunosuppression, stress cover) with the threshold for each glucocorticoid; rows the entered dose and duration meet are highlighted.",],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background."]},
  {"version":"v1.0.0","date":"December 14, 2026","features":["First release: convert any systemic glucocorticoid (hydrocortisone, cortisone, prednis(ol)one, methylprednisolone, triamcinolone, deflazacort, dexamethasone, betamethasone) using the ESE/Endocrine Society 2024 or Liu 2013 / NICE table; physiologic vs anti-inflammatory dose level; HPA-axis risk factors; sick-day, peri-operative and labour stress dosing; adrenal crisis; taper plan from ESE/ES 2024 Table 4; physiologic replacement for adrenal insufficiency; anti-inflammatory dose labels."],"bugs":[]}
 ];
@@ -915,7 +992,7 @@ paint();
   }
   /* everything starts folded except the main block(s) */
   function defOpen(b){
-    if(/^(history|consult note|current meds|setting & situation|picbox|dose calculator|new weekly schedule|active joints|skin — modified|muscle strength — mmt|joints — flare|steroid converter|dose level assessment|dose conversion)/i.test(b.dataset.zfn))return true;
+    if(/^(history|consult note|current meds|setting & situation|picbox|dose calculator|new weekly schedule|active joints|skin — modified|muscle strength — mmt|joints — flare|steroid converter|dose level assessment|starting dose by condition|dose conversion)/i.test(b.dataset.zfn))return true;
     return document.querySelector('[data-zfn]')===b;
   }
   function prep(){
