@@ -376,6 +376,29 @@ button:active:not(:disabled){filter:brightness(.93)}
 /* Header subtitle: guideline pills (soft tint, Bronchodilator chip style) */
 .sub.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .sub.gl span{display:inline-flex;align-items:center;border:1px solid var(--acc-line);background:var(--acc-wash);color:var(--acc);border-radius:999px;padding:2px 9px;font:600 11.5px/1.5 var(--sans);white-space:nowrap}
+/* Phone header: title + theme + menu button; pills, Reference, Collapse all and New case sit in the menu */
+.hm{display:none}
+@media (max-width:640px){
+  .top{flex-wrap:wrap;align-items:center}
+  .top>div:first-child{flex:1 1 calc(100% - 104px);min-width:0}
+  .top>.zth{order:1}
+  .top.hm-on>.zth,.top.hm-on>.hm{align-self:flex-start}
+  .top>.hm{order:2;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--rule);border-radius:50%;background:var(--surface);color:var(--ink-2);cursor:pointer;flex:0 0 auto}
+  .top>.hm svg{display:block;width:20px;height:20px;fill:currentColor}
+  .top.hm-on>.hm{background:var(--acc-wash);border-color:var(--acc-line);color:var(--acc)}
+  .top>.rf-btn,.top>.zf-all,.top>.btn.new{order:3}
+  .top:not(.hm-on) .sub,.top:not(.hm-on)>.rf-btn,.top:not(.hm-on)>.zf-all,.top:not(.hm-on)>.btn.new{display:none!important}
+}
+/* Folded source list */
+.srcs{margin-top:8px;border-top:1px solid var(--rule);color:var(--ink-3)}
+.srcs summary{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:4px 6px 4px 2px;font:600 12.5px/1.2 var(--sans);color:var(--ink-2);cursor:pointer;list-style:none}
+.srcs summary::-webkit-details-marker{display:none}
+.srcs summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.srcs[open] summary::before{transform:rotate(45deg)}
+.srcs .foot{margin:2px 0 10px}
+/* One New case button: header on a wide screen, first card on a phone */
+@media (min-width:641px){.card h2 .btn.new[data-new]{display:none}}
+@media (max-width:640px){body:has(.card h2 [data-new]) .top>.btn.new{display:none!important}.srcs summary{min-height:44px}}
 </style><!--/bedside-skin-->
 </head>
 <body>
@@ -537,13 +560,11 @@ button:active:not(:disabled){filter:brightness(.93)}
     </div>
   </section>
 
-  <div class="row" style="margin-bottom:24px"><button type="button" class="btn new" data-new>Clear all details — start new case</button></div>
 </form>
 
 <main id="out" aria-live="polite">
   <div class="plan-head">
     <h2>SLE management plan</h2>
-    <button type="button" class="btn new" data-new>+ New case</button>
     <button type="button" class="btn" id="copyBtn">Copy plan as text</button>
     <button type="button" class="btn" onclick="window.print()">Print</button>
   </div>
@@ -557,10 +578,8 @@ button:active:not(:disabled){filter:brightness(.93)}
   </div>
   <div id="plan"></div>
   <div id="lib"></div>
-  <div class="foot">
-    Based on the 2023 EULAR recommendations for SLE (Fanouriakis A et al., <i>Ann Rheum Dis</i> 2024;83:15–29), KDIGO 2024 Clinical Practice Guideline for Lupus Nephritis, the 2024 ACR LN guideline summary, EULAR 2019 APS recommendations, EULAR 2016 / ACR 2020 reproductive-health guidance, AAO 2016 HCQ screening and ACR 2022 GIOP guidance. Classification by EULAR/ACR 2019; activity by SLEDAI-2K; eGFR by CKD-EPI 2021 (race-free). Remission/LLDAS per DORIS 2021 / APLC.
-    <br>Teaching and decision-support aid. Doses are typical adult ranges — check local formulary, product labelling, renal/hepatic function and the individual patient before prescribing. Organ-threatening SLE should be co-managed with rheumatology and the relevant specialty.
-  </div>
+  <div class="foot">Teaching and decision-support aid. Doses are typical adult ranges — check local formulary, product labelling, renal/hepatic function and the individual patient before prescribing. Organ-threatening SLE should be co-managed with rheumatology and the relevant specialty.</div>
+  <details class="srcs"><summary>Sources</summary><div class="foot">Based on the 2023 EULAR recommendations for SLE (Fanouriakis A et al., <i>Ann Rheum Dis</i> 2024;83:15–29), KDIGO 2024 Clinical Practice Guideline for Lupus Nephritis, the 2024 ACR LN guideline summary, EULAR 2019 APS recommendations, EULAR 2016 / ACR 2020 reproductive-health guidance, AAO 2016 HCQ screening and ACR 2022 GIOP guidance. Classification by EULAR/ACR 2019; activity by SLEDAI-2K; eGFR by CKD-EPI 2021 (race-free). Remission/LLDAS per DORIS 2021 / APLC.</div></details>
 </main>
 </div>
 <nav class="mtabs" aria-label="View">
@@ -1385,6 +1404,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+ {"version":"v1.3.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.2.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest)."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]},
  {"version":"v1.1.0","date":"December 14, 2026","features":["Every block can be folded: tap its header to open or close it, or use Collapse all / Expand all at the top. Blocks start folded except the first one, and the app remembers what you opened."],"bugs":["Hydroxychloroquine at eGFR <30: reduce by at least 25% (KDIGO 2024 lupus nephritis) — was \"~25–50%\"."]},
  {"version":"v1.0.3","date":"October 7, 2026","features":["Plan blocks are colour-coded: disease activity and assessment in blue, treatment-step and drug-dosing blocks in green, monitoring in orange."],"bugs":[]},
@@ -1549,5 +1569,11 @@ paint();
 @media (max-width:640px){.rf-ov{padding:0}.rf-pn{border-radius:0;min-height:100%}.rf-hd{border-radius:0}.rf-btn{padding:6px 10px;font-size:12px}}
 @media print{.rf-btn,.rf-ov{display:none!important}}
 </style><div class="rf-ov" id="rfOv" hidden role="dialog" aria-modal="true" aria-labelledby="rfT"><div class="rf-pn"><div class="rf-hd"><h2 id="rfT">Reference table<button type="button" class="rf-x" id="rfX" aria-label="Close">×</button></h2><nav class="rf-nav"><a href="#rf-0" data-rf="0">Pathogenesis</a><a href="#rf-1" data-rf="1">Genetic vs Environmental Factors</a><a href="#rf-2" data-rf="2">Clinical Symptoms</a><a href="#rf-3" data-rf="3">Diagnostic Criteria</a><a href="#rf-4" data-rf="4">Antibodies and Markers</a><a href="#rf-5" data-rf="5">Activity and Classification</a><a href="#rf-6" data-rf="6">Management</a><a href="#rf-7" data-rf="7">Safety</a></nav></div><div class="rf-bd"><section class="rf-s" id="rf-0"><h3><b>1</b>Pathogenesis</h3><ul><li>Autoantibodies (ANA, anti-dsDNA, anti-Sm, aPL) appear years before clinical onset<sup>R</sup></li><li>Immune complexes deposit in kidney, skin and CNS and drive local inflammation<sup>R</sup></li><li>B cells lose tolerance; T follicular helper cells drive germinal-centre plasma cells<sup>R</sup></li><li>Type I interferon, triggered by nucleic acids via Toll-like receptors, links innate and adaptive immunity<sup>R</sup></li><li>Some drugs can induce lupus: procainamide, hydralazine, minocycline, methyldopa, chlorpromazine<sup>R</sup></li></ul></section><section class="rf-s" id="rf-1"><h3><b>2</b>Genetic vs Environmental Factors</h3><ul><li class="rf-sub">Genetic — strongest first</li><li>Rare complement deficiencies (C1q, C4): the strongest single-gene risk — up to ~90% develop SLE with congenital C4 deficiency; C4A-null allele doubles risk<sup>R</sup></li><li>HLA class II (HLA-DRB1 / DQB1 haplotype; HLA-DR3, HLA-B8): the most significant common locus, linked to autoantibody production<sup>R</sup></li><li>Type I interferon pathway variants (IRF5, IRF7, miR-146a)<sup>R</sup></li><li>Men with SLE carry a higher genetic risk score than women<sup>R</sup></li><li class="rf-sub">Environmental — strongest first</li><li>Tobacco smoking: dose-dependent risk, especially anti-dsDNA-positive SLE; adds to genetic risk<sup>R</sup></li><li>UV light: 93% of patients react abnormally to UV / visible light<sup>R</sup></li><li>EBV infection (meta-analysis of 25 case-control studies)<sup>R</sup></li><li>Crystalline silica, heavy metals (mercury), pesticides, air pollution<sup>R</sup></li><li>Drugs (procainamide, hydralazine, minocycline and others) and interferon-α therapy<sup>R</sup></li><li>Oestrogen-containing products; obesity; depression (in women)<sup>R</sup></li><li>Low vitamin D in carriers of a risk allele<sup>R</sup></li></ul></section><section class="rf-s" id="rf-2"><h3><b>3</b>Clinical Symptoms</h3><ul><li>Multi-organ: skin, joints, kidneys, brain, lungs, blood vessels; mostly women of child-bearing age<sup>R</sup></li><li>Malar rash (spares nasolabial folds), discoid rash, photosensitivity, painless oral ulcers<sup>R</sup></li><li>Non-erosive arthritis, pleuritis / pericarditis<sup>R</sup></li><li>Lupus nephritis (proteinuria &gt;0.5 g/day or cellular casts) — strong predictor of death<sup>R</sup></li><li>Seizures, psychosis; haemolytic anaemia, leucopenia, thrombocytopenia<sup>R</sup></li></ul></section><section class="rf-s" id="rf-3"><h3><b>4</b>Diagnostic Criteria</h3><ul><li>Entry: ANA ≥1:80 on HEp-2 cells (ever)<sup>C</sup></li><li>Weighted items in 7 clinical and 3 immunological domains; only the highest item per domain counts<sup>C</sup></li><li>Classify as SLE with ≥10 points and at least one clinical criterion<sup>C</sup></li></ul></section><section class="rf-s" id="rf-4"><h3><b>5</b>Antibodies and Markers</h3><ul><li>ANA — entry criterion<sup>C</sup></li><li>Anti-dsDNA or anti-Sm: 6 points<sup>C</sup></li><li>Low C3 or low C4: 3 points; low C3 and C4: 4 points<sup>C</sup></li><li>Antiphospholipid antibodies: 2 points<sup>C</sup></li></ul></section><section class="rf-s" id="rf-5"><h3><b>6</b>Activity and Classification</h3><ul><li>Activity: SLEDAI-2K (in this guide and the Disease activity tool)<sup>E</sup></li><li>Target: remission, or low disease activity if remission cannot be reached<sup>E</sup></li><li>Lupus nephritis classed by kidney biopsy (ISN/RPS)<sup>K</sup></li></ul></section><section class="rf-s" id="rf-6"><h3><b>7</b>Management</h3><ul><li>Hydroxychloroquine for every patient unless contraindicated, ≤5 mg/kg actual body weight/day<sup>E</sup></li><li>Glucocorticoid: maintenance ≤5 mg/day prednisone-equivalent and withdraw when possible<sup>E</sup></li><li>Not controlled: add methotrexate, azathioprine or mycophenolate, or belimumab / anifrolumab<sup>E</sup></li><li>Lupus nephritis: mycophenolate or low-dose IV cyclophosphamide with glucocorticoid; belimumab or a calcineurin inhibitor may be added<sup>E</sup></li></ul></section><section class="rf-s" id="rf-7"><h3><b>8</b>Safety</h3><ul><li>Hydroxychloroquine retinal screening at baseline, then yearly after 5 years<sup>E</sup></li><li>Vaccination, bone protection and cardiovascular risk review (see Prevention block)<sup>E</sup></li><li>Drug-induced lupus: review procainamide, hydralazine, minocycline<sup>R</sup></li></ul></section><div class="rf-src"><b style="font-family:inherit">Sources</b><p><b>R</b> — Dai X, Fan Y, Zhao X. Systemic lupus erythematosus: updated insights on the pathogenesis, diagnosis, prevention and therapeutics. Signal Transduct Target Ther 2025;10:102 (doi:10.1038/s41392-025-02168-0)</p><p><b>C</b> — EULAR/ACR 2019 SLE classification criteria (Aringer M et al., Ann Rheum Dis 2019)</p><p><b>E</b> — EULAR 2023 SLE recommendations (Fanouriakis A et al., Ann Rheum Dis 2024)</p><p><b>K</b> — KDIGO 2024 lupus nephritis guideline</p><p>Pathogenesis, Genetic vs Environmental Factors and Clinical Symptoms come from one open-access review per disease (R; also G, P, T or L where listed). Factors are listed strongest first, as quantified or ranked in that source. Items marked N/A are not covered by these sources.</p></div></div></div></div><script>(function(){var ov=document.getElementById('rfOv');if(!ov)return;var top=document.querySelector('.top');var b=document.createElement('button');b.type='button';b.className='rf-btn';b.id='rfBtn';b.innerHTML='&#128214; Reference';b.title='Pathogenesis, symptoms, criteria, antibodies, activity, management, safety';var nw=top&&top.querySelector('[data-new]');if(nw)nw.parentNode.insertBefore(b,nw);else if(top)top.appendChild(b);var h1=top&&top.querySelector('h1'),tt=document.getElementById('rfT');if(h1&&tt)tt.firstChild.nodeValue=h1.textContent.replace(/ *v[0-9][0-9.]* *$/,'').replace(/ (Care |Disease )?Planner$/,'')+' — reference table';var last;function open(){last=document.activeElement;ov.hidden=false;document.body.style.overflow='hidden';document.getElementById('rfX').focus();}function close(){ov.hidden=true;document.body.style.overflow='';if(last&&last.focus)last.focus();}b.addEventListener('click',open);document.getElementById('rfX').addEventListener('click',close);ov.addEventListener('click',function(e){if(e.target===ov)close();var a=e.target.closest('[data-rf]');if(a){e.preventDefault();var s=document.getElementById('rf-'+a.getAttribute('data-rf'));if(s)s.scrollIntoView({behavior:'smooth',block:'start'});}});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)close();});})();</script><!--/ref-->
+<!--hm--><script>(function(){var t=document.querySelector('.top');if(!t)return;var b=document.createElement('button');b.type='button';b.className='hm';b.title='More';
+b.setAttribute('aria-label','More: guidelines, reference, collapse, new case');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+function set(on){t.classList.toggle('hm-on',on);b.setAttribute('aria-expanded',on);}set(false);t.appendChild(b);b.addEventListener('click',function(){set(!t.classList.contains('hm-on'));});
+t.addEventListener('click',function(e){if(e.target.closest('.rf-btn,.zf-all,.btn.new'))set(false);});
+var so=[];window.addEventListener('beforeprint',function(){so=[].slice.call(document.querySelectorAll('.srcs:not([open])'));so.forEach(function(d){d.open=true;});});window.addEventListener('afterprint',function(){so.forEach(function(d){d.open=false;});});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&t.classList.contains('hm-on')){set(false);b.focus();}});})();</script><!--/hm-->
 </body>
 </html>

@@ -388,6 +388,29 @@ button:active:not(:disabled){filter:brightness(.93)}
 /* Header subtitle: guideline pills (soft tint, Bronchodilator chip style) */
 .sub.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .sub.gl span{display:inline-flex;align-items:center;border:1px solid var(--acc-line);background:var(--acc-wash);color:var(--acc);border-radius:999px;padding:2px 9px;font:600 11.5px/1.5 var(--sans);white-space:nowrap}
+/* Phone header: title + theme + menu button; pills, Reference, Collapse all and New case sit in the menu */
+.hm{display:none}
+@media (max-width:640px){
+  .top{flex-wrap:wrap;align-items:center}
+  .top>div:first-child{flex:1 1 calc(100% - 104px);min-width:0}
+  .top>.zth{order:1}
+  .top.hm-on>.zth,.top.hm-on>.hm{align-self:flex-start}
+  .top>.hm{order:2;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--rule);border-radius:50%;background:var(--surface);color:var(--ink-2);cursor:pointer;flex:0 0 auto}
+  .top>.hm svg{display:block;width:20px;height:20px;fill:currentColor}
+  .top.hm-on>.hm{background:var(--acc-wash);border-color:var(--acc-line);color:var(--acc)}
+  .top>.rf-btn,.top>.zf-all,.top>.btn.new{order:3}
+  .top:not(.hm-on) .sub,.top:not(.hm-on)>.rf-btn,.top:not(.hm-on)>.zf-all,.top:not(.hm-on)>.btn.new{display:none!important}
+}
+/* Folded source list */
+.srcs{margin-top:8px;border-top:1px solid var(--rule);color:var(--ink-3)}
+.srcs summary{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:4px 6px 4px 2px;font:600 12.5px/1.2 var(--sans);color:var(--ink-2);cursor:pointer;list-style:none}
+.srcs summary::-webkit-details-marker{display:none}
+.srcs summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.srcs[open] summary::before{transform:rotate(45deg)}
+.srcs .foot{margin:2px 0 10px}
+/* One New case button: header on a wide screen, first card on a phone */
+@media (min-width:641px){.card h2 .btn.new[data-new]{display:none}}
+@media (max-width:640px){body:has(.card h2 [data-new]) .top>.btn.new{display:none!important}.srcs summary{min-height:44px}}
 </style><!--/bedside-skin-->
 </head>
 <body>
@@ -491,13 +514,11 @@ button:active:not(:disabled){filter:brightness(.93)}
     </div>
   </section>
 
-  <div class="row" style="margin-bottom:24px"><button type="button" class="btn new" data-new>Clear all details — start new case</button></div>
 </form>
 
 <main id="out" aria-live="polite">
   <div class="plan-head">
     <h2>Steroid plan</h2>
-    <button type="button" class="btn new" data-new>+ New case</button>
     <button type="button" class="btn" id="copyBtn">Copy plan as text</button>
     <button type="button" class="btn" onclick="window.print()">Print</button>
   </div>
@@ -510,10 +531,8 @@ button:active:not(:disabled){filter:brightness(.93)}
     <span class="cls AVOID">AVOID</span>avoid / stop
   </div>
   <div id="plan"></div>
-  <div class="foot">
-    Sources: ESE/Endocrine Society joint guideline on glucocorticoid-induced adrenal insufficiency (Beuschlein F et al., <i>J Clin Endocrinol Metab</i> 2024, doi 10.1210/clinem/dgae250) — equivalence table (Table 1), physiologic dose, risk factors (Table 3), taper (Table 4), stress dosing (Table 8), adrenal crisis; Endocrine Society primary adrenal insufficiency guideline (Bornstein SR et al., <i>J Clin Endocrinol Metab</i> 2016;101:364–89); Liu D et al., <i>Allergy Asthma Clin Immunol</i> 2013;9:30 (equivalence after NICE 2012, mineralocorticoid footnote, bone monitoring); EULAR medium-to-high-dose glucocorticoid recommendations (Duru N et al., <i>Ann Rheum Dis</i> 2013;72:1905–13); ACR/Vasculitis Foundation 2021 dose definitions; EULAR 2025 PMR / large-vessel vasculitis recommendations (starting doses). No Thai guideline on glucocorticoid dosing or adrenal insufficiency was found, so these international sources are the main ones.
-    <br>Teaching and decision-support aid. Conversions are approximate; check the patient, route, formulation and local protocol before prescribing.
-  </div>
+  <div class="foot">Teaching and decision-support aid. Conversions are approximate; check the patient, route, formulation and local protocol before prescribing.</div>
+  <details class="srcs"><summary>Sources</summary><div class="foot">ESE/Endocrine Society joint guideline on glucocorticoid-induced adrenal insufficiency (Beuschlein F et al., <i>J Clin Endocrinol Metab</i> 2024, doi 10.1210/clinem/dgae250) — equivalence table (Table 1), physiologic dose, risk factors (Table 3), taper (Table 4), stress dosing (Table 8), adrenal crisis; Endocrine Society primary adrenal insufficiency guideline (Bornstein SR et al., <i>J Clin Endocrinol Metab</i> 2016;101:364–89); Liu D et al., <i>Allergy Asthma Clin Immunol</i> 2013;9:30 (equivalence after NICE 2012, mineralocorticoid footnote, bone monitoring); EULAR medium-to-high-dose glucocorticoid recommendations (Duru N et al., <i>Ann Rheum Dis</i> 2013;72:1905–13); ACR/Vasculitis Foundation 2021 dose definitions; EULAR 2025 PMR / large-vessel vasculitis recommendations (starting doses). No Thai guideline on glucocorticoid dosing or adrenal insufficiency was found, so these international sources are the main ones.</div></details>
 </main>
 </div>
 <nav class="mtabs" aria-label="View">
@@ -832,6 +851,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+ {"version":"v1.2.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button, in the header; the source list is folded under Sources and the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.1.0","date":"December 16, 2026","features":["Dose thresholds by condition: a table of guideline triggers (physiologic range, HPA-axis suppression, dose bands, osteoporosis care, PJP prophylaxis, vaccine immunosuppression, stress cover) with the threshold for each glucocorticoid; rows the entered dose and duration meet are highlighted.",],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background."]},
  {"version":"v1.0.0","date":"December 14, 2026","features":["First release: convert any systemic glucocorticoid (hydrocortisone, cortisone, prednis(ol)one, methylprednisolone, triamcinolone, deflazacort, dexamethasone, betamethasone) using the ESE/Endocrine Society 2024 or Liu 2013 / NICE table; physiologic vs anti-inflammatory dose level; HPA-axis risk factors; sick-day, peri-operative and labour stress dosing; adrenal crisis; taper plan from ESE/ES 2024 Table 4; physiologic replacement for adrenal insufficiency; anti-inflammatory dose labels."],"bugs":[]}
 ];
@@ -952,5 +972,11 @@ paint();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
+<!--hm--><script>(function(){var t=document.querySelector('.top');if(!t)return;var b=document.createElement('button');b.type='button';b.className='hm';b.title='More';
+b.setAttribute('aria-label','More: guidelines, reference, collapse, new case');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+function set(on){t.classList.toggle('hm-on',on);b.setAttribute('aria-expanded',on);}set(false);t.appendChild(b);b.addEventListener('click',function(){set(!t.classList.contains('hm-on'));});
+t.addEventListener('click',function(e){if(e.target.closest('.rf-btn,.zf-all,.btn.new'))set(false);});
+var so=[];window.addEventListener('beforeprint',function(){so=[].slice.call(document.querySelectorAll('.srcs:not([open])'));so.forEach(function(d){d.open=true;});});window.addEventListener('afterprint',function(){so.forEach(function(d){d.open=false;});});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&t.classList.contains('hm-on')){set(false);b.focus();}});})();</script><!--/hm-->
 </body>
 </html>

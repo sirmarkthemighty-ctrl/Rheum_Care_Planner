@@ -436,6 +436,29 @@ button:active:not(:disabled){filter:brightness(.93)}
 /* Header subtitle: guideline pills (soft tint, Bronchodilator chip style) */
 .sub.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .sub.gl span{display:inline-flex;align-items:center;border:1px solid var(--acc-line);background:var(--acc-wash);color:var(--acc);border-radius:999px;padding:2px 9px;font:600 11.5px/1.5 var(--sans);white-space:nowrap}
+/* Phone header: title + theme + menu button; pills, Reference, Collapse all and New case sit in the menu */
+.hm{display:none}
+@media (max-width:640px){
+  .top{flex-wrap:wrap;align-items:center}
+  .top>div:first-child{flex:1 1 calc(100% - 104px);min-width:0}
+  .top>.zth{order:1}
+  .top.hm-on>.zth,.top.hm-on>.hm{align-self:flex-start}
+  .top>.hm{order:2;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--rule);border-radius:50%;background:var(--surface);color:var(--ink-2);cursor:pointer;flex:0 0 auto}
+  .top>.hm svg{display:block;width:20px;height:20px;fill:currentColor}
+  .top.hm-on>.hm{background:var(--acc-wash);border-color:var(--acc-line);color:var(--acc)}
+  .top>.rf-btn,.top>.zf-all,.top>.btn.new{order:3}
+  .top:not(.hm-on) .sub,.top:not(.hm-on)>.rf-btn,.top:not(.hm-on)>.zf-all,.top:not(.hm-on)>.btn.new{display:none!important}
+}
+/* Folded source list */
+.srcs{margin-top:8px;border-top:1px solid var(--rule);color:var(--ink-3)}
+.srcs summary{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:4px 6px 4px 2px;font:600 12.5px/1.2 var(--sans);color:var(--ink-2);cursor:pointer;list-style:none}
+.srcs summary::-webkit-details-marker{display:none}
+.srcs summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.srcs[open] summary::before{transform:rotate(45deg)}
+.srcs .foot{margin:2px 0 10px}
+/* One New case button: header on a wide screen, first card on a phone */
+@media (min-width:641px){.card h2 .btn.new[data-new]{display:none}}
+@media (max-width:640px){body:has(.card h2 [data-new]) .top>.btn.new{display:none!important}.srcs summary{min-height:44px}}
 </style><!--/bedside-skin-->
 <style id="mctd-style">select{max-width:100%}</style>
 </head>
@@ -513,15 +536,12 @@ button:active:not(:disabled){filter:brightness(.93)}
 <main id="out" aria-live="polite">
   <div class="plan-head">
     <h2>MCTD plan</h2>
-    <button type="button" class="btn new" data-new>+ New case</button>
     <button type="button" class="btn" id="copyBtn">Copy plan as text</button>
   </div>
   <div class="tiles" id="tiles"></div>
   <div id="plan"></div>
-  <div class="foot">
-    Source: 2019 diagnostic criteria for mixed connective tissue disease, Japan Research Committee of the Ministry of Health, Labor and Welfare (Tanaka Y et al., <i>Mod Rheumatol</i> 2021;31:29–33), Table 1 and notes. The paper states that MCTD treatment shares most components with SLE, systemic sclerosis and polymyositis / dermatomyositis, with few MCTD-specific elements — use those guides for each manifestation. UCTD: no criteria in the sources used (N/A).
-    <br>Teaching and decision-support aid.
-  </div>
+  <div class="foot">Teaching and decision-support aid.</div>
+  <details class="srcs"><summary>Sources</summary><div class="foot">2019 diagnostic criteria for mixed connective tissue disease, Japan Research Committee of the Ministry of Health, Labor and Welfare (Tanaka Y et al., <i>Mod Rheumatol</i> 2021;31:29–33), Table 1 and notes. The paper states that MCTD treatment shares most components with SLE, systemic sclerosis and polymyositis / dermatomyositis, with few MCTD-specific elements — use those guides for each manifestation. UCTD: no criteria in the sources used (N/A).</div></details>
 </main>
 </div>
 <nav class="mtabs" aria-label="View">
@@ -589,6 +609,7 @@ render();
 /* ---------- changelog (newest first; bump on every update) ---------- */
 (function(){
 const changelogData=[
+ {"version":"v1.1.0","date":"December 18, 2026","features":["Phone header slimmed down: title, theme button and a menu button; the guideline names, Reference, Collapse all and New case are in the menu.","One New case button instead of four (header on a computer, first card on a phone).","The source list is folded under Sources; the decision-support note stays visible."],"bugs":[]},
  {"version":"v1.0.0","date":"December 16, 2026","features":["Reference table: new section 2, Genetic vs Environmental Factors — genetic and environmental (plus other host) risk factors listed strongest first, each tagged with its source; N/A where the source is silent.","Reference button in the header: a pop-up table with Pathogenesis, Clinical Symptoms, Diagnostic Criteria, Antibodies and Markers, Activity and Classification, Management and Safety, each point tagged with its source (an open-access review for pathogenesis and symptoms; the guide’s guidelines for the rest).","First release: mixed connective tissue disease planner. Japan 2019 diagnostic criteria (common manifestations, anti-U1-RNP, characteristic organ involvement, overlap groups A–C, child rule, disease-marker antibody caution) with organ-directed links to the SLE, SSc and myositis guides."],"bugs":["Light mode: faint grey text (sources, hints, labels) darkened from #64748b to #556070 so it meets the WCAG 4.5:1 contrast minimum on every background.",]}
 ];
 const APP_VERSION=changelogData[0].version;
@@ -734,5 +755,11 @@ paint();
 @media (max-width:640px){.rf-ov{padding:0}.rf-pn{border-radius:0;min-height:100%}.rf-hd{border-radius:0}.rf-btn{padding:6px 10px;font-size:12px}}
 @media print{.rf-btn,.rf-ov{display:none!important}}
 </style><div class="rf-ov" id="rfOv" hidden role="dialog" aria-modal="true" aria-labelledby="rfT"><div class="rf-pn"><div class="rf-hd"><h2 id="rfT">Reference table<button type="button" class="rf-x" id="rfX" aria-label="Close">×</button></h2><nav class="rf-nav"><a href="#rf-0" data-rf="0">Pathogenesis</a><a href="#rf-1" data-rf="1">Genetic vs Environmental Factors</a><a href="#rf-2" data-rf="2">Clinical Symptoms</a><a href="#rf-3" data-rf="3">Diagnostic Criteria</a><a href="#rf-4" data-rf="4">Antibodies and Markers</a><a href="#rf-5" data-rf="5">Activity and Classification</a><a href="#rf-6" data-rf="6">Management</a><a href="#rf-7" data-rf="7">Safety</a></nav></div><div class="rf-bd"><section class="rf-s" id="rf-0"><h3><b>1</b>Pathogenesis</h3><ul><li>Largely unknown, multifactorial<sup>R</sup></li><li>HLA-DR4 association (not DR3 / DR5) — supports a distinct entity<sup>R</sup></li><li>Environmental, occupational and infectious exposures in predisposed people<sup>R</sup></li></ul></section><section class="rf-s" id="rf-1"><h3><b>2</b>Genetic vs Environmental Factors</h3><ul><li class="rf-sub">Genetic — strongest first</li><li>HLA-DR4 (not DR3 as in SLE, nor DR5 as in SSc) — supports MCTD as a distinct entity<sup>R</sup></li><li class="rf-sub">Environmental — strongest first</li><li>Environmental and occupational exposures in predisposed people<sup>R</sup></li><li>Infections, mainly retroviruses (HIV-1)<sup>R</sup></li></ul></section><section class="rf-s" id="rf-2"><h3><b>3</b>Clinical Symptoms</h3><ul><li>Features of SLE, SSc, polymyositis and RA; female 3–5:1<sup>R</sup></li><li>Raynaud in almost all; puffy hands → sclerodactyly<sup>R</sup></li><li>Inflammatory arthritis (can be erosive), myositis, reflux in ~50%<sup>R</sup></li><li>ILD ~60%; PAH ~20% — a main cause of death; pericarditis ~40%<sup>R</sup></li></ul></section><section class="rf-s" id="rf-3"><h3><b>4</b>Diagnostic Criteria</h3><ul><li>Japan 2019: anti-U1-RNP plus common features and organ involvement (see guide)<sup>J</sup></li></ul></section><section class="rf-s" id="rf-4"><h3><b>5</b>Antibodies and Markers</h3><ul><li>Anti-U1-RNP: the hallmark antibody<sup>R</sup></li><li>RF positive ~70%, ACPA ~50%<sup>R</sup></li></ul></section><section class="rf-s" id="rf-5"><h3><b>6</b>Activity and Classification</h3><ul><li class="rf-na">N/A — no MCTD-specific activity score in the sources</li></ul></section><section class="rf-s" id="rf-6"><h3><b>7</b>Management</h3><ul><li>Organ-directed treatment (links to SLE, SSc, myositis, RA guides in this app)<sup>J</sup></li><li>UCTD management: N/A</li></ul></section><section class="rf-s" id="rf-7"><h3><b>8</b>Safety</h3><ul><li>Screen for PAH (echo) and ILD (PFT / HRCT)<sup>R</sup></li></ul></section><div class="rf-src"><b style="font-family:inherit">Sources</b><p><b>R</b> — Ferrara CA, La Rocca G, Ielo G et al. Towards early diagnosis of mixed connective tissue disease: updated perspectives. ImmunoTargets Ther 2023;12:79–89 (doi:10.2147/ITT.S390023)</p><p><b>J</b> — Japan MHLW 2019 MCTD criteria (Tanaka Y et al., Mod Rheumatol 2021)</p><p>Pathogenesis, Genetic vs Environmental Factors and Clinical Symptoms come from one open-access review per disease (R; also G, P, T or L where listed). Factors are listed strongest first, as quantified or ranked in that source. Items marked N/A are not covered by these sources.</p></div></div></div></div><script>(function(){var ov=document.getElementById('rfOv');if(!ov)return;var top=document.querySelector('.top');var b=document.createElement('button');b.type='button';b.className='rf-btn';b.id='rfBtn';b.innerHTML='&#128214; Reference';b.title='Pathogenesis, symptoms, criteria, antibodies, activity, management, safety';var nw=top&&top.querySelector('[data-new]');if(nw)nw.parentNode.insertBefore(b,nw);else if(top)top.appendChild(b);var h1=top&&top.querySelector('h1'),tt=document.getElementById('rfT');if(h1&&tt)tt.firstChild.nodeValue=h1.textContent.replace(/ *v[0-9][0-9.]* *$/,'').replace(/ (Care |Disease )?Planner$/,'')+' — reference table';var last;function open(){last=document.activeElement;ov.hidden=false;document.body.style.overflow='hidden';document.getElementById('rfX').focus();}function close(){ov.hidden=true;document.body.style.overflow='';if(last&&last.focus)last.focus();}b.addEventListener('click',open);document.getElementById('rfX').addEventListener('click',close);ov.addEventListener('click',function(e){if(e.target===ov)close();var a=e.target.closest('[data-rf]');if(a){e.preventDefault();var s=document.getElementById('rf-'+a.getAttribute('data-rf'));if(s)s.scrollIntoView({behavior:'smooth',block:'start'});}});document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!ov.hidden)close();});})();</script><!--/ref-->
+<!--hm--><script>(function(){var t=document.querySelector('.top');if(!t)return;var b=document.createElement('button');b.type='button';b.className='hm';b.title='More';
+b.setAttribute('aria-label','More: guidelines, reference, collapse, new case');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+function set(on){t.classList.toggle('hm-on',on);b.setAttribute('aria-expanded',on);}set(false);t.appendChild(b);b.addEventListener('click',function(){set(!t.classList.contains('hm-on'));});
+t.addEventListener('click',function(e){if(e.target.closest('.rf-btn,.zf-all,.btn.new'))set(false);});
+var so=[];window.addEventListener('beforeprint',function(){so=[].slice.call(document.querySelectorAll('.srcs:not([open])'));so.forEach(function(d){d.open=true;});});window.addEventListener('afterprint',function(){so.forEach(function(d){d.open=false;});});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&t.classList.contains('hm-on')){set(false);b.focus();}});})();</script><!--/hm-->
 </body>
 </html>
